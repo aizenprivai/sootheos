@@ -1,0 +1,24 @@
+/* SootheOS 5.1 — Nordic Obsidian Clipboard History (Super+V) */
+@import "soothe.rasi"
+
+window {
+    width: 640px;
+}
+
+mainbox {
+    children: [ "inputbar", "listview" ];
+}
+
+entry {
+    placeholder: "Filtrer le presse-papiers…";
+}
+
+listview {
+    columns: 1;
+    lines: 10;
+}
+
+element {
+    orientation: horizontal;
+    padding: 8px 12px;
+}

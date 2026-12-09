@@ -1,0 +1,249 @@
+/* SootheOS 5.1 — Nordic Obsidian SwayNC Control Center & Notifications */
+* {
+  font-family: "Inter", "FontAwesome", "Noto Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.control-center {
+  background: rgba(15, 18, 24, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  color: #eef2f7;
+  padding: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 44px rgba(0, 0, 0, 0.58);
+}
+
+.control-center-list {
+  background: transparent;
+}
+
+.control-center-list-placeholder {
+  color: #6b7688;
+  font-size: 12px;
+  padding: 16px 0;
+}
+
+/* Header */
+.widget-title {
+  color: #eef2f7;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+}
+
+.widget-title > button {
+  background: rgba(255, 255, 255, 0.065);
+  color: #bcc6d4;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.widget-title > button:hover {
+  background: rgba(127, 169, 214, 0.18);
+  border-color: rgba(127, 169, 214, 0.36);
+  color: #ffffff;
+}
+
+/* DND Row & Custom Toggle Switch */
+.widget-dnd {
+  background: rgba(255, 255, 255, 0.042);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 10px;
+  padding: 9px 13px;
+  margin: 0 0 8px 0;
+  color: #d6dde8;
+}
+
+.widget-dnd > switch {
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 99px;
+  min-width: 40px;
+  min-height: 22px;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.widget-dnd > switch:checked {
+  background: #7fa9d6;
+  border-color: #7fa9d6;
+}
+
+.widget-dnd > switch slider {
+  background: #eef2f7;
+  border-radius: 99px;
+  min-width: 16px;
+  min-height: 16px;
+  margin: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Volume & Backlight Custom Sliders */
+.widget-volume,
+.widget-backlight {
+  background: rgba(255, 255, 255, 0.042);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 10px;
+  padding: 9px 13px;
+  margin: 0 0 8px 0;
+  color: #d6dde8;
+}
+
+.widget-volume label,
+.widget-backlight label {
+  color: #96a2b4;
+  min-width: 22px;
+  margin-right: 8px;
+}
+
+.widget-volume scale trough,
+.widget-backlight scale trough {
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 99px;
+  min-height: 5px;
+}
+
+.widget-volume scale highlight,
+.widget-backlight scale highlight {
+  background: #7fa9d6;
+  border-radius: 99px;
+  min-height: 5px;
+}
+
+.widget-volume scale slider,
+.widget-backlight scale slider {
+  background: #eef2f7;
+  border: 1px solid rgba(15, 18, 24, 0.55);
+  border-radius: 99px;
+  min-width: 14px;
+  min-height: 14px;
+  margin: -5px 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* Quick Actions Grid */
+.widget-buttons-grid {
+  padding: 2px 0 8px 0;
+  margin: 2px 0 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  background: rgba(255, 255, 255, 0.052);
+  color: #cfd7e3;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 10px;
+  padding: 10px 8px;
+  margin: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: rgba(127, 169, 214, 0.16);
+  border-color: rgba(127, 169, 214, 0.36);
+  color: #ffffff;
+}
+
+/* Notifications — Eliminates Double-Box Wrapper Completely */
+.notification-row {
+  outline: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.notification-row:focus,
+.notification-row:hover {
+  background: transparent;
+}
+
+.notification-row .notification-background {
+  background: transparent;
+  padding: 4px 0;
+  margin: 0;
+}
+
+.notification-row .notification-background .notification {
+  background: rgba(22, 27, 36, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin: 0;
+  color: #eef2f7;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+}
+
+.notification-row .notification-background .notification.critical {
+  border-color: rgba(217, 124, 132, 0.45);
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border-radius: 10px;
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background: transparent;
+}
+
+.notification-content .summary {
+  color: #eef2f7;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.notification-content .body {
+  color: #aeb8c7;
+  font-size: 11.5px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+
+.notification-content .time {
+  margin-left: 10px;
+  color: #6b7688;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.notification-row .notification-background .close-button {
+  background: rgba(255, 255, 255, 0.08);
+  color: #bcc6d4;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 6px 6px 0 0;
+  padding: 0;
+}
+
+.notification-row .notification-background .close-button:hover {
+  background: rgba(217, 124, 132, 0.24);
+  border-color: rgba(217, 124, 132, 0.42);
+  color: #ffffff;
+}
+
+/* OSD Progress Bar (Volume / Brightness) */
+.notification-content progressbar {
+  margin-top: 8px;
+}
+
+.notification-content progressbar trough {
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 99px;
+  min-height: 5px;
+}
+
+.notification-content progressbar progress {
+  background: #7fa9d6;
+  border-radius: 99px;
+  min-height: 5px;
+}

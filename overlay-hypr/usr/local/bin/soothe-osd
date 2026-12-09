@@ -1,0 +1,40 @@
+#!/bin/sh
+# SootheOS 5.1 — Hardware Key OSD Helper (PipeWire wpctl + brightnessctl + SwayNC Progress Bar)
+case "$1" in
+    vol-up)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
+        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+        VAL=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | LC_ALL=C awk '{printf "%.0f", $2*100}')
+        notify-send -t 1400 -h string:x-canonical-private-synchronous:osd -h "int:value:${VAL:-0}" "Volume" "${VAL:-0}%"
+        ;;
+    vol-down)
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+        VAL=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@ | LC_ALL=C awk '{printf "%.0f", $2*100}')
+        notify-send -t 1400 -h string:x-canonical-private-synchronous:osd -h "int:value:${VAL:-0}" "Volume" "${VAL:-0}%"
+        ;;
+    vol-mute)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+        STATE=$(LC_ALL=C wpctl get-volume @DEFAULT_AUDIO_SINK@)
+        case "$STATE" in
+            *MUTED*)
+                notify-send -t 1400 -h string:x-canonical-private-synchronous:osd -h "int:value:0" "Volume" "Muet"
+                ;;
+            *)
+                VAL=$(printf "%s" "$STATE" | LC_ALL=C awk '{printf "%.0f", $2*100}')
+                notify-send -t 1400 -h string:x-canonical-private-synchronous:osd -h "int:value:${VAL:-0}" "Volume" "${VAL:-0}%"
+                ;;
+        esac
+        ;;
+    bright-up)
+        brightnessctl -q set +5% 2>/dev/null || exit 0
+        BRI=$(brightnessctl -m | cut -d, -f4)
+        VAL=$(printf "%s" "$BRI" | tr -d '%')
+        notify-send -t 1400 -h string:x-canonical-private-synchronous:osd -h "int:value:${VAL:-0}" "Luminosité" "$BRI"
+        ;;
+    bright-down)
+        brightnessctl -q set 5%- 2>/dev/null || exit 0
+        BRI=$(brightnessctl -m | cut -d, -f4)
+        VAL=$(printf "%s" "$BRI" | tr -d '%')
+        notify-send -t 1400 -h string:x-canonical-private-synchronous:osd -h "int:value:${VAL:-0}" "Luminosité" "$BRI"
+        ;;
+esac

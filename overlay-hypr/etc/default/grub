@@ -1,0 +1,7 @@
+# SootheOS 3.0 Universal GRUB configuration (Intel i915 tuning loads via /etc/modprobe.d/)
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=3
+GRUB_DISTRIBUTOR="SootheOS"
+GRUB_CMDLINE_LINUX_DEFAULT="quiet preempt=full"
+GRUB_CMDLINE_LINUX=""
+GRUB_DISABLE_OS_PROBER=false

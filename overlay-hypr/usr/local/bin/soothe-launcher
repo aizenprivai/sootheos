@@ -1,0 +1,7 @@
+#!/bin/sh
+# SootheOS 5.0 - Toggle Rofi 2.0 Frosted Glass Start Menu
+if pgrep -x rofi >/dev/null 2>&1; then
+    pkill -x rofi
+    exit 0
+fi
+exec rofi -show drun -theme "$HOME/.config/rofi/soothe.rasi"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aide-mémoire Raccourcis
+Comment=Tous les raccourcis clavier & souris de SootheOS 5.1 (Super+H)
+Exec=/usr/local/bin/soothe-cheatsheet
+Icon=preferences-desktop-keyboard
+Categories=Utility;System;
+Terminal=false

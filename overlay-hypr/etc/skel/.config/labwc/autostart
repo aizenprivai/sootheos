@@ -1,0 +1,3 @@
+#!/bin/sh
+# Labwc Safe-Graphics fallback calls the same SootheOS 2.0 Glass autostart
+exec /usr/local/bin/soothe-autostart

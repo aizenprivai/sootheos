@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SootheOS Infos & Raccourcis
+Comment=Voir l'état Hyprland, matériel et raccourcis clavier
+Exec=kitty --hold -e /usr/local/bin/soothe-info
+Icon=dialog-information
+Categories=System;Utility;
+Terminal=false

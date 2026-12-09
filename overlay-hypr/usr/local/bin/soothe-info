@@ -1,0 +1,46 @@
+#!/bin/sh
+# SootheOS 5.0 (Hyprland 0.57 Catppuccin Glass) - Infos & Raccourcis
+C1="\033[1;36m"
+C2="\033[1;35m"
+C3="\033[0;37m"
+C0="\033[0m"
+
+CPU=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)
+CORES=$(nproc)
+KERNEL=$(uname -r)
+GPU=$(lspci 2>/dev/null | awk -F': ' '/VGA|3D|Display/{print $2; exit}')
+MEM=$(free -h | awk '/^Mem:/{print $3 " / " $2}')
+ZRAM=$(/usr/sbin/zramctl --noheadings --output NAME,DISKSIZE,COMPR 2>/dev/null | head -n1)
+HYPRV=$(Hyprland --version 2>/dev/null | head -n1 || echo "Hyprland 0.57")
+THERM=$(systemctl is-active thermald 2>/dev/null || true)
+OOM=$(systemctl is-active earlyoom 2>/dev/null || true)
+AUDIO=$(systemctl --user is-active pipewire 2>/dev/null || true)
+
+printf "\n"
+printf "${C1}   ____              _   _           ___  ____  ${C0}\n"
+printf "${C1}  / ___|  ___   ___ | |_| |__   ___ / _ \/ ___| ${C0}\n"
+printf "${C1}  \___ \ / _ \ / _ \| __| '_ \ / _ \ | | \___ \ ${C0}\n"
+printf "${C1}   ___) | (_) | (_) | |_| | | |  __/ |_| |___) |${C0}\n"
+printf "${C1}  |____/ \___/ \___/ \__|_| |_|\___|\___/|____/ ${C0}\n"
+printf "${C2}  SootheOS 5.0  |  Hyprland 0.57 Catppuccin Glass Rice${C0}\n\n"
+
+printf "  ${C2}Compositeur :${C0} %s\n" "$HYPRV"
+printf "  ${C2}Noyau       :${C0} %s\n" "$KERNEL"
+printf "  ${C2}CPU / GPU   :${C0} %s (%sT)  |  %s\n" "$CPU" "$CORES" "${GPU:-Inconnu}"
+printf "  ${C2}Mémoire     :${C0} %s  (zram: %s)\n" "$MEM" "${ZRAM:-inactif}"
+printf "  ${C2}Services    :${C0} thermald=%s  earlyoom=%s  pipewire=%s\n\n" "${THERM:-n/a}" "${OOM:-n/a}" "${AUDIO:-n/a}"
+
+printf "  ${C1}Raccourcis Hyprland :${C0}\n"
+printf "    Touche Super             Menu Démarrer Rofi 2.0 (grille d'icônes)\n"
+printf "    Super+Entrée             Terminal verre dépoli (Kitty)\n"
+printf "    Super+A                  Centre Agents IA (Antigravity & Claude Code)\n"
+printf "    Super+I                  Paramètres SootheOS (Clavier, Wi-Fi, NVIDIA…)\n"
+printf "    Super+B / Super+E        Firefox (FR) / Fichiers (Thunar)\n"
+printf "    Super+Q                  Fermer la fenêtre\n"
+printf "    Super+F / Super+M        Flottant / Plein écran\n"
+printf "    Super+1..9 (ou &é\"'…)    Changer d'espace de travail (Maj pour déplacer)\n"
+printf "    Super+V / Super+N        Presse-papiers / Mode Nuit\n"
+printf "    Super+Espace             Centre de contrôle (SwayNC)\n"
+printf "    Super+L / Super+Échap    Verrouiller (Hyprlock) / Alimentation\n"
+printf "    Super+P / Super+Maj+S    Pipette couleur / Capture d'écran\n\n"
+printf "  ${C3}Commandes : 'fastfetch' | 'cava' | 'ai' | 'agy-full' | 'claude-full' | 'sudo soothe-install'${C0}\n\n"

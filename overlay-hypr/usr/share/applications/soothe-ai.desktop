@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Centre Agents IA
+Comment=Installer et lancer Antigravity et Claude Code (accès complet)
+Exec=kitty -e /usr/local/bin/soothe-ai
+Icon=applications-development
+Categories=Development;System;
+Terminal=false

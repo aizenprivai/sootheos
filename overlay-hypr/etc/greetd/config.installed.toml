@@ -1,0 +1,7 @@
+# SootheOS Installed Session - sleek lightweight tuigreet login into Labwc
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --remember --asterisks --greeting 'Welcome to SootheOS' --cmd /usr/local/bin/soothe-session"
+user = "_greetd"

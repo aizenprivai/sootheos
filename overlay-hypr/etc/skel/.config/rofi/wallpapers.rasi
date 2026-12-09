@@ -1,0 +1,44 @@
+/* SootheOS 5.1 — Nordic Obsidian Wallpaper Gallery (Super+W) */
+@import "soothe.rasi"
+
+window {
+    width: 660px;
+    padding: 14px;
+}
+
+mainbox {
+    spacing: 12px;
+    children: [ "inputbar", "listview" ];
+}
+
+entry {
+    placeholder: "Filtrer un fond d'écran…";
+}
+
+listview {
+    columns: 2;
+    lines: 2;
+    fixed-height: false;
+    spacing: 12px;
+}
+
+element {
+    orientation: vertical;
+    padding: 8px 12px 14px 12px;
+    spacing: 4px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.032);
+    border: 1px solid;
+    border-color: rgba(255, 255, 255, 0.07);
+}
+
+element-icon {
+    size: 210px;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+element-text {
+    horizontal-align: 0.5;
+    font: "Inter Medium 10.5";
+}

@@ -1,0 +1,12 @@
+configuration {
+    modi: "drun,window,run";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    display-drun: "  Applications";
+    display-window: "  Fenêtres";
+    display-run: "  Commandes";
+    drun-display-format: "{name}";
+    font: "Inter 11";
+    terminal: "kitty";
+}
+@theme "~/.config/rofi/soothe.rasi"

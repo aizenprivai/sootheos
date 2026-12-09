@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Antigravity IA (Accès Complet)
+Comment=Installe si besoin et lance Antigravity CLI avec accès complet système
+Exec=kitty -e /usr/local/bin/soothe-ai launch-agy-full
+Icon=utilities-terminal
+Categories=Development;System;
+Terminal=false

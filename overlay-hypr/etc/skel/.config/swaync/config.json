@@ -1,0 +1,79 @@
+{
+  "$schema": "/etc/xdg/swaync/configSchema.json",
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "control-center-layer": "overlay",
+  "layer-shell": true,
+  "cssPriority": "user",
+  "control-center-margin-top": 10,
+  "control-center-margin-bottom": 12,
+  "control-center-margin-right": 10,
+  "control-center-width": 380,
+  "notification-window-width": 360,
+  "notification-icon-size": 34,
+  "timeout": 5,
+  "timeout-low": 3,
+  "timeout-critical": 0,
+  "fit-to-screen": false,
+  "keyboard-shortcuts": true,
+  "image-visibility": "when-available",
+  "transition-time": 160,
+  "hide-on-clear": false,
+  "hide-on-action": true,
+
+  "widgets": [
+    "title",
+    "dnd",
+    "volume",
+    "backlight",
+    "buttons-grid",
+    "notifications"
+  ],
+
+  "widget-config": {
+    "title": {
+      "text": "Centre de contrôle",
+      "clear-all-button": true,
+      "button-text": "Effacer"
+    },
+    "dnd": {
+      "text": "Ne pas déranger"
+    },
+    "volume": {
+      "label": "",
+      "show-per-app": false
+    },
+    "backlight": {
+      "label": ""
+    },
+    "buttons-grid": {
+      "actions": [
+        {
+          "label": "  Nuit",
+          "command": "/usr/local/bin/soothe-nightlight toggle"
+        },
+        {
+          "label": "  Mode Jeu",
+          "command": "/usr/local/bin/soothe-gamemode toggle"
+        },
+        {
+          "label": "  Fonds",
+          "command": "swaync-client -cp && sleep 0.2 && /usr/local/bin/soothe-wallpaper"
+        },
+        {
+          "label": "  Agents IA",
+          "command": "swaync-client -cp && kitty -e /usr/local/bin/soothe-ai"
+        },
+        {
+          "label": "  Paramètres",
+          "command": "swaync-client -cp && /usr/local/bin/soothe-settings"
+        },
+        {
+          "label": "  Quitter",
+          "command": "swaync-client -cp && /usr/local/bin/soothe-powermenu"
+        }
+      ]
+    }
+  }
+}

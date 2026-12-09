@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Fonds d'écran SootheOS
+Comment=Changer instantanément de fond d'écran Glass (Super+W)
+Exec=/usr/local/bin/soothe-wallpaper
+Icon=preferences-desktop-wallpaper
+Categories=Settings;Utility;
+Terminal=false

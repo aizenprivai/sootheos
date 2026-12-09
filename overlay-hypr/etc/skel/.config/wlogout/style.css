@@ -1,0 +1,40 @@
+/* SootheOS 5.1 — Nordic Obsidian Wlogout Power Overlay */
+* {
+  background-image: none;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+window {
+  background-color: rgba(11, 14, 20, 0.78);
+}
+
+button {
+  color: #c6d0de;
+  background-color: rgba(20, 24, 33, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 16px;
+  margin: 12px;
+  padding: 24px;
+  background-repeat: no-repeat;
+  background-position: center 36%;
+  background-size: 24%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: all 160ms ease;
+}
+
+button:focus,
+button:active,
+button:hover {
+  background-color: rgba(127, 169, 214, 0.18);
+  border-color: rgba(127, 169, 214, 0.48);
+  color: #ffffff;
+}
+
+#lock      { background-image: image(url("/usr/share/wlogout/icons/lock.png")); }
+#logout    { background-image: image(url("/usr/share/wlogout/icons/logout.png")); }
+#suspend   { background-image: image(url("/usr/share/wlogout/icons/suspend.png")); }
+#reboot    { background-image: image(url("/usr/share/wlogout/icons/reboot.png")); }
+#shutdown  { background-image: image(url("/usr/share/wlogout/icons/shutdown.png")); }
+#hibernate { background-image: image(url("/usr/share/wlogout/icons/hibernate.png")); }

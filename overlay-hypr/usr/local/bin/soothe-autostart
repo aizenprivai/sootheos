@@ -1,0 +1,47 @@
+#!/bin/sh
+# SootheOS 5.1 (Ultimate Hyprland 0.57 — Nordic Obsidian) - Autostart
+
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE >/dev/null 2>&1 || true
+
+# Fond d'écran persisté (Nordic Mist éditorial par défaut)
+WALL="/usr/share/backgrounds/sootheos/soothe-nordic-mist.jpg"
+[ -f "$WALL" ] || WALL="/usr/share/backgrounds/sootheos/soothe-basalt-glass.jpg"
+if [ -f "$HOME/.config/sootheos-wallpaper" ]; then
+    SAVED=$(cat "$HOME/.config/sootheos-wallpaper" 2>/dev/null || true)
+    [ -f "$SAVED" ] && WALL="$SAVED"
+fi
+swaybg -i "$WALL" -m fill >/dev/null 2>&1 &
+
+# Barre Waybar (Nordic Obsidian + lecteur média MPRIS & Mode Jeu)
+LC_TIME=fr_FR.UTF-8 waybar >/dev/null 2>&1 &
+
+# Centre de contrôle & notifications SwayNC
+LC_TIME=fr_FR.UTF-8 swaync >/dev/null 2>&1 &
+
+# Verrouillage automatique (hypridle)
+if command -v hypridle >/dev/null 2>&1; then
+    hypridle >/dev/null 2>&1 &
+fi
+
+# Surveillance batterie intelligente (<20% -> mode éco automatique)
+/usr/local/bin/soothe-powerwatch >/dev/null 2>&1 &
+
+# Historique du presse-papiers (Super+V)
+wl-paste --type text --watch cliphist store >/dev/null 2>&1 &
+wl-paste --type image --watch cliphist store >/dev/null 2>&1 &
+
+# Indicateurs Réseau & Bluetooth
+nm-applet --indicator >/dev/null 2>&1 &
+blueman-applet >/dev/null 2>&1 &
+
+# Agent Polkit
+if [ -x /usr/bin/lxpolkit ]; then
+    lxpolkit >/dev/null 2>&1 &
+fi
+
+# Notification de bienvenue (titre concis sans troncature)
+if [ ! -f "$HOME/.config/sootheos51-welcomed" ]; then
+    mkdir -p "$HOME/.config"
+    touch "$HOME/.config/sootheos51-welcomed"
+    (sleep 2 && notify-send -t 9000 "Bienvenue sur SootheOS 5.1" "Super : Apps  ·  Super+H : Raccourcis  ·  Super+W : Fonds  ·  Super+Maj+A : IA  ·  Super+G : Mode Jeu") &
+fi

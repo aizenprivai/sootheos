@@ -1,0 +1,17 @@
+#!/bin/sh
+# SootheOS 5.1 — Full-screen Nordic Obsidian Power Overlay (wlogout + Rofi fallback)
+if command -v wlogout >/dev/null 2>&1; then
+    pkill -x wlogout 2>/dev/null && exit 0
+    exec wlogout -b 3 -c 16 -r 16 --protocol layer-shell
+fi
+
+CHOICE=$(printf "  Verrouiller l'écran\n  Mettre en veille\n  Redémarrer\n  Éteindre\n  Déconnexion\n  Installer SootheOS" | rofi -dmenu -i -p "  Session" \
+    -theme "$HOME/.config/rofi/powermenu.rasi")
+case "$CHOICE" in
+    *"Verrouiller"*) hyprlock ;;
+    *"veille"*)      systemctl suspend ;;
+    *"Redémarrer"*)  systemctl reboot ;;
+    *"Éteindre"*)    systemctl poweroff ;;
+    *"Déconnexion"*) loginctl terminate-user "$USER" ;;
+    *"Installer"*)   kitty -e sudo /usr/local/bin/soothe-install ;;
+esac

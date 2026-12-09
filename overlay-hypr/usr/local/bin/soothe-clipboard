@@ -1,0 +1,11 @@
+#!/bin/sh
+# SootheOS 5.1 — Historique du presse-papiers (cliphist + Rofi 2.0)
+if pgrep -x rofi >/dev/null 2>&1; then
+    pkill -x rofi
+    exit 0
+fi
+SEL=$(cliphist list | rofi -dmenu -i -p "  Presse-papiers" \
+    -theme "$HOME/.config/rofi/clipboard.rasi")
+[ -n "$SEL" ] || exit 0
+printf '%s\n' "$SEL" | cliphist decode | wl-copy
+notify-send -t 1800 -h string:x-canonical-private-synchronous:clip "Presse-papiers" "Élément copié"

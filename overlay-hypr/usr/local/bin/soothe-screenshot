@@ -1,0 +1,18 @@
+#!/bin/sh
+# SootheOS 5.0 - Screenshot Helper (grim + slurp + wl-copy)
+DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$DIR"
+FILE="$DIR/capture-$(date +%Y%m%d-%H%M%S).png"
+
+if [ "$1" = "area" ]; then
+    GEOM=$(slurp 2>/dev/null) || exit 0
+    [ -n "$GEOM" ] || exit 0
+    grim -g "$GEOM" "$FILE" || exit 1
+else
+    grim "$FILE" || exit 1
+fi
+
+if [ -f "$FILE" ]; then
+    wl-copy < "$FILE" 2>/dev/null || true
+    notify-send -t 3000 "Capture enregistrée" "Copiée dans le presse-papiers et sauvée dans $FILE"
+fi

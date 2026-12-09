@@ -1,0 +1,19 @@
+/* SootheOS 5.1 — Nordic Obsidian Power Menu Fallback */
+@import "soothe.rasi"
+
+window {
+    width: 420px;
+}
+
+mainbox {
+    children: [ "inputbar", "listview" ];
+}
+
+entry {
+    placeholder: "Action système…";
+}
+
+listview {
+    columns: 1;
+    lines: 6;
+}

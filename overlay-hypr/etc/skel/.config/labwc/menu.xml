@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu" label="SootheOS 5.0">
+    <item label="Menu Applications (Super / Alt+Espace)">
+      <action name="Execute" command="/usr/local/bin/soothe-launcher"/>
+    </item>
+    <item label="Centre Agents IA — Antigravity &amp; Claude (Super+A)">
+      <action name="Execute" command="kitty -e /usr/local/bin/soothe-ai"/>
+    </item>
+    <item label="Paramètres SootheOS (Super+I)">
+      <action name="Execute" command="/usr/local/bin/soothe-settings"/>
+    </item>
+    <item label="Boutique d'Applications">
+      <action name="Execute" command="/usr/local/bin/soothe-store"/>
+    </item>
+    <separator/>
+    <item label="Terminal (Super+Entrée)">
+      <action name="Execute" command="kitty"/>
+    </item>
+    <item label="Navigateur Web (Firefox FR)">
+      <action name="Execute" command="firefox-esr"/>
+    </item>
+    <item label="Fichiers (Thunar)">
+      <action name="Execute" command="thunar"/>
+    </item>
+    <item label="Éditeur de texte">
+      <action name="Execute" command="mousepad"/>
+    </item>
+    <item label="Calculatrice (Super+C)">
+      <action name="Execute" command="galculator"/>
+    </item>
+    <separator/>
+    <item label="Presse-papiers (Super+V)">
+      <action name="Execute" command="/usr/local/bin/soothe-clipboard"/>
+    </item>
+    <item label="Capture de zone (Super+Maj+S)">
+      <action name="Execute" command="/usr/local/bin/soothe-screenshot area"/>
+    </item>
+    <item label="Mode Nuit / Lumière bleue (Super+N)">
+      <action name="Execute" command="/usr/local/bin/soothe-nightlight toggle"/>
+    </item>
+    <separator/>
+    <item label="Moniteur système (btop)">
+      <action name="Execute" command="kitty -e btop"/>
+    </item>
+    <item label="Paramètres d'affichage (Écrans)">
+      <action name="Execute" command="wdisplays"/>
+    </item>
+    <item label="Apparence &amp; Thèmes (nwg-look)">
+      <action name="Execute" command="nwg-look"/>
+    </item>
+    <item label="Audio (PipeWire)">
+      <action name="Execute" command="pavucontrol"/>
+    </item>
+    <item label="Gestionnaire de partitions (GParted)">
+      <action name="Execute" command="pkexec gparted"/>
+    </item>
+    <item label="Infos Système &amp; Raccourcis">
+      <action name="Execute" command="kitty --hold -e /usr/local/bin/soothe-info"/>
+    </item>
+    <separator/>
+    <item label="Installer SootheOS sur le disque">
+      <action name="Execute" command="kitty -e sudo /usr/local/bin/soothe-install"/>
+    </item>
+    <item label="Alimentation &amp; Session">
+      <action name="Execute" command="/usr/local/bin/soothe-powermenu"/>
+    </item>
+  </menu>
+</openbox_menu>

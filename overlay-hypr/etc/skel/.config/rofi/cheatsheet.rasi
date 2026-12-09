@@ -1,0 +1,30 @@
+/* SootheOS 5.1 — Nordic Obsidian Shortcut Cheatsheet (Super+H) */
+@import "soothe.rasi"
+
+window {
+    width: 780px;
+}
+
+mainbox {
+    children: [ "inputbar", "listview" ];
+}
+
+entry {
+    placeholder: "Filtrer un raccourci…";
+}
+
+listview {
+    columns: 1;
+    lines: 14;
+    spacing: 2px;
+}
+
+element {
+    orientation: horizontal;
+    padding: 7px 14px;
+}
+
+element-text {
+    horizontal-align: 0.0;
+    font: "JetBrains Mono 10";
+}

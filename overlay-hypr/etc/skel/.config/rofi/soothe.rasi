@@ -1,0 +1,134 @@
+/* SootheOS 5.1 — Nordic Obsidian Raycast-Grade Launcher */
+* {
+    bg:             rgba(15, 18, 24, 0.95);
+    bg-elev:        rgba(255, 255, 255, 0.048);
+    bg-chip:        rgba(255, 255, 255, 0.07);
+    bg-sel:         rgba(127, 169, 214, 0.15);
+    bg-active:      rgba(127, 169, 214, 0.08);
+    fg:             #eef2f7;
+    fg-sec:         #bcc6d4;
+    fg-muted:       #7c8798;
+    fg-subtle:      #586375;
+    accent:         #7fa9d6;
+    border-frame:   rgba(255, 255, 255, 0.13);
+    border-hair:    rgba(255, 255, 255, 0.08);
+    border-sel:     rgba(127, 169, 214, 0.38);
+
+    background-color: transparent;
+    text-color: @fg;
+    margin: 0;
+    padding: 0;
+}
+
+window {
+    width: 600px;
+    border: 1px solid;
+    border-color: @border-frame;
+    border-radius: 16px;
+    background-color: @bg;
+    padding: 12px;
+}
+
+mainbox {
+    spacing: 10px;
+    children: [ "inputbar", "listview", "mode-switcher" ];
+}
+
+inputbar {
+    background-color: @bg-elev;
+    border: 1px solid;
+    border-color: @border-hair;
+    border-radius: 10px;
+    padding: 8px 12px;
+    spacing: 12px;
+    children: [ "prompt", "entry" ];
+}
+
+prompt {
+    background-color: @bg-chip;
+    text-color: @fg-sec;
+    border-radius: 7px;
+    padding: 4px 10px;
+    font: "Inter SemiBold 10";
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "Rechercher une application, un outil…";
+    placeholder-color: @fg-subtle;
+    text-color: @fg;
+    vertical-align: 0.5;
+    cursor: text;
+}
+
+listview {
+    columns: 1;
+    lines: 8;
+    fixed-height: true;
+    spacing: 2px;
+    scrollbar: false;
+}
+
+element {
+    orientation: horizontal;
+    padding: 8px 12px;
+    spacing: 14px;
+    border: 1px solid;
+    border-color: transparent;
+    border-radius: 9px;
+    background-color: transparent;
+    text-color: @fg-sec;
+    cursor: pointer;
+}
+
+element normal.active {
+    background-color: @bg-active;
+    border-color: rgba(127, 169, 214, 0.22);
+    text-color: @fg;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @bg-sel;
+    border-color: @border-sel;
+    text-color: #ffffff;
+}
+
+element-icon {
+    size: 24px;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
+
+element-text {
+    vertical-align: 0.5;
+    horizontal-align: 0.0;
+    font: "Inter Medium 11";
+    text-color: inherit;
+    cursor: inherit;
+}
+
+mode-switcher {
+    spacing: 6px;
+    padding: 10px 0 0 0;
+    margin: 2px 0 0 0;
+    border: 1px 0px 0px 0px;
+    border-color: @border-hair;
+}
+
+button {
+    padding: 6px 10px;
+    border: 1px solid;
+    border-color: transparent;
+    border-radius: 8px;
+    background-color: transparent;
+    text-color: @fg-muted;
+    font: "Inter Medium 10";
+    cursor: pointer;
+}
+
+button selected {
+    background-color: @bg-sel;
+    border-color: @border-sel;
+    text-color: @fg;
+}

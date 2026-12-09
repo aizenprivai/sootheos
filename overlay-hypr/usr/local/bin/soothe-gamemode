@@ -1,0 +1,71 @@
+#!/bin/sh
+# SootheOS 5.1 - Game & Battery Performance Mode (Super+G)
+# Disables Hyprland blur, shadows, rounding & animations in 10ms for max FPS or battery!
+STATE_FILE="/tmp/soothe-gamemode-$(id -u).state"
+
+enable_boost() {
+    hyprctl --batch "\
+        keyword animations:enabled 0;\
+        keyword decoration:shadow:enabled 0;\
+        keyword decoration:blur:enabled 0;\
+        keyword general:gaps_in 0;\
+        keyword general:gaps_out 0;\
+        keyword general:border_size 1;\
+        keyword decoration:rounding 0" >/dev/null 2>&1 || true
+    echo "${1:-game}" > "$STATE_FILE"
+    pkill -RTMIN+10 waybar 2>/dev/null || true
+}
+
+disable_boost() {
+    hyprctl reload >/dev/null 2>&1 || true
+    rm -f "$STATE_FILE"
+    pkill -RTMIN+10 waybar 2>/dev/null || true
+}
+
+case "${1:-status}" in
+    toggle)
+        if [ -f "$STATE_FILE" ]; then
+            disable_boost
+            notify-send -t 2000 -h string:x-canonical-private-synchronous:gm "Mode Verre Glass" "Flou, ombres et animations restaurés"
+        else
+            enable_boost game
+            notify-send -t 2200 -h string:x-canonical-private-synchronous:gm "Mode Jeu / Boost FPS" "Flou et animations coupés pour performances max (Super+G pour quitter)"
+        fi
+        ;;
+    eco-on)
+        [ -f "$STATE_FILE" ] || {
+            enable_boost eco
+            notify-send -t 3000 -h string:x-canonical-private-synchronous:gm "Économie Batterie (<20%)" "Flou et animations mis en pause pour prolonger l'autonomie"
+        }
+        ;;
+    eco-off)
+        if [ -f "$STATE_FILE" ] && [ "$(cat "$STATE_FILE" 2>/dev/null)" = "eco" ]; then
+            disable_boost
+            notify-send -t 2500 -h string:x-canonical-private-synchronous:gm "Secteur branché" "Mode Verre Glass restauré"
+        fi
+        ;;
+    status-quiet)
+        if [ -f "$STATE_FILE" ]; then
+            MODE="$(cat "$STATE_FILE" 2>/dev/null || echo game)"
+            if [ "$MODE" = "eco" ]; then
+                echo '{"text": "Éco", "tooltip": "Mode Éco Batterie actif — Super+G pour restaurer", "class": "active"}'
+            else
+                echo '{"text": "Jeu", "tooltip": "Mode Jeu actif (flou/anim coupés) — Super+G pour quitter", "class": "active"}'
+            fi
+        else
+            echo '{"text": "", "class": "inactive"}'
+        fi
+        ;;
+    status)
+        if [ -f "$STATE_FILE" ]; then
+            MODE="$(cat "$STATE_FILE" 2>/dev/null || echo game)"
+            if [ "$MODE" = "eco" ]; then
+                echo '{"text": "", "tooltip": "Mode Éco Batterie actif (flou/anim coupés) — Cliquer ou Super+G", "class": "active"}'
+            else
+                echo '{"text": " BOOST", "tooltip": "Mode Jeu / Boost FPS actif — Cliquer ou Super+G pour restaurer le verre", "class": "active"}'
+            fi
+        else
+            echo '{"text": "", "tooltip": "Mode Verre normal — Cliquer ou Super+G pour Mode Jeu / Boost FPS", "class": "inactive"}'
+        fi
+        ;;
+esac

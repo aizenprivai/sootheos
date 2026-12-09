@@ -1,0 +1,21 @@
+#!/bin/sh
+# SootheOS 2.0 - Mode Nuit / Filtre lumière bleue (wlsunset)
+case "${1:-status}" in
+    toggle)
+        if pgrep -x wlsunset >/dev/null 2>&1; then
+            pkill -x wlsunset
+            notify-send -t 1800 -h string:x-canonical-private-synchronous:night "Mode Nuit" "Désactivé (lumière normale)"
+        else
+            wlsunset -T 4200 -t 4000 >/dev/null 2>&1 &
+            notify-send -t 1800 -h string:x-canonical-private-synchronous:night "Mode Nuit" "Activé (filtre lumière bleue 4000K)"
+        fi
+        pkill -RTMIN+8 waybar 2>/dev/null || true
+        ;;
+    status)
+        if pgrep -x wlsunset >/dev/null 2>&1; then
+            echo '{"text": "", "tooltip": "Mode Nuit actif (4000K) — Cliquer pour désactiver (Super+N)", "class": "active"}'
+        else
+            echo '{"text": "", "tooltip": "Lumière normale — Cliquer pour activer le Mode Nuit (Super+N)", "class": "inactive"}'
+        fi
+        ;;
+esac

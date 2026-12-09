@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Boutique d'Applications
+Comment=Installer LibreOffice, VLC, Discord, Steam, Spotify, GIMP, VS Code en 1 clic
+Exec=/usr/local/bin/soothe-store
+Icon=system-software-update
+Categories=System;Utility;
+Terminal=false

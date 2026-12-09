@@ -1,0 +1,33 @@
+#!/bin/sh
+# SootheOS 5.1 — Searchable Hyprland Shortcut Cheatsheet (Super+H)
+if pgrep -x rofi >/dev/null 2>&1; then
+    pkill -x rofi
+    exit 0
+fi
+
+cat <<'EOF' | rofi -dmenu -i -p "  Raccourcis SootheOS 5.1" \
+    -theme "$HOME/.config/rofi/cheatsheet.rasi" >/dev/null
+Super (seul) / Alt+Espace     →  Menu Démarrer Rofi (recherche rapide)
+Super + Entrée                →  Terminal Kitty (verre dépoli)
+Souris (Kitty)                →  Surligner = Copier  |  Clic droit / molette = Coller
+Ctrl+C / Ctrl+V (Kitty)       →  Copier intelligent / Coller
+Super + Maj + A               →  Scratchpad IA déroulant (Antigravity / Claude)
+Super + A                     →  Centre Agents IA complet (Antigravity, Claude, Ollama)
+Super + W                     →  Galerie de fonds d'écran (4 thèmes éditoriaux inclus)
+Super + G                     →  Mode Jeu / Boost FPS & Batterie (coupe flou/anim)
+Super + H                     →  Afficher cet aide-mémoire des raccourcis
+Super + I                     →  Paramètres SootheOS (Clavier, Wi-Fi, NVIDIA, MAJ)
+Super + B  /  Super + E       →  Firefox FR  /  Fichiers (Thunar)
+Super + V                     →  Historique du presse-papiers
+Super + N                     →  Mode Nuit / filtre lumière bleue
+Super + Espace                →  Centre de contrôle & notifications (SwayNC)
+Super + Q  /  Alt+F4          →  Fermer la fenêtre active
+Super + F  /  Super + M       →  Basculer Flottant  /  Plein écran
+Super + 1..9 (ou & é " ' …)   →  Changer d'espace de travail (Maj pour déplacer)
+Glisser 3 doigts (Touchpad)   →  Changer d'espace de travail
+Super + Clic Gauche / Droit   →  Déplacer / Redimensionner une fenêtre
+Super + S                     →  Espace caché rapide (Scratchpad)
+Super + Maj + S  /  ImprÉcran →  Capture de zone  /  Capture plein écran
+Super + P                     →  Pipette couleur vers presse-papiers
+Super + L  /  Super + Échap   →  Verrouiller (Hyprlock)  /  Menu Alimentation
+EOF

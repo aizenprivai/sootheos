@@ -1,0 +1,11 @@
+# SootheOS Live Session - instant auto-login straight into Labwc
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --remember --cmd /usr/local/bin/soothe-session"
+user = "_greetd"
+
+[initial_session]
+command = "/usr/local/bin/soothe-session"
+user = "live"

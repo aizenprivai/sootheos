@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code IA (Accès Complet)
+Comment=Installe si besoin et lance Claude Code avec accès complet système
+Exec=kitty -e /usr/local/bin/soothe-ai launch-claude-full
+Icon=utilities-terminal
+Categories=Development;System;
+Terminal=false

@@ -1,0 +1,215 @@
+#!/usr/bin/env bash
+# SootheOS 1.2 - Centre Agents IA (Antigravity & Claude Code)
+# Installe via les sources officielles et configure l'accès système complet à la demande.
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"
+CURRENT_USER="$(id -un)"
+SUDO_FILE="/etc/sudoers.d/soothe-ai-admin"
+
+ensure_path_bashrc() {
+    if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+        echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+    fi
+}
+
+check_internet() {
+    if ! curl -fsSI --max-time 6 https://antigravity.google >/dev/null 2>&1; then
+        echo ""
+        echo "[!] Aucune connexion Internet détectée. Connecte-toi en Wi-Fi (clic sur WIFI ou 'nmtui') puis réessaie."
+        read -rp "Appuie sur Entrée pour continuer..."
+        return 1
+    fi
+    return 0
+}
+
+install_agy() {
+    clear
+    echo "=== Installation officielle d'Antigravity CLI (agy) ==="
+    check_internet || return 1
+    ensure_path_bashrc
+    curl -fsSL https://antigravity.google/cli/install.sh | bash
+    export PATH="$HOME/.local/bin:$PATH"
+    if command -v agy >/dev/null 2>&1; then
+        echo ""
+        echo "[OK] Antigravity CLI installé : $(command -v agy)"
+    else
+        echo "[!] L'installation a terminé, vérifie ~/.local/bin/agy"
+    fi
+}
+
+install_claude() {
+    clear
+    echo "=== Installation officielle de Claude Code (claude) ==="
+    check_internet || return 1
+    ensure_path_bashrc
+    curl -fsSL https://claude.ai/install.sh | bash
+    export PATH="$HOME/.local/bin:$PATH"
+    if command -v claude >/dev/null 2>&1; then
+        echo ""
+        echo "[OK] Claude Code installé : $(command -v claude)"
+    else
+        echo "[!] L'installation a terminé, vérifie ~/.local/bin/claude"
+    fi
+}
+
+install_agy_app() {
+    clear
+    echo "=== Installation officielle d'Antigravity App (Interface Graphique Linux x64) ==="
+    check_internet || return 1
+    APP_URL=$(curl -fsSL https://antigravity.google/docs/getting-started.md | grep -oE 'https://storage\.googleapis\.com/[^)"]+/linux-x64/Antigravity\.tar\.gz' | head -n1 || true)
+    if [ -z "$APP_URL" ]; then
+        echo "[!] Impossible de récupérer le lien de téléchargement automatique."
+        echo "Ouvre https://antigravity.google/download dans Firefox."
+        read -rp "Appuie sur Entrée pour continuer..."
+        return 1
+    fi
+    echo "Téléchargement : $APP_URL"
+    mkdir -p "$HOME/.local/opt/antigravity" "$HOME/.local/share/applications"
+    TMP_TGZ="/tmp/Antigravity-linux-x64.tar.gz"
+    curl -fL --progress-bar "$APP_URL" -o "$TMP_TGZ"
+    tar -xzf "$TMP_TGZ" -C "$HOME/.local/opt/antigravity" --strip-components=1 2>/dev/null || tar -xzf "$TMP_TGZ" -C "$HOME/.local/opt/antigravity"
+    rm -f "$TMP_TGZ"
+    BIN_PATH=$(find "$HOME/.local/opt/antigravity" -maxdepth 2 -type f -name "Antigravity" -executable | head -n1 || true)
+    if [ -n "$BIN_PATH" ]; then
+        cat > "$HOME/.local/share/applications/antigravity-app.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Google Antigravity
+Comment=Google Antigravity Desktop App
+Exec="$BIN_PATH" --ozone-platform-hint=auto %U
+Icon=applications-development
+Categories=Development;Utility;
+Terminal=false
+EOF
+        echo "[OK] Antigravity App installée dans $HOME/.local/opt/antigravity"
+        echo "     Disponible maintenant dans le lanceur d'applications (Alt+Espace) !"
+    else
+        echo "[!] Archive extraite dans $HOME/.local/opt/antigravity"
+    fi
+    read -rp "Appuie sur Entrée pour continuer..."
+}
+
+install_ollama() {
+    clear
+    echo "=== Installation officielle d'Ollama (LLM Locaux hors-ligne) ==="
+    check_internet || return 1
+    curl -fsSL https://ollama.com/install.sh | sh
+    echo ""
+    echo "[OK] Ollama installé ! Exemple : 'ollama run llama3.2' ou 'ollama run qwen2.5-coder'"
+    read -rp "Appuie sur Entrée pour continuer..."
+}
+
+toggle_sudo_full() {
+    if sudo test -f "$SUDO_FILE" 2>/dev/null; then
+        if whiptail --title "Accès Administrateur (sudo)" --yesno \
+            "L'accès sudo sans mot de passe pour '$CURRENT_USER' est actuellement ACTIF.\n\nVeux-tu le RÉVOQUER (revenir au mot de passe sudo normal) ?" 11 68; then
+            sudo rm -f "$SUDO_FILE"
+            whiptail --title "Accès Administrateur" --msgbox "Accès sudo sans mot de passe révoqué." 8 52
+        fi
+    else
+        if whiptail --title "Accès Administrateur Complet (sudo)" --yesno \
+            "Activer sudo SANS mot de passe pour '$CURRENT_USER' ?\n\nCela permet aux agents IA (Antigravity / Claude Code) lancés depuis ton compte d'exécuter des commandes système complètes (apt, systemctl, /etc, kernel...) sans blocage.\n\nAttention : utilise cette option uniquement sur ta machine personnelle." 14 72; then
+            printf '%s ALL=(ALL) NOPASSWD: ALL\n' "$CURRENT_USER" | sudo tee "$SUDO_FILE" >/dev/null
+            sudo chmod 0440 "$SUDO_FILE"
+            whiptail --title "Accès Administrateur" --msgbox "Accès système complet (sudo sans mot de passe) ACTIVÉ pour '$CURRENT_USER'.\nTu peux le révoquer à tout moment dans ce menu." 10 66
+        fi
+    fi
+}
+
+launch_agy_full() {
+    if ! command -v agy >/dev/null 2>&1; then
+        install_agy || exit 1
+    fi
+    clear
+    echo "=== Lancement d'Antigravity CLI — Accès Complet Système ==="
+    echo "Options : --dangerously-skip-permissions --add-dir /"
+    echo "(Connecte-toi à ton compte Google au premier démarrage si demandé)"
+    echo ""
+    cd "$HOME"
+    exec agy --dangerously-skip-permissions --add-dir /
+}
+
+launch_claude_full() {
+    if ! command -v claude >/dev/null 2>&1; then
+        install_claude || exit 1
+    fi
+    clear
+    echo "=== Lancement de Claude Code — Accès Complet Système ==="
+    echo "Options : --dangerously-skip-permissions --add-dir /"
+    echo "(Connecte-toi à ton compte Anthropic au premier démarrage si demandé)"
+    echo ""
+    cd "$HOME"
+    exec claude --dangerously-skip-permissions --add-dir /
+}
+
+launch_agy_normal() {
+    if ! command -v agy >/dev/null 2>&1; then
+        install_agy || exit 1
+    fi
+    cd "$HOME"
+    exec agy
+}
+
+launch_claude_normal() {
+    if ! command -v claude >/dev/null 2>&1; then
+        install_claude || exit 1
+    fi
+    cd "$HOME"
+    exec claude
+}
+
+# Sous-commandes directes
+case "${1:-menu}" in
+    install-agy)        install_agy; read -rp "Appuie sur Entrée..."; exit 0 ;;
+    install-claude)     install_claude; read -rp "Appuie sur Entrée..."; exit 0 ;;
+    install-all)        install_agy && install_claude; read -rp "Appuie sur Entrée..."; exit 0 ;;
+    install-agy-app)    install_agy_app; exit 0 ;;
+    launch-agy-full)    launch_agy_full ;;
+    launch-claude-full) launch_claude_full ;;
+    launch-agy)         launch_agy_normal ;;
+    launch-claude)      launch_claude_normal ;;
+    toggle-sudo)        toggle_sudo_full; exit 0 ;;
+esac
+
+# Menu interactif principal
+while true; do
+    AGY_ST="$(command -v agy >/dev/null 2>&1 && echo 'Installé' || echo 'Non installé')"
+    CLAUDE_ST="$(command -v claude >/dev/null 2>&1 && echo 'Installé' || echo 'Non installé')"
+    SUDO_ST="$(sudo -n test -f "$SUDO_FILE" 2>/dev/null && echo 'ACTIF' || echo 'Normal')"
+    [ -f /etc/sudoers.d/soothe-live ] && SUDO_ST="ACTIF (Live)"
+
+    CHOICE=$(whiptail --title "SootheOS 5.1 — Centre Agents IA" --menu \
+"Antigravity CLI (agy) : $AGY_ST  |  Claude Code : $CLAUDE_ST  |  sudo : $SUDO_ST
+
+Choisis une action :" 22 78 10 \
+        "1" "Lancer Antigravity (Accès complet : --dangerously-skip-permissions --add-dir /)" \
+        "2" "Lancer Claude Code (Accès complet : --dangerously-skip-permissions --add-dir /)" \
+        "3" "Installer / Mettre à jour Antigravity + Claude Code (les deux)" \
+        "4" "Installer / Mettre à jour Antigravity CLI uniquement (officiel)" \
+        "5" "Installer / Mettre à jour Claude Code uniquement (officiel)" \
+        "6" "Installer Antigravity App (Interface graphique desktop)" \
+        "7" "Installer Ollama (Modèles IA locaux hors-ligne)" \
+        "8" "Lancer Antigravity / Claude Code en mode sécurisé normal" \
+        "9" "Basculer l'accès administrateur complet (sudo sans mot de passe)" \
+        "0" "Quitter" \
+        3>&1 1>&2 2>&3) || exit 0
+
+    case "$CHOICE" in
+        1) launch_agy_full ;;
+        2) launch_claude_full ;;
+        3) install_agy && install_claude; read -rp "Terminé ! Appuie sur Entrée..." ;;
+        4) install_agy; read -rp "Appuie sur Entrée..." ;;
+        5) install_claude; read -rp "Appuie sur Entrée..." ;;
+        6) install_agy_app ;;
+        7) install_ollama ;;
+        8)
+            SUB=$(whiptail --title "Mode Normal" --menu "Quel agent lancer ?" 12 56 2 \
+                "agy" "Antigravity CLI (mode normal)" \
+                "claude" "Claude Code (mode normal)" 3>&1 1>&2 2>&3) || continue
+            [ "$SUB" = "agy" ] && launch_agy_normal || launch_claude_normal
+            ;;
+        9) toggle_sudo_full ;;
+        0) exit 0 ;;
+    esac
+done

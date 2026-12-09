@@ -1,0 +1,60 @@
+#!/bin/sh
+# SootheOS 5.0 (Hyprland 0.57) Session Launcher with Safe-Graphics Fallback
+set -e
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=Hyprland
+export XDG_SESSION_DESKTOP=Hyprland
+export LANG=fr_FR.UTF-8
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+export GDK_BACKEND="wayland,x11"
+export SDL_VIDEODRIVER=wayland
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+export XCURSOR_THEME="Bibata-Modern-Ice"
+export XCURSOR_SIZE=24
+export GTK_THEME="Orchis-Dark"
+
+if grep -qi "0x8086" /sys/class/drm/card*/device/vendor 2>/dev/null; then
+    export LIBVA_DRIVER_NAME=iHD
+fi
+
+if [ ! -f "$HOME/.config/hypr/hyprland.lua" ]; then
+    mkdir -p "$HOME/.config"
+    cp -rn /etc/skel/.config/* "$HOME/.config/" 2>/dev/null || true
+fi
+
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/bus" ]; then
+    export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+fi
+
+launch_wm() {
+    if [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+        "$@"
+    else
+        dbus-run-session -- "$@"
+    fi
+}
+
+# Safe Graphics mode (nomodeset): fallback to Labwc + Pixman
+if grep -qw nomodeset /proc/cmdline 2>/dev/null; then
+    export XDG_CURRENT_DESKTOP=wlroots
+    export WLR_NO_HARDWARE_CURSORS=1
+    export WLR_RENDERER=pixman
+    launch_wm labwc
+    exit $?
+fi
+
+if systemd-detect-virt -q 2>/dev/null; then
+    export WLR_NO_HARDWARE_CURSORS=1
+fi
+
+HYPR_BIN="Hyprland"
+command -v start-hyprland >/dev/null 2>&1 && HYPR_BIN="start-hyprland"
+
+if ! launch_wm "$HYPR_BIN"; then
+    export XDG_CURRENT_DESKTOP=wlroots
+    export WLR_NO_HARDWARE_CURSORS=1
+    export WLR_RENDERER=pixman
+    launch_wm labwc
+fi

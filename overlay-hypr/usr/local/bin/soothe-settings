@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""SootheOS 3.0 - Unified Graphical Settings Center (Zero Terminal Needed)"""
+import os
+import re
+import subprocess
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk
+
+CSS = b"""
+window { background-color: #0f1218; color: #e2e8f0; }
+.header-title { font-size: 20px; font-weight: 800; color: #eef2f7; }
+.sub-title { font-size: 12.5px; color: #8c98aa; }
+.card {
+    background-color: #161b24;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 14px;
+}
+.card-title { font-size: 13.5px; font-weight: 700; color: #7fa9d6; }
+.action-btn {
+    background: rgba(255, 255, 255, 0.055);
+    color: #e6ecf2;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-weight: 600;
+}
+.action-btn:hover {
+    background: rgba(127, 169, 214, 0.18);
+    border-color: rgba(127, 169, 214, 0.40);
+    color: #ffffff;
+}
+.ai-btn {
+    background: rgba(127, 169, 214, 0.18);
+    color: #eef2f7;
+    border: 1px solid rgba(127, 169, 214, 0.40);
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-weight: 700;
+}
+.ai-btn:hover { background: rgba(127, 169, 214, 0.30); color: #ffffff; }
+"""
+
+KEYBOARDS = [
+    ("fr", "", "Français (AZERTY)"),
+    ("us", "", "English (US QWERTY)"),
+    ("be", "", "Français Belgique (AZERTY)"),
+    ("ch", "fr", "Français Suisse (QWERTZ)"),
+    ("ca", "fr", "Français Canada (QWERTY)"),
+    ("de", "", "Deutsch (QWERTZ)"),
+    ("es", "", "Español (QWERTY)"),
+    ("gb", "", "English UK (QWERTY)"),
+]
+
+
+def run_bg(cmd):
+    subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def set_keyboard_layout(layout, variant):
+    hl_cfg = os.path.expanduser("~/.config/hypr/hyprland.lua")
+    if os.path.exists(hl_cfg):
+        txt = open(hl_cfg).read()
+        txt = re.sub(r'(?m)kb_layout\s*=\s*"[^"]*"', f'kb_layout = "{layout}"', txt)
+        txt = re.sub(r'(?m)kb_variant\s*=\s*"[^"]*"', f'kb_variant = "{variant}"', txt)
+        open(hl_cfg, "w").write(txt)
+    subprocess.run(["hyprctl", "keyword", "input:kb_layout", layout], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["hyprctl", "keyword", "input:kb_variant", variant], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen(
+        ["notify-send", "-t", "3000", "Clavier mis à jour", f"Disposition activée : {layout.upper()} {variant}"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+
+
+class SettingsWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Paramètres SootheOS 5.1 (Hyprland)")
+        self.set_default_size(760, 560)
+        self.set_position(Gtk.WindowPosition.CENTER)
+
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.add(scroll)
+
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        main.set_margin_top(20)
+        main.set_margin_bottom(20)
+        main.set_margin_start(22)
+        main.set_margin_end(22)
+        scroll.add(main)
+
+        h = Gtk.Label(label="Paramètres SootheOS 5.1 (Hyprland)")
+        h.get_style_context().add_class("header-title")
+        h.set_halign(Gtk.Align.START)
+        sub = Gtk.Label(label="Configure facilement ton PC, tes périphériques, ton clavier et tes applications.")
+        sub.get_style_context().add_class("sub-title")
+        sub.set_halign(Gtk.Align.START)
+        main.pack_start(h, False, False, 0)
+        main.pack_start(sub, False, False, 0)
+
+        # Card 1: Keyboard Layout
+        kb_card = self.make_card("Clavier & Disposition (Effet immédiat dans Hyprland)")
+        kb_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.kb_combo = Gtk.ComboBoxText()
+        for idx, (_l, _v, label) in enumerate(KEYBOARDS):
+            self.kb_combo.append_text(label)
+        self.kb_combo.set_active(0)
+        kb_btn = Gtk.Button(label="Appliquer le clavier")
+        kb_btn.get_style_context().add_class("action-btn")
+        kb_btn.connect("clicked", self.on_apply_kb)
+        kb_row.pack_start(self.kb_combo, True, True, 0)
+        kb_row.pack_start(kb_btn, False, False, 0)
+        kb_card.pack_start(kb_row, False, False, 0)
+        main.pack_start(kb_card, False, False, 0)
+
+        # Card 2: Power Profile
+        pwr_card = self.make_card("Profil d'énergie & Fluidité")
+        pwr_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        for mode, lbl in [("power-saver", "Économie d'énergie"), ("balanced", "Équilibré (Recommandé)"), ("performance", "Performance max")]:
+            b = Gtk.Button(label=lbl)
+            b.get_style_context().add_class("action-btn")
+            b.connect("clicked", lambda _w, m=mode, t=lbl: self.set_power(m, t))
+            pwr_row.pack_start(b, True, True, 0)
+        pwr_card.pack_start(pwr_row, False, False, 0)
+        main.pack_start(pwr_card, False, False, 0)
+
+        # Card 3: System & Hardware Grid
+        hw_card = self.make_card("Réseau, Périphériques & Affichage")
+        grid = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
+        buttons = [
+            ("Wi-Fi & Réseau", ["nm-connection-editor"]),
+            ("Bluetooth", ["blueman-manager"]),
+            ("Son & Micro", ["pavucontrol"]),
+            ("Écrans & Résolution", ["wdisplays"]),
+            ("Mode Nuit (Filtre bleu)", ["/usr/local/bin/soothe-nightlight", "toggle"]),
+            ("Imprimantes", ["system-config-printer"]),
+            ("Apparence & Thèmes", ["nwg-look"]),
+            ("Config Hyprland (Lua)", ["mousepad", os.path.expanduser("~/.config/hypr/hyprland.lua")]),
+            ("Disques & Clés USB", ["gnome-disks"]),
+        ]
+        for i, (lbl, cmd) in enumerate(buttons):
+            b = Gtk.Button(label=lbl)
+            b.get_style_context().add_class("action-btn")
+            b.connect("clicked", lambda _w, c=cmd: run_bg(c))
+            grid.attach(b, i % 3, i // 3, 1, 1)
+        hw_card.pack_start(grid, False, False, 0)
+        main.pack_start(hw_card, False, False, 0)
+
+        # Card 4: Apps, Updates, NVIDIA & AI
+        sys_card = self.make_card("Applications, Mises à jour & Agents IA")
+        sgrid = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
+        sbuttons = [
+            ("Boutique d'Applications", ["/usr/local/bin/soothe-store"], "action-btn"),
+            ("Centre Agents IA (Antigravity / Claude)", ["kitty", "-e", "/usr/local/bin/soothe-ai"], "ai-btn"),
+            ("Mettre à jour SootheOS", ["kitty", "--hold", "-e", "bash", "-c", "sudo apt update && sudo apt upgrade -y && flatpak update -y; echo 'Mises à jour terminées !'"], "action-btn"),
+            ("Installer SootheOS sur le disque", ["kitty", "-e", "sudo", "/usr/local/bin/soothe-install"], "action-btn"),
+            ("Pilote NVIDIA (si carte NVIDIA)", ["kitty", "--hold", "-e", "bash", "-c", "if lspci | grep -qi nvidia; then sudo apt update && sudo apt install -y nvidia-driver firmware-nvidia-graphics; else echo 'Aucune carte NVIDIA détectée (Intel/AMD déjà accélérés automatiquement !)'; fi"], "action-btn"),
+            ("Infos Matériel & Raccourcis", ["kitty", "--hold", "-e", "/usr/local/bin/soothe-info"], "action-btn"),
+        ]
+        for i, (lbl, cmd, cls) in enumerate(sbuttons):
+            b = Gtk.Button(label=lbl)
+            b.get_style_context().add_class(cls)
+            b.connect("clicked", lambda _w, c=cmd: run_bg(c))
+            sgrid.attach(b, i % 2, i // 2, 1, 1)
+        sys_card.pack_start(sgrid, False, False, 0)
+        main.pack_start(sys_card, False, False, 0)
+
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+    def make_card(self, title):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        box.get_style_context().add_class("card")
+        lbl = Gtk.Label(label=title)
+        lbl.get_style_context().add_class("card-title")
+        lbl.set_halign(Gtk.Align.START)
+        box.pack_start(lbl, False, False, 0)
+        return box
+
+    def on_apply_kb(self, _btn):
+        idx = self.kb_combo.get_active()
+        if idx >= 0:
+            layout, variant, _ = KEYBOARDS[idx]
+            set_keyboard_layout(layout, variant)
+
+    def set_power(self, mode, label):
+        subprocess.run(["powerprofilesctl", "set", mode], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["pkill", "-RTMIN+9", "waybar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_bg(["notify-send", "-t", "2000", "Profil d'énergie", label])
+
+
+if __name__ == "__main__":
+    p = Gtk.CssProvider()
+    p.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    SettingsWindow()
+    Gtk.main()

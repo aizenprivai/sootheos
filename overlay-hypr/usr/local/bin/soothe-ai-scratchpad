@@ -1,0 +1,9 @@
+#!/bin/sh
+# SootheOS 5.1 - Drop-down Frosted Glass AI Scratchpad (Super+Shift+A)
+# Toggles a floating Hyprland special:ai scratchpad running the AI Hub over any window!
+
+if ! hyprctl clients 2>/dev/null | grep -q "class: soothe-ai-scratchpad"; then
+    hyprctl dispatch exec "[workspace special:ai; float; size 1080 680; center] kitty --class soothe-ai-scratchpad -e /usr/local/bin/soothe-ai" >/dev/null 2>&1
+    sleep 0.25
+fi
+exec hyprctl dispatch togglespecialworkspace ai

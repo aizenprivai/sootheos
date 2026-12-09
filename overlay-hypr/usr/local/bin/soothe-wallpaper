@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""SootheOS 5.1 — Nordic Obsidian Wallpaper Gallery with Crisp 4:3 Thumbnails (Super+W)"""
+import glob
+import hashlib
+import os
+import subprocess
+import sys
+
+if subprocess.run(["pgrep", "-x", "rofi"], stdout=subprocess.DEVNULL).returncode == 0:
+    subprocess.run(["pkill", "-x", "rofi"])
+    sys.exit(0)
+
+wall_dirs = [
+    "/usr/share/backgrounds/sootheos",
+    os.path.expanduser("~/Pictures/Wallpapers"),
+]
+
+items = []
+for d in wall_dirs:
+    if not os.path.isdir(d):
+        continue
+    for ext in ("*.png", "*.jpg", "*.jpeg", "*.webp"):
+        for path in sorted(glob.glob(os.path.join(d, ext))):
+            base = os.path.splitext(os.path.basename(path))[0]
+            if base.startswith("soothe-"):
+                base = base[7:]
+            label = " ".join(w.capitalize() for w in base.replace("_", "-").split("-") if w)
+            items.append((label, path))
+
+if not items:
+    sys.exit(0)
+
+# Determine currently active wallpaper for subtle visual highlight
+current_wall = "/usr/share/backgrounds/sootheos/soothe-nordic-mist.jpg"
+state_file = os.path.expanduser("~/.config/sootheos-wallpaper")
+if os.path.isfile(state_file):
+    try:
+        saved = open(state_file, "r", encoding="utf-8").read().strip()
+        if saved:
+            current_wall = saved
+    except OSError:
+        pass
+
+
+def make_thumbnail(src_path: str) -> str:
+    """Create and cache a crisp center-cropped 4:3 preview so Rofi cards stay balanced."""
+    cache_dir = os.path.expanduser("~/.cache/sootheos/wallthumbs")
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        st = os.stat(src_path)
+        key = hashlib.sha1(f"{src_path}:{st.st_mtime_ns}:{st.st_size}:280x210".encode()).hexdigest()[:16]
+        out_path = os.path.join(cache_dir, f"{key}.png")
+        if os.path.isfile(out_path):
+            return out_path
+
+        import gi
+        gi.require_version("GdkPixbuf", "2.0")
+        from gi.repository import GdkPixbuf
+
+        pb = GdkPixbuf.Pixbuf.new_from_file(src_path)
+        w, h = pb.get_width(), pb.get_height()
+        target_ratio = 4.0 / 3.0
+        if w / float(h) > target_ratio:
+            crop_h = h
+            crop_w = int(h * target_ratio)
+        else:
+            crop_w = w
+            crop_h = int(w / target_ratio)
+        x = max(0, (w - crop_w) // 2)
+        y = max(0, (h - crop_h) // 2)
+        sub = pb.new_subpixbuf(x, y, crop_w, crop_h)
+        scaled = sub.scale_simple(280, 210, GdkPixbuf.InterpType.BILINEAR)
+        if scaled is not None:
+            scaled.savev(out_path, "png", [], [])
+            return out_path
+    except Exception:
+        pass
+    return src_path
+
+
+# Build Rofi dmenu payload with crisp cached thumbnails
+payload_parts = []
+active_idx = -1
+for idx, (label, path) in enumerate(items):
+    if os.path.abspath(path) == os.path.abspath(current_wall):
+        active_idx = idx
+    thumb = make_thumbnail(path)
+    payload_parts.append(f"{label}\x00icon\x1f{thumb}\n".encode("utf-8"))
+
+payload = b"".join(payload_parts)
+
+rows = 2 if len(items) <= 4 else 3
+cmd = [
+    "rofi", "-dmenu", "-i", "-show-icons",
+    "-p", "  Fonds d'écran",
+    "-theme", os.path.expanduser("~/.config/rofi/wallpapers.rasi"),
+    "-theme-str", f"listview {{ lines: {rows}; }}",
+]
+if active_idx >= 0:
+    cmd.extend(["-a", str(active_idx), "-selected-row", str(active_idx)])
+
+proc = subprocess.run(cmd, input=payload, stdout=subprocess.PIPE)
+
+choice = proc.stdout.decode("utf-8", "ignore").strip()
+if not choice:
+    sys.exit(0)
+
+mapping = dict(items)
+target = mapping.get(choice)
+if not target or not os.path.isfile(target):
+    sys.exit(0)
+
+cfg_dir = os.path.expanduser("~/.config")
+os.makedirs(cfg_dir, exist_ok=True)
+with open(state_file, "w", encoding="utf-8") as f:
+    f.write(target + "\n")
+
+subprocess.run(["pkill", "-x", "swaybg"], stderr=subprocess.DEVNULL)
+subprocess.Popen(
+    ["swaybg", "-i", target, "-m", "fill"],
+    start_new_session=True,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+)
+subprocess.Popen(
+    ["notify-send", "-t", "2200", "-h", "string:x-canonical-private-synchronous:wall", "Fond d'écran", choice],
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+)

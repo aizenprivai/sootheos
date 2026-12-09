@@ -1,0 +1,28 @@
+# SootheOS 5.1 — Nordic Obsidian 1-Line Starship Prompt (Zero Broken Glyphs)
+add_newline = false
+format = "$username$directory$git_branch$git_status$character"
+
+[username]
+show_always = false
+style_user = "bold #7c8798"
+style_root = "bold #d97c84"
+format = "[$user]($style) "
+
+[directory]
+style = "bold #eef2f7"
+truncation_length = 3
+truncate_to_repo = true
+format = "[$path]($style) "
+
+[git_branch]
+symbol = "git:"
+style = "bold #7fa9d6"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "bold #d9b97e"
+format = "([$all_status$ahead_behind]($style) )"
+
+[character]
+success_symbol = "[❯](bold #7fa9d6) "
+error_symbol = "[❯](bold #d97c84) "

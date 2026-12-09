@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Paramètres SootheOS
+Comment=Clavier, Wi-Fi, Bluetooth, Son, Écrans, Thèmes, Mises à jour et Pilotes
+Exec=/usr/local/bin/soothe-settings
+Icon=preferences-desktop
+Categories=Settings;System;
+Terminal=false

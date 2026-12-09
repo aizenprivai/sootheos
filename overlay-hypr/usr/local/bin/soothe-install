@@ -1,0 +1,256 @@
+#!/bin/bash
+# SootheOS 5.0 (Hyprland Glass) Guided Installer — Works in BOTH Live AND toram modes!
+set -euo pipefail
+
+if [ "$(id -u)" -ne 0 ]; then
+    exec sudo "$0" "$@"
+fi
+
+# Locate live SquashFS file OR mounted read-only rootfs (supports both normal Live and toram!)
+SQUASHFS=""
+for candidate in \
+    /run/live/medium/live/filesystem.squashfs \
+    /lib/live/mount/medium/live/filesystem.squashfs \
+    /run/live/findiso/live/filesystem.squashfs; do
+    if [ -f "$candidate" ]; then
+        SQUASHFS="$candidate"
+        break
+    fi
+done
+
+RO_ROOTFS=""
+if [ -z "$SQUASHFS" ]; then
+    for candidate in \
+        /run/live/rootfs/filesystem.squashfs \
+        /lib/live/mount/rootfs/filesystem.squashfs; do
+        if [ -d "$candidate/etc" ]; then
+            RO_ROOTFS="$candidate"
+            break
+        fi
+    done
+fi
+
+if [ -z "$SQUASHFS" ] && [ -z "$RO_ROOTFS" ]; then
+    whiptail --title "Installeur SootheOS 5.0" --msgbox \
+        "Source système Live introuvable.\n\nCet installeur doit être lancé depuis la clé USB / ISO Live SootheOS." 10 66
+    exit 1
+fi
+
+IS_EFI=0
+[ -d /sys/firmware/efi ] && IS_EFI=1
+
+whiptail --title "Installeur SootheOS 5.0 (Hyprland Glass)" --msgbox \
+"Bienvenue dans l'installeur de SootheOS 5.0 (Hyprland 0.57 Glass).
+
+Mode de démarrage détecté : $([ "$IS_EFI" -eq 1 ] && echo 'UEFI (GPT)' || echo 'Legacy BIOS')
+Source d'installation     : $([ -n "$SQUASHFS" ] && echo "$SQUASHFS" || echo "$RO_ROOTFS (mode RAM)")
+
+Tu peux choisir :
+  1. Installer sur une PARTITION EXISTANTE (idéal pour dual-boot Windows / Mint)
+  2. Effacer un DISQUE ENTIER pour une installation propre automatique
+
+Rien ne sera modifié avant ta confirmation finale." 17 76
+
+MODE=$(whiptail --title "Mode d'installation" --menu "Comment installer SootheOS ?" 14 74 2 \
+    "partition" "Installer sur une partition existante (compatible dual-boot)" \
+    "disk"      "Effacer un disque entier (GPT + EFI + ext4 automatique)" \
+    3>&1 1>&2 2>&3) || exit 0
+
+TARGET_DISK=""
+ROOT_PART=""
+EFI_PART=""
+
+if [ "$MODE" = "disk" ]; then
+    DISK_ARGS=()
+    while read -r NAME SIZE MODEL; do
+        DISK_ARGS+=("/dev/$NAME" "${SIZE}  ${MODEL}")
+    done < <(lsblk -dnpo NAME,SIZE,MODEL -e 7,11 | awk '{sub("^/dev/","",$1); name=$1; size=$2; $1=$2=""; gsub(/^ +/,""); print name, size, ($0==""?"Disk":$0)}')
+
+    if [ "${#DISK_ARGS[@]}" -eq 0 ]; then
+        whiptail --title "Erreur" --msgbox "Aucun disque installable détecté." 8 50
+        exit 1
+    fi
+
+    TARGET_DISK=$(whiptail --title "Choisir le disque cible" --menu \
+        "ATTENTION : TOUTES LES DONNÉES DU DISQUE CHOISI SERONT EFFACÉES !" 16 74 6 \
+        "${DISK_ARGS[@]}" 3>&1 1>&2 2>&3) || exit 0
+else
+    PART_ARGS=()
+    while read -r NAME SIZE FSTYPE LABEL; do
+        PART_ARGS+=("/dev/$NAME" "${SIZE}  ${FSTYPE:-non-formaté}  ${LABEL}")
+    done < <(lsblk -rnpo NAME,SIZE,FSTYPE,LABEL -e 7,11 | awk '$1 ~ /[0-9]$/ {sub("^/dev/","",$1); print $1, $2, ($3==""?"none":$3), $4}')
+
+    if [ "${#PART_ARGS[@]}" -eq 0 ]; then
+        whiptail --title "Erreur" --msgbox "Aucune partition trouvée. Crée d'abord une partition avec GParted ou choisis le mode disque entier." 10 68
+        exit 1
+    fi
+
+    ROOT_PART=$(whiptail --title "Partition Racine (/)" --menu \
+        "Choisis la partition à FORMATER en ext4 pour SootheOS (/) :" 18 76 8 \
+        "${PART_ARGS[@]}" 3>&1 1>&2 2>&3) || exit 0
+
+    TARGET_DISK="/dev/$(lsblk -no PKNAME "$ROOT_PART" | head -n1)"
+
+    if [ "$IS_EFI" -eq 1 ]; then
+        EFI_PART=$(whiptail --title "Partition EFI (ESP)" --menu \
+            "Choisis ta partition EFI FAT32 existante (NE SERA PAS formatée ; montée sur /boot/efi) :" 18 76 8 \
+            "${PART_ARGS[@]}" 3>&1 1>&2 2>&3) || exit 0
+        if [ "$EFI_PART" = "$ROOT_PART" ]; then
+            whiptail --title "Erreur" --msgbox "La partition racine et la partition EFI doivent être différentes !" 8 64
+            exit 1
+        fi
+    fi
+fi
+
+USERNAME=$(whiptail --title "Compte utilisateur" --inputbox "Nom d'utilisateur (minuscules/chiffres) :" 9 60 "swann" 3>&1 1>&2 2>&3) || exit 0
+if ! [[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]]; then
+    whiptail --title "Nom invalide" --msgbox "Le nom d'utilisateur doit contenir uniquement a-z, 0-9, -, _." 9 64
+    exit 1
+fi
+
+PASS1=$(whiptail --title "Mot de passe" --passwordbox "Mot de passe pour '$USERNAME' :" 9 60 3>&1 1>&2 2>&3) || exit 0
+PASS2=$(whiptail --title "Confirmer" --passwordbox "Confirme le mot de passe pour '$USERNAME' :" 9 60 3>&1 1>&2 2>&3) || exit 0
+if [ -z "$PASS1" ] || [ "$PASS1" != "$PASS2" ]; then
+    whiptail --title "Erreur" --msgbox "Les mots de passe ne correspondent pas ou sont vides." 8 58
+    exit 1
+fi
+
+HOSTNAME=$(whiptail --title "Nom de l'ordinateur" --inputbox "Nom d'hôte (hostname) :" 9 60 "sootheos" 3>&1 1>&2 2>&3) || exit 0
+TIMEZONE=$(whiptail --title "Fuseau horaire" --inputbox "Fuseau horaire (ex. Europe/Paris, America/New_York, UTC) :" 9 64 "Europe/Paris" 3>&1 1>&2 2>&3) || exit 0
+[ -f "/usr/share/zoneinfo/$TIMEZONE" ] || TIMEZONE="UTC"
+
+SUMMARY="Mode        : $MODE\n"
+if [ "$MODE" = "disk" ]; then
+    SUMMARY+="Disque cible: $TARGET_DISK (SERA ENTIÈREMENT EFFACÉ)\n"
+else
+    SUMMARY+="Racine (/)  : $ROOT_PART (SERA FORMATÉE en ext4)\n"
+    [ -n "$EFI_PART" ] && SUMMARY+="PartitionEFI: $EFI_PART (conservée, montée sur /boot/efi)\n"
+    SUMMARY+="Disque boot : $TARGET_DISK\n"
+fi
+SUMMARY+="Utilisateur : $USERNAME (sudo activé)\n"
+SUMMARY+="Nom du PC   : $HOSTNAME\n"
+SUMMARY+="Fuseau      : $TIMEZONE\n"
+SUMMARY+="Mode boot   : $([ "$IS_EFI" -eq 1 ] && echo 'UEFI' || echo 'BIOS')\n\nLancer l'installation ?"
+
+whiptail --title "Confirmer l'installation de SootheOS 5.0" --yesno "$SUMMARY" 18 70 || exit 0
+
+clear
+echo "=== Installation de SootheOS 5.0 (Hyprland Glass) ==="
+
+if [ "$MODE" = "disk" ]; then
+    echo "[1/6] Partitionnement de $TARGET_DISK..."
+    wipefs -af "$TARGET_DISK"
+    if [ "$IS_EFI" -eq 1 ]; then
+        parted -s "$TARGET_DISK" mklabel gpt \
+            mkpart ESP fat32 1MiB 513MiB \
+            set 1 esp on \
+            mkpart SootheOS ext4 513MiB 100%
+        partprobe "$TARGET_DISK"
+        sleep 2
+        if [[ "$TARGET_DISK" =~ (nvme|mmcblk|loop) ]]; then
+            EFI_PART="${TARGET_DISK}p1"
+            ROOT_PART="${TARGET_DISK}p2"
+        else
+            EFI_PART="${TARGET_DISK}1"
+            ROOT_PART="${TARGET_DISK}2"
+        fi
+        mkfs.vfat -F 32 -n SOOTHE_EFI "$EFI_PART"
+    else
+        parted -s "$TARGET_DISK" mklabel msdos \
+            mkpart primary ext4 1MiB 100% \
+            set 1 boot on
+        partprobe "$TARGET_DISK"
+        sleep 2
+        if [[ "$TARGET_DISK" =~ (nvme|mmcblk|loop) ]]; then
+            ROOT_PART="${TARGET_DISK}p1"
+        else
+            ROOT_PART="${TARGET_DISK}1"
+        fi
+    fi
+fi
+
+echo "[2/6] Formatage de la partition racine $ROOT_PART..."
+umount -lfR /mnt/soothe-target 2>/dev/null || true
+mkfs.ext4 -F -L SootheOS "$ROOT_PART"
+
+mkdir -p /mnt/soothe-target
+mount "$ROOT_PART" /mnt/soothe-target
+
+echo "[3/6] Copie du système SootheOS 5.0..."
+if [ -n "$SQUASHFS" ]; then
+    unsquashfs -f -d /mnt/soothe-target "$SQUASHFS"
+else
+    rsync -aAXH --info=progress2 "$RO_ROOTFS/" /mnt/soothe-target/
+fi
+
+if [ "$IS_EFI" -eq 1 ] && [ -n "$EFI_PART" ]; then
+    mkdir -p /mnt/soothe-target/boot/efi
+    mount "$EFI_PART" /mnt/soothe-target/boot/efi
+fi
+
+echo "[4/6] Configuration fstab, nom du PC, fuseau horaire et greetd..."
+ROOT_UUID=$(blkid -s UUID -o value "$ROOT_PART")
+cat > /mnt/soothe-target/etc/fstab <<EOF
+# /etc/fstab: SootheOS installed filesystem table
+UUID=$ROOT_UUID  /  ext4  defaults,noatime,errors=remount-ro  0  1
+EOF
+
+if [ "$IS_EFI" -eq 1 ] && [ -n "$EFI_PART" ]; then
+    EFI_UUID=$(blkid -s UUID -o value "$EFI_PART")
+    echo "UUID=$EFI_UUID  /boot/efi  vfat  umask=0077  0  2" >> /mnt/soothe-target/etc/fstab
+fi
+
+echo "$HOSTNAME" > /mnt/soothe-target/etc/hostname
+cat > /mnt/soothe-target/etc/hosts <<EOF
+127.0.0.1   localhost
+127.0.1.1   $HOSTNAME
+::1         localhost ip6-localhost ip6-loopback
+ff02::1     ip6-allnodes
+ff02::2     ip6-allrouters
+EOF
+
+ln -sf "/usr/share/zoneinfo/$TIMEZONE" /mnt/soothe-target/etc/localtime
+
+if [ -f /mnt/soothe-target/etc/greetd/config.installed.toml ]; then
+    cp /mnt/soothe-target/etc/greetd/config.installed.toml /mnt/soothe-target/etc/greetd/config.toml
+fi
+rm -f /mnt/soothe-target/etc/sudoers.d/soothe-live
+
+echo "[5/6] Création du compte utilisateur et installation de GRUB..."
+for fs in dev dev/pts proc sys run; do
+    mount --bind "/$fs" "/mnt/soothe-target/$fs"
+done
+if [ "$IS_EFI" -eq 1 ] && [ -d /sys/firmware/efi/efivars ]; then
+    mount --bind /sys/firmware/efi/efivars /mnt/soothe-target/sys/firmware/efi/efivars || true
+fi
+
+chroot /mnt/soothe-target /bin/bash -e <<CHROOT_EOF
+if id live >/dev/null 2>&1; then
+    deluser --remove-home live >/dev/null 2>&1 || true
+fi
+
+useradd -m -s /bin/bash -G sudo,audio,video,render,netdev,bluetooth,plugdev,lpadmin "$USERNAME"
+echo "$USERNAME:$PASS1" | chpasswd
+passwd -l root >/dev/null 2>&1 || true
+
+DEBIAN_FRONTEND=noninteractive apt-get purge -y live-boot live-boot-initramfs-tools >/dev/null 2>&1 || true
+update-initramfs -u -k all
+systemctl enable fstrim.timer >/dev/null 2>&1 || true
+
+if [ "$IS_EFI" -eq 1 ]; then
+    grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=SootheOS --recheck
+else
+    grub-install --target=i386-pc --recheck "$TARGET_DISK"
+fi
+update-grub
+CHROOT_EOF
+
+echo "[6/6] Synchronisation et démontage..."
+sync
+umount -lfR /mnt/soothe-target
+
+whiptail --title "Installation terminée !" --msgbox \
+"SootheOS 5.0 (Hyprland Glass) a été installé avec succès !
+
+Tu peux redémarrer et retirer la clé USB.
+Connexion avec l'utilisateur : $USERNAME" 11 62

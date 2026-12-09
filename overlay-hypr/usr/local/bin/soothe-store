@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""SootheOS 3.0 - Lightweight 1-Click App Store (APT + Flathub)"""
+import subprocess
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk
+
+CSS = b"""
+window { background-color: #0f1218; color: #e2e8f0; }
+.title { font-size: 20px; font-weight: 800; color: #eef2f7; }
+.subtitle { font-size: 12.5px; color: #8c98aa; }
+.card {
+    background-color: #161b24;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+.app-title { font-size: 13.5px; font-weight: 700; color: #eef2f7; }
+.app-desc { font-size: 12px; color: #8c98aa; }
+.install-btn {
+    background: rgba(127, 169, 214, 0.18);
+    color: #eef2f7;
+    border: 1px solid rgba(127, 169, 214, 0.38);
+    border-radius: 9px;
+    padding: 6px 14px;
+    font-weight: 700;
+}
+.install-btn:hover { background: rgba(127, 169, 214, 0.32); color: #ffffff; }
+.search-entry {
+    background: #161b24; color: #eef2f7;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px; padding: 8px 12px;
+}
+.search-entry:focus {
+    border-color: rgba(127, 169, 214, 0.50);
+}
+"""
+
+CATALOG = [
+    ("LibreOffice (Suite Bureautique)", "Traitement de texte, tableur, présentations (compatible Word/Excel)", "apt", "libreoffice libreoffice-l10n-fr"),
+    ("VLC Media Player", "Lecteur vidéo & audio universel (tous formats)", "apt", "vlc"),
+    ("GIMP", "Retouche photo & création graphique complète", "apt", "gimp"),
+    ("Discord", "Chat vocal, vidéo et messagerie communautés", "flatpak", "com.discordapp.Discord"),
+    ("Spotify", "Musique & podcasts en streaming", "flatpak", "com.spotify.Client"),
+    ("Steam", "Plateforme de jeux PC (Proton / Vulkan)", "flatpak", "com.valvesoftware.Steam"),
+    ("OBS Studio", "Enregistrement d'écran & streaming", "apt", "obs-studio"),
+    ("Chromium", "Navigateur web rapide open-source", "apt", "chromium chromium-l10n"),
+    ("Thunderbird", "Client e-mail, agenda et contacts", "apt", "thunderbird thunderbird-l10n-fr"),
+    ("VS Code", "Éditeur de code moderne", "flatpak", "com.visualstudio.code"),
+    ("Blender", "Modélisation & animation 3D", "apt", "blender"),
+    ("Audacity", "Éditeur audio multipiste", "apt", "audacity"),
+    ("Antigravity & Claude Code (Agents IA)", "Ouvre le Centre Agents IA SootheOS", "cmd", "/usr/local/bin/soothe-ai"),
+]
+
+
+class StoreWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Boutique d'Applications SootheOS")
+        self.set_default_size(760, 580)
+        self.set_position(Gtk.WindowPosition.CENTER)
+
+        main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        main.set_margin_top(18)
+        main.set_margin_bottom(18)
+        main.set_margin_start(20)
+        main.set_margin_end(20)
+        self.add(main)
+
+        h = Gtk.Label(label="Boutique d'Applications SootheOS")
+        h.get_style_context().add_class("title")
+        h.set_halign(Gtk.Align.START)
+        sub = Gtk.Label(label="Installe tes logiciels favoris en 1 clic (Debian APT + Flathub).")
+        sub.get_style_context().add_class("subtitle")
+        sub.set_halign(Gtk.Align.START)
+        main.pack_start(h, False, False, 0)
+        main.pack_start(sub, False, False, 0)
+
+        self.search = Gtk.Entry()
+        self.search.set_placeholder_text("Filtrer le catalogue ou taper le nom d'un paquet Debian à installer…")
+        self.search.get_style_context().add_class("search-entry")
+        self.search.connect("changed", self.refresh)
+        main.pack_start(self.search, False, False, 0)
+
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroll.set_vexpand(True)
+        main.pack_start(scroll, True, True, 0)
+
+        self.list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        scroll.add(self.list_box)
+
+        self.refresh()
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+    def refresh(self, *_):
+        for c in self.list_box.get_children():
+            self.list_box.remove(c)
+        q = self.search.get_text().strip().lower()
+        matches = [item for item in CATALOG if not q or q in item[0].lower() or q in item[1].lower() or q in item[3].lower()]
+        for name, desc, kind, pkg in matches:
+            self.add_card(name, desc, kind, pkg)
+        if q and not matches:
+            self.add_card(f"Installer '{q}' via APT", f"Lancer sudo apt install {q}", "apt", q)
+        self.list_box.show_all()
+
+    def add_card(self, name, desc, kind, pkg):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        row.get_style_context().add_class("card")
+        txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        l1 = Gtk.Label(label=name)
+        l1.get_style_context().add_class("app-title")
+        l1.set_halign(Gtk.Align.START)
+        l2 = Gtk.Label(label=desc)
+        l2.get_style_context().add_class("app-desc")
+        l2.set_halign(Gtk.Align.START)
+        txt.pack_start(l1, False, False, 0)
+        txt.pack_start(l2, False, False, 0)
+        row.pack_start(txt, True, True, 0)
+
+        btn = Gtk.Button(label="Ouvrir" if kind == "cmd" else "Installer")
+        btn.get_style_context().add_class("install-btn")
+        btn.set_valign(Gtk.Align.CENTER)
+        btn.connect("clicked", lambda _b, k=kind, p=pkg, n=name: self.install(k, p, n))
+        row.pack_end(btn, False, False, 0)
+        self.list_box.pack_start(row, False, False, 0)
+
+    def install(self, kind, pkg, name):
+        if kind == "cmd":
+            cmd = ["kitty", "-e", pkg]
+        elif kind == "flatpak":
+            cmd = ["kitty", "--hold", "-e", "bash", "-c", f"echo '=== Installation de {name} (Flathub) ==='; flatpak install -y flathub {pkg} && echo 'Terminé ! Tu peux fermer cette fenêtre.'"]
+        else:
+            cmd = ["kitty", "--hold", "-e", "bash", "-c", f"echo '=== Installation de {name} (APT) ==='; sudo apt update && sudo apt install -y {pkg} && echo 'Terminé ! Tu peux fermer cette fenêtre.'"]
+        subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    p = Gtk.CssProvider()
+    p.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    StoreWindow()
+    Gtk.main()

@@ -1,0 +1,31 @@
+#!/bin/sh
+# SootheOS 2.0 - Sélecteur de profil d'énergie (power-profiles-daemon)
+get_profile() {
+    powerprofilesctl get 2>/dev/null || echo "balanced"
+}
+
+case "${1:-status}" in
+    cycle)
+        CUR=$(get_profile)
+        case "$CUR" in
+            power-saver) NEXT="balanced";    LABEL="Équilibré" ;;
+            balanced)    NEXT="performance"; LABEL="Performance" ;;
+            *)           NEXT="power-saver"; LABEL="Économie d'énergie" ;;
+        esac
+        if powerprofilesctl set "$NEXT" 2>/dev/null; then
+            notify-send -t 1800 -h string:x-canonical-private-synchronous:pwr "Profil d'énergie" "$LABEL"
+        else
+            powerprofilesctl set power-saver 2>/dev/null || true
+            notify-send -t 1800 -h string:x-canonical-private-synchronous:pwr "Profil d'énergie" "Économie d'énergie"
+        fi
+        pkill -RTMIN+9 waybar 2>/dev/null || true
+        ;;
+    status)
+        CUR=$(get_profile)
+        case "$CUR" in
+            power-saver) echo '{"text": " Éco", "tooltip": "Profil : Économie d'\''énergie (cliquer pour changer)", "class": "eco"}' ;;
+            performance) echo '{"text": " Perf", "tooltip": "Profil : Performance maximale (cliquer pour changer)", "class": "perf"}' ;;
+            *)           echo '{"text": " Bal", "tooltip": "Profil : Équilibré (cliquer pour changer)", "class": "balanced"}' ;;
+        esac
+        ;;
+esac
