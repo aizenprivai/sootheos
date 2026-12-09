@@ -3,378 +3,204 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SootheOS 5.1 — Nordic Obsidian Hyprland Linux</title>
-  <meta name="description" content="SootheOS 5.1 is a reproducible Debian Forky + Hyprland 0.57 Linux distribution built around the Nordic Obsidian design language, 27 GB USB persistence, AI workflows, and gaming smoothness.">
+  <title>SootheOS 5.1</title>
+  <meta name="description" content="SootheOS 5.1 — Debian Forky + Hyprland 0.57. Live USB persistence, AI scratchpad, gaming tools, and a quiet Nordic desktop.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="nav">
-    <div class="container nav-inner">
-      <a class="brand" href="#">
-        <span class="brand-mark" aria-hidden="true">S</span>
-        <span>SootheOS</span>
-        <span class="brand-version">5.1</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#interface">Interface</a>
-        <a href="#features">Architecture</a>
-        <a href="#identity">Design System</a>
-        <a href="#shortcuts">Shortcuts</a>
-        <a href="#build">Build &amp; Flash</a>
-      </nav>
-      <a class="btn btn-sm btn-primary" href="#build">Build ISO</a>
-    </div>
+  <header class="topbar">
+    <a class="wordmark" href="#">SootheOS</a>
+    <nav class="topbar-nav" aria-label="Primary">
+      <a href="#tour">Tour</a>
+      <a href="#shortcuts">Shortcuts</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">GitHub</a>
+    </nav>
   </header>
 
   <main>
-    <section class="hero" id="interface" style="border-top: none;">
-      <div class="container">
-        <div class="hero-top">
-          <div>
-            <div class="meta-strip">
-              <span class="hl">Nordic Obsidian</span>
-              <span class="sep">/</span>
-              <span>Debian Forky</span>
-              <span class="sep">/</span>
-              <span>Hyprland 0.57</span>
-            </div>
-            <h1>A calm, tactile Hyprland OS built for daily speed.</h1>
-            <p class="hero-lead">
-              A reproducible Linux distribution pairing a restrained dark-glass desktop with live USB persistence,
-              a drop-down AI scratchpad for Antigravity, Claude Code &amp; Ollama, and automatic gaming/battery tuning.
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>SootheOS</h1>
+        <p class="hero-sub">
+          Debian Forky and Hyprland 0.57, stripped of clutter and built to live permanently on your USB stick or SSD.
+        </p>
+        <div class="hero-links">
+          <a class="cta-solid" href="#install">Build &amp; Flash</a>
+          <a class="cta-ghost" href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">View Source</a>
+        </div>
+      </div>
+
+      <div class="hero-screen">
+        <img src="assets/desktop.png" alt="SootheOS 5.1 desktop running Hyprland 0.57 over the Nordic Mist fjord wallpaper">
+      </div>
+    </section>
+
+    <section class="chapter" id="tour">
+      <div class="chapter-inner">
+        <div class="chapter-intro">
+          <h2>Tap Super. Get out of your own way.</h2>
+          <p>
+            A single-column app launcher, a live wallpaper gallery with 4 bundled dark wallpapers, and a Control Center that never lets window text bleed through.
+          </p>
+        </div>
+
+        <div class="shot-pair">
+          <figure>
+            <img src="assets/wallpapers.png" alt="SootheOS 5.1 2x2 live wallpaper gallery">
+            <figcaption><strong>Super + W</strong> — Live wallpaper switcher with cached previews.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/launcher.png" alt="SootheOS 5.1 single-column Rofi application launcher">
+            <figcaption><strong>Super</strong> — Tap alone to search apps, windows, or commands.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" style="padding-top: 0;">
+      <div class="chapter-inner">
+        <div class="chapter-intro">
+          <h2>A terminal that feels right from boot one.</h2>
+          <p>
+            Frosted Kitty with select-to-copy, right-click paste, smart Ctrl+C/V, Starship, fzf, zoxide, eza, Neovim, and a custom two-tone SootheOS Fastfetch emblem.
+          </p>
+        </div>
+
+        <figure class="shot-wide">
+          <img src="assets/tiled.png" alt="Tiled Kitty terminals showing custom SootheOS Fastfetch logo and eza output">
+          <figcaption><strong>Super + Return</strong> — Tiled Kitty windows with Hyprland 0.57 native Lua spring physics.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="photo-band">
+      <div class="pillars">
+        <h2>Built to carry in your pocket and use every day.</h2>
+        <div class="pillar-columns">
+          <div class="pillar">
+            <h3>27 GB USB Persistence</h3>
+            <p>
+              Boots via UEFI or Legacy BIOS on almost any PC. Pick <em>Mode Persistant</em> in GRUB and your files, Wi-Fi passwords, apps, and AI logins stay saved on the USB stick.
             </p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="#build">Build &amp; Flash ISO</a>
-              <a class="btn" href="#shortcuts">Explore Shortcuts</a>
-            </div>
           </div>
-
-          <dl class="hero-specs" aria-label="Release Specifications">
-            <div class="hero-spec-row"><dt>ISO Footprint</dt><dd>1.8 GB · zstd</dd></div>
-            <div class="hero-spec-row"><dt>Boot Modes</dt><dd>UEFI + BIOS · Persist</dd></div>
-            <div class="hero-spec-row"><dt>Compositor</dt><dd>Hyprland 0.57.2 (Lua)</dd></div>
-            <div class="hero-spec-row"><dt>Keyboard</dt><dd>AZERTY &amp; QWERTY</dd></div>
-          </dl>
-        </div>
-
-        <div class="showcase">
-          <div class="showcase-bar">
-            <div class="showcase-tabs" role="tablist" aria-label="SootheOS Interface Views">
-              <button class="tab-btn active" role="tab" aria-selected="true"
-                data-src="assets/desktop.png"
-                data-caption="Nordic Mist twilight fjord wallpaper, floating obsidian Waybar, and crisp SwayNC welcome toast."
-                data-key="Default Workspace">Desktop</button>
-              <button class="tab-btn" role="tab" aria-selected="false"
-                data-src="assets/tiled.png"
-                data-caption="Tiled frosted Kitty terminals featuring the custom two-tone SootheOS Fastfetch emblem, Starship, and eza."
-                data-key="Super + Return">Tiled Terminal</button>
-              <button class="tab-btn" role="tab" aria-selected="false"
-                data-src="assets/wallpapers.png"
-                data-caption="2×2 editorial wallpaper gallery with cached 4:3 thumbnails and active Nordic Glacier highlight."
-                data-key="Super + W">Wallpapers</button>
-              <button class="tab-btn" role="tab" aria-selected="false"
-                data-src="assets/launcher.png"
-                data-caption="Raycast-grade single-column Rofi launcher triggered by tapping Super alone."
-                data-key="Super">App Launcher</button>
-              <button class="tab-btn" role="tab" aria-selected="false"
-                data-src="assets/control-center.png"
-                data-caption="Flush-aligned 96% matte obsidian SwayNC Control Center with custom toggles, sliders, and zero text bleed."
-                data-key="Super + Space">Control Center</button>
-              <button class="tab-btn" role="tab" aria-selected="false"
-                data-src="assets/cheatsheet.png"
-                data-caption="Searchable JetBrains Mono shortcut overlay keeping every Hyprland binding one keystroke away."
-                data-key="Super + H">Cheatsheet</button>
-            </div>
-            <span class="showcase-hint">← / → to browse</span>
-          </div>
-
-          <div class="showcase-frame">
-            <img id="showcase-img" src="assets/desktop.png" alt="SootheOS 5.1 Nordic Obsidian Hyprland desktop">
-          </div>
-
-          <div class="showcase-caption">
-            <span id="showcase-caption">Nordic Mist twilight fjord wallpaper, floating obsidian Waybar, and crisp SwayNC welcome toast.</span>
-            <span class="caption-key" id="showcase-key">Default Workspace</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="features">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Architecture</div>
-            <h2>Everything tuned. Nothing decorative.</h2>
-          </div>
-          <p class="section-desc">Every surface — from Hyprland window hairlines and Waybar pills to Kitty ANSI colors and GTK3/GTK4 apps — obeys one cohesive token system.</p>
-        </div>
-
-        <div class="bento">
-          <article class="bento-cell bento-lead">
-            <div class="cell-kicker">Shell &amp; Compositor</div>
-            <h3>Nordic Obsidian Desktop</h3>
-            <p>Native Hyprland 0.57 Lua config with damped spring physics, concentric radii, 4 curated dark wallpapers, Waybar MPRIS Now Playing controls, and harmonized GTK3/GTK4 styling across native apps.</p>
-          </article>
-          <article class="bento-cell bento-lead">
-            <div class="cell-kicker">AI Power Workspace</div>
+          <div class="pillar">
             <h3>Drop-Down AI Scratchpad</h3>
-            <p>Toggle a frosted floating AI scratchpad over any window with <code>Super+Shift+A</code>, plus built-in setup for <strong>Antigravity</strong>, <strong>Claude Code</strong>, and local <strong>Ollama</strong> models inside <code>soothe-ai</code>.</p>
-          </article>
-          <article class="bento-cell">
-            <div class="cell-kicker">Portable Storage</div>
-            <h3>Live USB Persistence</h3>
-            <p>Boot on any UEFI or BIOS PC and keep files, Wi-Fi networks, packages, and AI logins saved across reboots on a dedicated <code>persistence</code> partition.</p>
-          </article>
-          <article class="bento-cell">
-            <div class="cell-kicker">Performance</div>
-            <h3>Gaming &amp; Auto Eco</h3>
-            <p><code>Super+G</code> (or automatic <code>&lt;20%</code> battery watch) disables blur and animations for max FPS. Ships MangoHud, Gamescope, GameMode, and controller rules.</p>
-          </article>
-          <article class="bento-cell">
-            <div class="cell-kicker">Terminal Craft</div>
-            <h3>Mouse Copy &amp; Modern CLI</h3>
-            <p>Select-to-copy and right/middle-click paste in Kitty, smart <code>Ctrl+C</code>/<code>Ctrl+V</code>, plus Starship, fzf, bat, zoxide, eza, and Neovim.</p>
-          </article>
-          <article class="bento-cell">
-            <div class="cell-kicker">Daily Ready</div>
-            <h3>Hardened &amp; Universal</h3>
-            <p>UFW firewall active by default, live AZERTY/QWERTY switcher, Intel/AMD/NVIDIA graphics, universal Wi-Fi firmware, PipeWire, and offline installer.</p>
-          </article>
+            <p>
+              Press Super + Shift + A anywhere to summon a floating AI workspace for Antigravity, Claude Code, or local Ollama models without leaving your current window.
+            </p>
+          </div>
+          <div class="pillar">
+            <h3>Gaming &amp; Battery Mode</h3>
+            <p>
+              Super + G (or dropping below 20% battery) cuts blur and animations automatically. Ships with MangoHud, Gamescope, GameMode, controller rules, and UFW enabled by default.
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="identity">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Visual System</div>
-            <h2>Fastfetch Emblem &amp; Nordic Obsidian Tokens</h2>
-          </div>
-          <p class="section-desc">Calibrated dark surfaces with a single cool glacier accent drawn directly from the default Nordic Mist fjord wallpaper.</p>
+    <section class="chapter">
+      <div class="chapter-inner">
+        <div class="chapter-intro">
+          <h2>Quick controls, zero hunting.</h2>
+          <p>
+            Volume, Do Not Disturb, Night Light, Game Mode, Wallpapers, and AI Agents sit one tap away in SwayNC, while Super + H opens the full searchable cheatsheet.
+          </p>
         </div>
 
-        <div class="identity-split">
-          <div class="terminal-card">
-            <div class="terminal-bar">
-              <span>kitty — live@sootheos</span>
-              <span>fastfetch</span>
-            </div>
-            <div class="terminal-body">
-              <div class="fastfetch-grid">
-<pre class="ascii-logo" aria-label="SootheOS ASCII logo"><span class="ascii-top">   ▄██████▄
- ▄██▀    ▀█▄
- ███▄
-  ▀██████▄</span>
-<span class="ascii-bot">       ▀███▄
- ▀█▄    ▄██▀
-   ▀██████▀
-   ────────</span></pre>
-                <div class="spec-col">
-                  <div class="spec-title">live@sootheos</div>
-                  <div class="spec-rule">─────────────</div>
-                  <ul class="spec-lines">
-                    <li><span class="spec-k">OS</span><span class="spec-v">SootheOS 5.1 (Ultimate Hyprland Edition)</span></li>
-                    <li><span class="spec-k">Base</span><span class="spec-v">Debian Forky (amd64) · Linux 7.3+</span></li>
-                    <li><span class="spec-k">WM</span><span class="spec-v">Hyprland 0.57.2 (Wayland / Lua)</span></li>
-                    <li><span class="spec-k">Shell</span><span class="spec-v">Kitty · Bash + Starship + fzf + eza</span></li>
-                    <li><span class="spec-k">Security</span><span class="spec-v">UFW Firewall (deny incoming)</span></li>
-                    <li><span class="spec-k">Gaming</span><span class="spec-v">MangoHud · Gamescope · GameMode</span></li>
-                    <li><span class="spec-k">AI Tools</span><span class="spec-v">Antigravity · Claude Code · Ollama</span></li>
-                    <li><span class="spec-k">Boot</span><span class="spec-v">UEFI + BIOS · Live, Persist &amp; ToRAM</span></li>
-                  </ul>
-                  <div class="ansi-row" aria-label="Nordic Obsidian ANSI palette">
-                    <span style="background:#3b4352"></span>
-                    <span style="background:#d97c84"></span>
-                    <span style="background:#7db894"></span>
-                    <span style="background:#d9b97e"></span>
-                    <span style="background:#7fa9d6"></span>
-                    <span style="background:#a695c7"></span>
-                    <span style="background:#7ab7b3"></span>
-                    <span style="background:#dce3ed"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <aside class="token-card" aria-label="Color System">
-            <div>
-              <h3>Surface &amp; Accent Palette</h3>
-              <p>Four neutral elevation steps, 1px specular hairlines, and one disciplined accent.</p>
-            </div>
-            <div class="swatch-list">
-              <div class="swatch-item">
-                <span class="swatch-left"><span class="swatch-chip" style="background:#0a0d12"></span>Canvas</span>
-                <span class="swatch-hex">#0A0D12</span>
-              </div>
-              <div class="swatch-item">
-                <span class="swatch-left"><span class="swatch-chip" style="background:#10141c"></span>Surface</span>
-                <span class="swatch-hex">#10141C</span>
-              </div>
-              <div class="swatch-item">
-                <span class="swatch-left"><span class="swatch-chip" style="background:#161b25"></span>Elevated</span>
-                <span class="swatch-hex">#161B25</span>
-              </div>
-              <div class="swatch-item">
-                <span class="swatch-left"><span class="swatch-chip" style="background:#eef2f7"></span>Primary Ink</span>
-                <span class="swatch-hex">#EEF2F7</span>
-              </div>
-              <div class="swatch-item">
-                <span class="swatch-left"><span class="swatch-chip" style="background:#7fa9d6"></span>Nordic Glacier</span>
-                <span class="swatch-hex">#7FA9D6</span>
-              </div>
-              <div class="swatch-item">
-                <span class="swatch-left"><span class="swatch-chip" style="background:#7db894"></span>Status Sage</span>
-                <span class="swatch-hex">#7DB894</span>
-              </div>
-            </div>
-          </aside>
+        <div class="shot-pair">
+          <figure>
+            <img src="assets/control-center.png" alt="SootheOS 5.1 SwayNC Control Center">
+            <figcaption><strong>Super + Space</strong> — Matte obsidian Control Center and notifications.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/cheatsheet.png" alt="SootheOS 5.1 searchable keyboard shortcut cheatsheet">
+            <figcaption><strong>Super + H</strong> — Searchable shortcut list, always a keypress away.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <section id="shortcuts">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Keybindings</div>
-            <h2>AZERTY &amp; QWERTY Native Shortcuts</h2>
-          </div>
-          <label class="filter-box" aria-label="Filter shortcuts">
-            <input id="shortcut-filter" type="search" placeholder="Filter shortcuts (AI, wallpaper, mouse)…">
-          </label>
+    <section class="chapter" id="shortcuts" style="padding-top: 0;">
+      <div class="split-section">
+        <div>
+          <h2>AZERTY &amp; QWERTY native.</h2>
+          <p>
+            Workspaces bind directly to physical hardware scancodes, so French AZERTY and US QWERTY keyboards switch workspaces identically out of the box.
+          </p>
         </div>
 
-        <div class="shortcuts-ledger" id="shortcuts-list">
-          <div class="shortcut-row"><span class="shortcut-label">App Launcher (Raycast-style Rofi)</span><span class="key-combo"><kbd>Super</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Frosted Kitty Terminal</span><span class="key-combo"><kbd>Super</kbd>+<kbd>Return</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Live Wallpaper Gallery</span><span class="key-combo"><kbd>Super</kbd>+<kbd>W</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Searchable Shortcut Cheatsheet</span><span class="key-combo"><kbd>Super</kbd>+<kbd>H</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Drop-Down AI Scratchpad</span><span class="key-combo"><kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">AI Agents Center (Antigravity / Claude / Ollama)</span><span class="key-combo"><kbd>Super</kbd>+<kbd>A</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Toggle Game / Eco Mode</span><span class="key-combo"><kbd>Super</kbd>+<kbd>G</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">SwayNC Control Center</span><span class="key-combo"><kbd>Super</kbd>+<kbd>Space</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Clipboard History (cliphist)</span><span class="key-combo"><kbd>Super</kbd>+<kbd>V</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Night Light (Blue Light Filter)</span><span class="key-combo"><kbd>Super</kbd>+<kbd>N</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Switch Workspace (Shift to Move Window)</span><span class="key-combo"><kbd>Super</kbd>+<kbd>1..9</kbd></span></div>
-          <div class="shortcut-row"><span class="shortcut-label">Mouse Copy &amp; Paste in Kitty</span><span class="key-combo"><kbd>Select</kbd>/<kbd>Right-Click</kbd></span></div>
-        </div>
-        <p class="note">Workspaces bind to hardware scancodes (<code>code:10..18</code>), so French AZERTY and US QWERTY behave identically.</p>
+        <ul class="key-list">
+          <li><span class="k">Super</span><span class="v">Application launcher</span></li>
+          <li><span class="k">Super + Return</span><span class="v">Kitty terminal</span></li>
+          <li><span class="k">Super + W</span><span class="v">Wallpaper switcher</span></li>
+          <li><span class="k">Super + Shift + A</span><span class="v">Drop-down AI scratchpad</span></li>
+          <li><span class="k">Super + A</span><span class="v">AI Agents center (Antigravity, Claude, Ollama)</span></li>
+          <li><span class="k">Super + G</span><span class="v">Game / Eco mode</span></li>
+          <li><span class="k">Super + Space</span><span class="v">Control Center</span></li>
+          <li><span class="k">Super + H</span><span class="v">Shortcut cheatsheet</span></li>
+          <li><span class="k">Super + V</span><span class="v">Clipboard history</span></li>
+          <li><span class="k">Super + 1..9</span><span class="v">Switch workspace (Shift to move window)</span></li>
+        </ul>
       </div>
     </section>
 
-    <section id="build">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Reproducible Build</div>
-            <h2>Build the ISO &amp; Flash with USB Persistence</h2>
+    <section class="install-section" id="install">
+      <div class="install-inner">
+        <h2>Build it yourself.</h2>
+        <p class="install-lead">
+          One script builds the full 1.8 GB hybrid UEFI + BIOS ISO straight from Debian Forky using mmdebstrap, zstd SquashFS, and grub-mkrescue.
+        </p>
+
+        <div class="cmd-group">
+          <div class="cmd-head">
+            <span>Build the ISO</span>
+            <button class="copy-link" data-copy="git clone https://github.com/aizenprivai/sootheos.git&#10;cd sootheos&#10;sudo ./build.sh">Copy</button>
           </div>
-          <p class="section-desc">Assembled cleanly from Debian Forky using <code>mmdebstrap</code>, <code>mksquashfs</code> (zstd), and hybrid <code>grub-mkrescue</code>.</p>
+<pre>git clone https://github.com/aizenprivai/sootheos.git
+cd sootheos
+sudo ./build.sh</pre>
         </div>
 
-        <div class="code-stack">
-          <div class="code-block">
-            <div class="code-head">
-              <span>1. Build SootheOS 5.1 ISO (~1.8 GB)</span>
-              <button class="copy-btn" data-copy="git clone https://github.com/OWNER/sootheos.git&#10;cd sootheos&#10;sudo ./build.sh">Copy</button>
-            </div>
-<pre><span class="tok-c"># Clone the repository and build the hybrid UEFI + BIOS ISO</span>
-<span class="tok-k">git</span> clone https://github.com/&lt;owner&gt;/sootheos.git
-<span class="tok-k">cd</span> sootheos
-<span class="tok-k">sudo</span> ./build.sh</pre>
+        <div class="cmd-group">
+          <div class="cmd-head">
+            <span>Flash to USB with Persistence (replace /dev/sdX after checking lsblk)</span>
+            <button class="copy-link" data-copy="sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync&#10;sudo sgdisk -e /dev/sdX&#10;sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/sdX&#10;sudo partprobe /dev/sdX&#10;sudo mkfs.ext4 -F -L persistence /dev/sdX5&#10;sudo mount /dev/sdX5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt">Copy</button>
           </div>
-
-          <div class="code-block">
-            <div class="code-head">
-              <span>2. Flash to USB Drive &amp; Create Persistence Partition</span>
-              <button class="copy-btn" data-copy="sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync&#10;sudo sgdisk -e /dev/sdX&#10;sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/sdX&#10;sudo partprobe /dev/sdX&#10;sudo mkfs.ext4 -F -L persistence /dev/sdX5&#10;sudo mount /dev/sdX5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt">Copy</button>
-            </div>
-<pre><span class="tok-c"># Verify your USB target first with lsblk, then replace /dev/sdX</span>
-<span class="tok-k">sudo</span> dd <span class="tok-f">if=</span>out/sootheos-5.1-hyprland-ultimate-amd64.iso <span class="tok-f">of=</span>/dev/sdX <span class="tok-f">bs=</span>4M <span class="tok-f">status=</span>progress <span class="tok-f">conv=</span>fsync
-<span class="tok-k">sudo</span> sgdisk <span class="tok-f">-e</span> /dev/sdX
-<span class="tok-k">sudo</span> sgdisk <span class="tok-f">-n</span> 5:0:0 <span class="tok-f">-t</span> 5:8300 <span class="tok-f">-c</span> 5:persistence /dev/sdX
-<span class="tok-k">sudo</span> partprobe /dev/sdX
-<span class="tok-k">sudo</span> mkfs.ext4 <span class="tok-f">-F -L</span> persistence /dev/sdX5
-<span class="tok-k">sudo</span> mount /dev/sdX5 /mnt &amp;&amp; <span class="tok-k">echo</span> <span class="tok-s">'/ union'</span> | <span class="tok-k">sudo</span> tee /mnt/persistence.conf &amp;&amp; <span class="tok-k">sudo</span> umount /mnt</pre>
-          </div>
+<pre>sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo sgdisk -e /dev/sdX
+sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/sdX
+sudo partprobe /dev/sdX
+sudo mkfs.ext4 -F -L persistence /dev/sdX5
+sudo mount /dev/sdX5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt</pre>
         </div>
-        <p class="note">When booting from USB, choose <strong>Mode Persistant</strong> in GRUB to save your files, Wi-Fi networks, packages, and AI logins across reboots.</p>
+
+        <p class="install-note">
+          Live credentials: user <code>live</code> / password <code>live</code>. Run <code>soothe-install</code> from the launcher to install permanently onto your internal drive.
+        </p>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="container footer-inner">
-      <span>SootheOS 5.1 — Nordic Obsidian · Debian Forky + Hyprland 0.57</span>
-      <nav class="footer-links" aria-label="Footer">
-        <a href="#interface">Interface</a>
-        <a href="#features">Architecture</a>
-        <a href="#shortcuts">Shortcuts</a>
-        <a href="#build">Build</a>
-      </nav>
+    <div class="footer-inner">
+      <span>SootheOS 5.1 · Debian Forky + Hyprland 0.57</span>
+      <a href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">github.com/aizenprivai/sootheos</a>
     </div>
   </footer>
 
   <script>
-    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
-    const img = document.getElementById('showcase-img');
-    const cap = document.getElementById('showcase-caption');
-    const keyEl = document.getElementById('showcase-key');
-    let activeIdx = 0;
-
-    function activateTab(idx) {
-      activeIdx = (idx + tabs.length) % tabs.length;
-      const btn = tabs[activeIdx];
-      tabs.forEach((t, i) => {
-        t.classList.toggle('active', i === activeIdx);
-        t.setAttribute('aria-selected', String(i === activeIdx));
-      });
-      img.classList.add('fading');
-      const nextSrc = btn.dataset.src;
-      const onSwap = () => {
-        img.src = nextSrc;
-        img.alt = 'SootheOS 5.1 — ' + btn.textContent;
-        cap.textContent = btn.dataset.caption;
-        keyEl.textContent = btn.dataset.key;
-        requestAnimationFrame(() => img.classList.remove('fading'));
-      };
-      setTimeout(onSwap, 90);
-    }
-
-    tabs.forEach((btn, idx) => btn.addEventListener('click', () => activateTab(idx)));
-
-    document.addEventListener('keydown', (e) => {
-      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-      if (e.key === 'ArrowRight') activateTab(activeIdx + 1);
-      if (e.key === 'ArrowLeft') activateTab(activeIdx - 1);
-    });
-
-    const filterInput = document.getElementById('shortcut-filter');
-    const rows = Array.from(document.querySelectorAll('#shortcuts-list .shortcut-row'));
-    filterInput.addEventListener('input', () => {
-      const q = filterInput.value.trim().toLowerCase();
-      rows.forEach((row) => {
-        const match = !q || row.textContent.toLowerCase().includes(q);
-        row.classList.toggle('hidden', !match);
-      });
-    });
-
-    document.querySelectorAll('.copy-btn').forEach((btn) => {
+    document.querySelectorAll('.copy-link').forEach((btn) => {
       btn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(btn.dataset.copy);
-          btn.textContent = 'Copied ✓';
-          btn.classList.add('copied');
-          setTimeout(() => {
-            btn.textContent = 'Copy';
-            btn.classList.remove('copied');
-          }, 1600);
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
         } catch (_) {}
       });
     });
