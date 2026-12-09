@@ -128,6 +128,7 @@ hl.window_rule({ name = "float-wdisplays",   match = { class = "wdisplays" },   
 hl.window_rule({ name = "float-nwglook",     match = { class = "nwg-look" },                  float = true, center = true, size = "760 540" })
 hl.window_rule({ name = "float-settings",    match = { title = "Paramètres SootheOS.*" },     float = true, center = true, size = "780 580" })
 hl.window_rule({ name = "float-store",       match = { title = "Boutique d'Applications.*" }, float = true, center = true, size = "780 600" })
+hl.window_rule({ name = "float-installer",   match = { title = "Installer SootheOS.*" },      float = true, center = true, size = "780 560" })
 hl.window_rule({ name = "float-ai-pad",      match = { class = "soothe-ai-scratchpad" },      float = true, center = true, size = "1080 680" })
 
 -- 7. Autostart

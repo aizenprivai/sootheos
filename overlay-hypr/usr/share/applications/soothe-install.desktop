@@ -1,8 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Installer SootheOS
-Comment=Installer SootheOS 5.0 Hyprland sur votre disque (dual-boot ou disque entier)
-Exec=kitty -e sudo /usr/local/bin/soothe-install
-Icon=drive-harddisk
-Categories=System;
+Name=Installer SootheOS 5.1 sur ce PC
+Comment=Assistant graphique d'installation sur disque interne (Dual-Boot ou disque entier)
+Exec=/usr/local/bin/soothe-install-gui
+Icon=system-software-install
 Terminal=false
+Categories=System;Settings;
+Keywords=install;installer;disk;ssd;dualboot;sootheos;

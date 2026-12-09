@@ -2,6 +2,7 @@
 # SootheOS 5.1 (Ultimate Hyprland Edition — Nordic Obsidian)
 # Base: Debian Forky (Testing) | Hyprland 0.57.2 + Rofi 2.0 + Kitty + Waybar + SwayNC + Hyprlock
 set -euo pipefail
+umask 022
 
 if [ "$(id -u)" -ne 0 ]; then
     echo "Please run as root: sudo $0"
@@ -15,7 +16,7 @@ ISO_NAME="sootheos-5.1-hyprland-ultimate-amd64.iso"
 OUT_ISO="$OUT_DIR/$ISO_NAME"
 VOLID="SOOTHEOS_5_1"
 
-WORKDIR="/tmp/sootheos-build"
+WORKDIR="$(mktemp -d /tmp/sootheos-build.XXXXXX)"
 ROOTFS="$WORKDIR/rootfs"
 ISODIR="$WORKDIR/iso"
 
@@ -23,17 +24,17 @@ cleanup() {
     echo "==> Cleaning up mounts and RAM workspace..."
     for m in dev/pts dev proc sys run; do
         if mountpoint -q "$ROOTFS/$m" 2>/dev/null; then
-            umount -lf "$ROOTFS/$m" || true
+            umount "$ROOTFS/$m" 2>/dev/null || umount -lf "$ROOTFS/$m" || true
         fi
     done
     if mountpoint -q "$WORKDIR" 2>/dev/null; then
-        umount -lf "$WORKDIR" || true
+        umount "$WORKDIR" 2>/dev/null || umount -lf "$WORKDIR" || true
     fi
     rmdir "$WORKDIR" 2>/dev/null || true
 }
 trap cleanup EXIT
 
-mkdir -p "$OUT_DIR" "$WORKDIR"
+mkdir -p "$OUT_DIR"
 
 echo "==> Mounting RAM-backed tmpfs workspace at $WORKDIR (keeps NVMe free space safe)..."
 mount -t tmpfs -o size=10G,mode=0755 tmpfs "$WORKDIR"
@@ -259,8 +260,10 @@ mmdebstrap \
     "$ROOTFS" \
     "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://deb.debian.org/debian forky main contrib non-free-firmware"
 
-echo "==> [2/4] Applying SootheOS 5.1 Nordic Obsidian overlay..."
-cp -a "$OVERLAY_DIR/." "$ROOTFS/"
+echo "==> [2/4] Applying SootheOS 5.1 Nordic Obsidian overlay (root:root, safe perms)..."
+rsync -rl --no-perms --no-owner --no-group \
+    --exclude='__pycache__' --exclude='*.pyc' \
+    "$OVERLAY_DIR/" "$ROOTFS/"
 
 chmod 0755 "$ROOTFS"/usr/local/bin/soothe-*
 if [ -f "$ROOTFS/etc/skel/.config/labwc/autostart" ]; then
@@ -288,6 +291,7 @@ EOF
 
 for fs in dev dev/pts proc sys run; do
     mount --bind "/$fs" "$ROOTFS/$fs"
+    mount --make-rslave "$ROOTFS/$fs"
 done
 
 echo "==> [3/4] Configuring FR AZERTY, Hyprland, Flathub, greetd, live user, and initramfs..."
@@ -320,7 +324,7 @@ safe_sed() {
 sed -i 's/^# *fr_FR.UTF-8 UTF-8/fr_FR.UTF-8 UTF-8/' /etc/locale.gen
 sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
 locale-gen >>"$BUILD_LOG" 2>&1
-update-locale LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8
+update-locale LANG=fr_FR.UTF-8
 ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime
 
 run_logged "keyboard-configuration" dpkg-reconfigure -f noninteractive keyboard-configuration
@@ -380,10 +384,10 @@ fi
 
 run_logged "flathub remote" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
-# Enable UFW firewall safely by default (deny incoming, allow outgoing)
-ufw default deny incoming >>"$BUILD_LOG" 2>&1
-ufw default allow outgoing >>"$BUILD_LOG" 2>&1
-ufw --force enable >>"$BUILD_LOG" 2>&1
+# Enable UFW firewall offline (never mutate build host's live netfilter rules!)
+safe_sed 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+safe_sed 's/^DEFAULT_INPUT_POLICY=.*/DEFAULT_INPUT_POLICY="DROP"/' /etc/default/ufw
+safe_sed 's/^DEFAULT_OUTPUT_POLICY=.*/DEFAULT_OUTPUT_POLICY="ACCEPT"/' /etc/default/ufw
 systemctl enable ufw.service >>"$BUILD_LOG" 2>&1
 
 systemctl mask getty@tty1.service >>"$BUILD_LOG" 2>&1
@@ -413,7 +417,7 @@ rm -f /var/lib/dbus/machine-id
 CHROOT_EOF
 
 for fs in dev/pts dev proc sys run; do
-    umount -lf "$ROOTFS/$fs"
+    umount "$ROOTFS/$fs" 2>/dev/null || umount -lf "$ROOTFS/$fs"
 done
 
 echo "==> [4/4] Extracting kernel/initrd, building zstd SquashFS, and assembling hybrid ISO..."

@@ -1,0 +1,817 @@
+#!/usr/bin/env python3
+"""SootheOS 5.1 — Guided Graphical PC Installer (GTK3 Nordic Obsidian, Dual-Boot & Full Disk)"""
+import json
+import os
+import re
+import subprocess
+import threading
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib
+
+CSS = b"""
+window { background-color: #0f1218; color: #e2e8f0; }
+.step-pill {
+    background-color: rgba(127, 169, 214, 0.14);
+    border: 1px solid rgba(127, 169, 214, 0.35);
+    border-radius: 99px;
+    padding: 3px 12px;
+    color: #98bfe6;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+.page-title { font-size: 20px; font-weight: 800; color: #eef2f7; }
+.page-sub { font-size: 12.5px; color: #8c98aa; }
+.card {
+    background-color: #161b24;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+.card-title { font-size: 13px; font-weight: 700; color: #7fa9d6; }
+.warn-box {
+    background-color: rgba(217, 124, 132, 0.12);
+    border: 1px solid rgba(217, 124, 132, 0.36);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #f2b8be;
+    font-size: 12px;
+}
+.ok-box {
+    background-color: rgba(125, 184, 148, 0.12);
+    border: 1px solid rgba(125, 184, 148, 0.35);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #b7e2c7;
+    font-size: 12px;
+}
+.primary-btn {
+    background: #eef2f7;
+    color: #0f1218;
+    border: 1px solid #eef2f7;
+    border-radius: 9px;
+    padding: 8px 18px;
+    font-weight: 700;
+}
+.primary-btn:hover { background: #ffffff; color: #000000; }
+.danger-btn {
+    background: rgba(217, 124, 132, 0.24);
+    color: #ffffff;
+    border: 1px solid rgba(217, 124, 132, 0.55);
+    border-radius: 9px;
+    padding: 8px 18px;
+    font-weight: 700;
+}
+.danger-btn:hover { background: rgba(217, 124, 132, 0.38); }
+.secondary-btn {
+    background: rgba(255, 255, 255, 0.055);
+    color: #e6ecf2;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-weight: 600;
+}
+.secondary-btn:hover {
+    background: rgba(127, 169, 214, 0.16);
+    border-color: rgba(127, 169, 214, 0.36);
+}
+.field-entry {
+    background: #10141c;
+    color: #eef2f7;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+.field-entry:focus { border-color: rgba(127, 169, 214, 0.55); }
+.log-view text {
+    background-color: #0b0e14;
+    color: #cfd7e3;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+}
+progressbar trough {
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 99px;
+    min-height: 8px;
+}
+progressbar progress {
+    background: #7fa9d6;
+    border-radius: 99px;
+    min-height: 8px;
+}
+"""
+
+KEYBOARDS = [
+    ("fr", "", "Français (AZERTY)"),
+    ("us", "", "English (US QWERTY)"),
+    ("be", "", "Français Belgique (AZERTY)"),
+    ("ch", "fr", "Français Suisse (QWERTZ)"),
+    ("ca", "fr", "Français Canada (QWERTY)"),
+    ("de", "", "Deutsch (QWERTZ)"),
+    ("es", "", "Español (QWERTY)"),
+    ("gb", "", "English UK (QWERTY)"),
+]
+
+TIMEZONES = [
+    "Europe/Paris",
+    "Europe/Brussels",
+    "Europe/Zurich",
+    "Europe/London",
+    "Europe/Berlin",
+    "America/Montreal",
+    "America/New_York",
+    "America/Los_Angeles",
+    "UTC",
+]
+
+USERNAME_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
+HOSTNAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$")
+
+
+def ancestor_disk(dev: str) -> str:
+    dev = re.sub(r"\[.*\]$", "", dev).strip()
+    if not dev.startswith("/dev/"):
+        return ""
+    p = subprocess.run(["lsblk", "-snpo", "NAME,TYPE", dev], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    for line in p.stdout.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[1] == "disk":
+            return parts[0]
+    return ""
+
+
+def detect_live_disks() -> set[str]:
+    disks: set[str] = set()
+    mounts = ["/run/live/medium", "/lib/live/mount/medium", "/run/live/findiso"]
+    persist_root = "/run/live/persistence"
+    if os.path.isdir(persist_root):
+        for entry in os.listdir(persist_root):
+            mounts.append(os.path.join(persist_root, entry))
+    for mnt in mounts:
+        p = subprocess.run(["findmnt", "-n", "-f", "-o", "SOURCE", mnt], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        src = p.stdout.strip().splitlines()[0] if p.stdout.strip() else ""
+        root_d = ancestor_disk(src)
+        if root_d and os.path.exists(root_d):
+            disks.add(os.path.realpath(root_d))
+    return disks
+
+
+def detect_live_source() -> str:
+    for c in (
+        "/run/live/medium/live/filesystem.squashfs",
+        "/lib/live/mount/medium/live/filesystem.squashfs",
+        "/run/live/findiso/live/filesystem.squashfs",
+    ):
+        if os.path.isfile(c):
+            return c
+    for c in ("/run/live/rootfs/filesystem.squashfs", "/lib/live/mount/rootfs/filesystem.squashfs"):
+        if os.path.isdir(os.path.join(c, "etc")):
+            return f"{c} (Mode RAM)"
+    return ""
+
+
+def existing_system_users() -> set[str]:
+    users: set[str] = set()
+    try:
+        with open("/etc/passwd", encoding="utf-8") as f:
+            for line in f:
+                if ":" in line:
+                    users.add(line.split(":", 1)[0])
+    except OSError:
+        pass
+    return users
+
+
+def list_storage(exclude_disks: set[str]) -> tuple[list[tuple[str, str]], list[tuple[str, str]], list[tuple[str, str]]]:
+    disks: list[tuple[str, str]] = []
+    parts: list[tuple[str, str]] = []
+    efi_parts: list[tuple[str, str]] = []
+    p = subprocess.run(
+        ["lsblk", "-J", "-b", "-o", "NAME,PATH,SIZE,TYPE,FSTYPE,LABEL,MODEL,TRAN,PARTTYPE"],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+    )
+    if p.returncode != 0:
+        return disks, parts, efi_parts
+    try:
+        data = json.loads(p.stdout)
+    except Exception:
+        return disks, parts, efi_parts
+
+    def fmt_size(val) -> str:
+        try:
+            b = int(val)
+        except (TypeError, ValueError):
+            return "?"
+        for unit in ("o", "Ko", "Mo", "Go", "To"):
+            if b < 1024 or unit == "To":
+                return f"{b:.1f} {unit}" if unit in ("Go", "To") else f"{int(b)} {unit}"
+            b /= 1024.0
+        return "?"
+
+    for dev in data.get("blockdevices", []):
+        if dev.get("type") != "disk":
+            continue
+        name = dev.get("name", "")
+        path = dev.get("path", f"/dev/{name}")
+        if name.startswith(("loop", "sr", "zram", "ram")):
+            continue
+        if os.path.exists(path) and os.path.realpath(path) in exclude_disks:
+            continue
+        size = fmt_size(dev.get("size"))
+        model = (dev.get("model") or "Disque").strip()
+        tran = (dev.get("tran") or "").upper()
+        disks.append((path, f"{path}  —  {size}  ·  {model}" + (f" ({tran})" if tran else "")))
+        for ch in dev.get("children", []) or []:
+            if ch.get("type") != "part":
+                continue
+            try:
+                cbytes = int(ch.get("size") or 0)
+            except (TypeError, ValueError):
+                cbytes = 0
+            # Skip tiny MBR extended container partitions (<= 1 MiB)
+            if cbytes <= 1024 * 1024:
+                continue
+            cpath = ch.get("path", f"/dev/{ch.get('name', '')}")
+            csize = fmt_size(cbytes)
+            cfstype = (ch.get("fstype") or "non-formaté").strip()
+            clabel = (ch.get("label") or "").strip()
+            lbl = f"{cpath}  —  {csize}  ·  {cfstype}" + (f" ({clabel})" if clabel else "")
+            if cfstype.lower() in ("vfat", "msdos", "fat32", "fat16"):
+                efi_parts.append((cpath, lbl))
+            parts.append((cpath, lbl))
+    return disks, parts, efi_parts
+
+
+def launch_gparted() -> None:
+    env_vars = [
+        f"WAYLAND_DISPLAY={os.environ.get('WAYLAND_DISPLAY', '')}",
+        f"XDG_RUNTIME_DIR={os.environ.get('XDG_RUNTIME_DIR', '')}",
+        f"DISPLAY={os.environ.get('DISPLAY', '')}",
+        "GDK_BACKEND=wayland,x11",
+    ]
+    if subprocess.run(["sudo", "-n", "true"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        cmd = ["sudo", "-n", "env", *env_vars, "/usr/sbin/gparted"]
+    else:
+        cmd = ["pkexec", "env", *env_vars, "/usr/sbin/gparted"]
+    subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+class InstallerWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Installer SootheOS 5.1")
+        self.set_default_size(780, 560)
+        self.set_position(Gtk.WindowPosition.CENTER)
+
+        self.is_efi = os.path.isdir("/sys/firmware/efi")
+        self.live_disks = detect_live_disks()
+        self.live_source = detect_live_source()
+        self.system_users = existing_system_users()
+        self.disks: list[tuple[str, str]] = []
+        self.parts: list[tuple[str, str]] = []
+        self.efi_parts: list[tuple[str, str]] = []
+        self.installing = False
+        self.step = 0
+
+        # Draggable Nordic Obsidian HeaderBar
+        hb = Gtk.HeaderBar()
+        hb.set_show_close_button(True)
+        hb.set_title("Installer SootheOS 5.1 sur ce PC")
+        hb.set_subtitle("UEFI (GPT)" if self.is_efi else "Legacy BIOS")
+        self.step_pill = Gtk.Label(label="Étape 1 / 5")
+        self.step_pill.get_style_context().add_class("step-pill")
+        hb.pack_end(self.step_pill)
+        self.set_titlebar(hb)
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self.add(root)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        self.stack.set_transition_duration(180)
+        root.pack_start(self.stack, True, True, 0)
+
+        self.stack.add_named(self.build_page_welcome(), "step0")
+        self.stack.add_named(self.build_page_storage(), "step1")
+        self.stack.add_named(self.build_page_account(), "step2")
+        self.stack.add_named(self.build_page_summary(), "step3")
+        self.stack.add_named(self.build_page_progress(), "step4")
+
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        footer.set_margin_top(12)
+        footer.set_margin_bottom(16)
+        footer.set_margin_start(22)
+        footer.set_margin_end(22)
+        root.pack_end(footer, False, False, 0)
+
+        self.back_btn = Gtk.Button(label="← Précédent")
+        self.back_btn.get_style_context().add_class("secondary-btn")
+        self.back_btn.connect("clicked", self.on_back)
+        footer.pack_start(self.back_btn, False, False, 0)
+
+        self.err_lbl = Gtk.Label(label="")
+        self.err_lbl.set_halign(Gtk.Align.START)
+        footer.pack_start(self.err_lbl, True, True, 8)
+
+        self.next_btn = Gtk.Button(label="Continuer →")
+        self.next_btn.get_style_context().add_class("primary-btn")
+        self.next_btn.connect("clicked", self.on_next)
+        footer.pack_end(self.next_btn, False, False, 0)
+
+        # Call show_all BEFORE visibility updates so hidden widgets stay hidden
+        self.connect("delete-event", self.on_close_req)
+        self.show_all()
+        self.refresh_storage()
+        self.update_nav()
+
+    def make_page(self, title: str, subtitle: str) -> Gtk.Box:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.set_margin_top(20)
+        box.set_margin_bottom(10)
+        box.set_margin_start(24)
+        box.set_margin_end(24)
+        h = Gtk.Label(label=title)
+        h.get_style_context().add_class("page-title")
+        h.set_halign(Gtk.Align.START)
+        s = Gtk.Label(label=subtitle)
+        s.get_style_context().add_class("page-sub")
+        s.set_halign(Gtk.Align.START)
+        s.set_line_wrap(True)
+        box.pack_start(h, False, False, 0)
+        box.pack_start(s, False, False, 0)
+        return box
+
+    def make_card(self, title: str) -> Gtk.Box:
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        card.get_style_context().add_class("card")
+        t = Gtk.Label(label=title)
+        t.get_style_context().add_class("card-title")
+        t.set_halign(Gtk.Align.START)
+        card.pack_start(t, False, False, 0)
+        return card
+
+    def build_page_welcome(self) -> Gtk.Widget:
+        box = self.make_page(
+            "Installer SootheOS 5.1 sur ton PC",
+            "Installe SootheOS directement sur ton SSD/NVMe (seul ou en dual-boot avec Windows / Linux).",
+        )
+        card = self.make_card("Diagnostic matériel & environnement Live")
+        boot_txt = "UEFI (GPT — moderne)" if self.is_efi else "Legacy BIOS (MBR)"
+        src_txt = self.live_source if self.live_source else "Introuvable (à lancer depuis la clé USB Live)"
+        live_txt = ", ".join(sorted(self.live_disks)) if self.live_disks else "Non détectée"
+        info = Gtk.Label(
+            label=(
+                f"• Mode de démarrage   :  {boot_txt}\n"
+                f"• Source système Live :  {src_txt}\n"
+                f"• Clé USB Live (protégée automatiquement) :  {live_txt}\n"
+                f"• Durcissement auto   :  supprime le compte 'live', active ton mot de passe et UFW"
+            )
+        )
+        info.set_halign(Gtk.Align.START)
+        info.set_line_wrap(True)
+        card.pack_start(info, False, False, 0)
+        box.pack_start(card, False, False, 0)
+
+        if not self.live_source:
+            warn = Gtk.Label(label="Attention : aucune image Live détectée. Démarre depuis la clé USB SootheOS pour installer.")
+            warn.get_style_context().add_class("warn-box")
+            warn.set_line_wrap(True)
+            box.pack_start(warn, False, False, 0)
+
+        dual_card = self.make_card("Dual-Boot Windows ou autre Linux ?")
+        drow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        dlbl = Gtk.Label(label="Si tu veux conserver Windows, crée d'abord une partition libre (≥ 20 Go) avec GParted.")
+        dlbl.set_line_wrap(True)
+        dlbl.set_halign(Gtk.Align.START)
+        gparted_btn = Gtk.Button(label="Ouvrir GParted")
+        gparted_btn.get_style_context().add_class("secondary-btn")
+        gparted_btn.connect("clicked", lambda *_: launch_gparted())
+        drow.pack_start(dlbl, True, True, 0)
+        drow.pack_end(gparted_btn, False, False, 0)
+        dual_card.pack_start(drow, False, False, 0)
+        box.pack_start(dual_card, False, False, 0)
+        return box
+
+    def build_page_storage(self) -> Gtk.Widget:
+        box = self.make_page(
+            "Destination d'installation",
+            "Choisis une partition existante (Dual-Boot) ou un disque entier. Ta clé USB Live est exclue automatiquement.",
+        )
+
+        mode_card = self.make_card("Mode de partitionnement")
+        self.rb_part = Gtk.RadioButton.new_with_label_from_widget(None, "Installer sur une partition existante (recommandé pour Dual-Boot Windows / Linux)")
+        self.rb_disk = Gtk.RadioButton.new_with_label_from_widget(self.rb_part, "Effacer un disque entier et installer SootheOS automatiquement")
+        self.rb_part.connect("toggled", self.on_mode_toggled)
+        mode_card.pack_start(self.rb_part, False, False, 0)
+        mode_card.pack_start(self.rb_disk, False, False, 0)
+        box.pack_start(mode_card, False, False, 0)
+
+        self.part_card = self.make_card("Sélection des partitions (Dual-Boot)")
+        self.root_combo = Gtk.ComboBoxText()
+        self.efi_combo = Gtk.ComboBoxText()
+        r1 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        r1.pack_start(Gtk.Label(label="Partition Racine (/) à formater en ext4 :"), False, False, 0)
+        r1.pack_end(self.root_combo, True, True, 0)
+        self.part_card.pack_start(r1, False, False, 0)
+
+        self.efi_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.efi_row.pack_start(Gtk.Label(label="Partition EFI FAT32 (conservée) :"), False, False, 0)
+        self.efi_row.pack_end(self.efi_combo, True, True, 0)
+        self.part_card.pack_start(self.efi_row, False, False, 0)
+        box.pack_start(self.part_card, False, False, 0)
+
+        self.disk_card = self.make_card("Disque entier cible (TOUTES LES DONNÉES SERONT EFFACÉES)")
+        self.disk_combo = Gtk.ComboBoxText()
+        self.disk_card.pack_start(self.disk_combo, False, False, 0)
+        box.pack_start(self.disk_card, False, False, 0)
+
+        tools_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        ref_btn = Gtk.Button(label="Actualiser les disques")
+        ref_btn.get_style_context().add_class("secondary-btn")
+        ref_btn.connect("clicked", lambda *_: self.refresh_storage())
+        self.os_prober_chk = Gtk.CheckButton(label="Détecter Windows / autres OS dans GRUB (os-prober)")
+        self.os_prober_chk.set_active(True)
+        tools_row.pack_start(self.os_prober_chk, True, True, 0)
+        tools_row.pack_end(ref_btn, False, False, 0)
+        box.pack_start(tools_row, False, False, 0)
+        return box
+
+    def build_page_account(self) -> Gtk.Widget:
+        box = self.make_page(
+            "Ton compte & tes préférences",
+            "Crée ton compte administrateur (sudo) et choisis le clavier + fuseau horaire par défaut.",
+        )
+
+        card = self.make_card("Identifiants")
+        grid = Gtk.Grid(column_spacing=14, row_spacing=10)
+        self.user_entry = Gtk.Entry()
+        self.user_entry.set_placeholder_text("ex. prenom")
+        self.host_entry = Gtk.Entry(text="sootheos")
+        self.pw1_entry = Gtk.Entry()
+        self.pw2_entry = Gtk.Entry()
+        self.pw1_entry.set_visibility(False)
+        self.pw2_entry.set_visibility(False)
+        self.pw1_entry.set_placeholder_text("Choisis un mot de passe…")
+        self.pw2_entry.set_placeholder_text("Confirme le mot de passe…")
+        for e in (self.user_entry, self.host_entry, self.pw1_entry, self.pw2_entry):
+            e.get_style_context().add_class("field-entry")
+            e.set_hexpand(True)
+
+        rows = [
+            ("Nom d'utilisateur :", self.user_entry),
+            ("Nom de l'ordinateur :", self.host_entry),
+            ("Mot de passe :", self.pw1_entry),
+            ("Confirmer mot de passe :", self.pw2_entry),
+        ]
+        for idx, (lbl, widget) in enumerate(rows):
+            l = Gtk.Label(label=lbl)
+            l.set_halign(Gtk.Align.START)
+            grid.attach(l, 0, idx, 1, 1)
+            grid.attach(widget, 1, idx, 1, 1)
+        card.pack_start(grid, False, False, 0)
+
+        self.autologin_chk = Gtk.CheckButton(label="Connexion automatique au démarrage (sans écran de connexion)")
+        self.autologin_chk.set_active(False)
+        card.pack_start(self.autologin_chk, False, False, 0)
+        box.pack_start(card, False, False, 0)
+
+        loc_card = self.make_card("Clavier & Fuseau horaire")
+        lgrid = Gtk.Grid(column_spacing=14, row_spacing=10)
+        self.kb_combo = Gtk.ComboBoxText()
+        for _l, _v, label in KEYBOARDS:
+            self.kb_combo.append_text(label)
+        self.kb_combo.set_active(0)
+        self.tz_combo = Gtk.ComboBoxText()
+        for tz in TIMEZONES:
+            self.tz_combo.append_text(tz)
+        self.tz_combo.set_active(0)
+        self.kb_combo.set_hexpand(True)
+        self.tz_combo.set_hexpand(True)
+        lgrid.attach(Gtk.Label(label="Disposition clavier :", halign=Gtk.Align.START), 0, 0, 1, 1)
+        lgrid.attach(self.kb_combo, 1, 0, 1, 1)
+        lgrid.attach(Gtk.Label(label="Fuseau horaire :", halign=Gtk.Align.START), 0, 1, 1, 1)
+        lgrid.attach(self.tz_combo, 1, 1, 1, 1)
+        loc_card.pack_start(lgrid, False, False, 0)
+        box.pack_start(loc_card, False, False, 0)
+        return box
+
+    def build_page_summary(self) -> Gtk.Widget:
+        box = self.make_page(
+            "Confirmer l'installation",
+            "Vérifie les paramètres ci-dessous avant toute écriture sur le disque.",
+        )
+        card = self.make_card("Résumé de l'installation")
+        self.summary_lbl = Gtk.Label(label="")
+        self.summary_lbl.set_halign(Gtk.Align.START)
+        self.summary_lbl.set_line_wrap(True)
+        card.pack_start(self.summary_lbl, False, False, 0)
+        box.pack_start(card, False, False, 0)
+
+        self.summary_warn = Gtk.Label(label="")
+        self.summary_warn.get_style_context().add_class("warn-box")
+        self.summary_warn.set_line_wrap(True)
+        box.pack_start(self.summary_warn, False, False, 0)
+        return box
+
+    def build_page_progress(self) -> Gtk.Widget:
+        box = self.make_page(
+            "Installation de SootheOS 5.1",
+            "Copie du système, configuration de ton compte et installation de GRUB…",
+        )
+        self.status_lbl = Gtk.Label(label="Initialisation…")
+        self.status_lbl.set_halign(Gtk.Align.START)
+        self.pbar = Gtk.ProgressBar()
+        self.pbar.set_fraction(0.0)
+        box.pack_start(self.status_lbl, False, False, 0)
+        box.pack_start(self.pbar, False, False, 0)
+
+        sw = Gtk.ScrolledWindow()
+        sw.set_vexpand(True)
+        self.log_view = Gtk.TextView()
+        self.log_view.set_editable(False)
+        self.log_view.set_cursor_visible(False)
+        self.log_view.get_style_context().add_class("log-view")
+        buf = self.log_view.get_buffer()
+        self.log_end_mark = buf.create_mark("end", buf.get_end_iter(), False)
+        sw.add(self.log_view)
+        box.pack_start(sw, True, True, 0)
+
+        self.done_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.done_msg = Gtk.Label(label="")
+        self.done_msg.set_halign(Gtk.Align.START)
+        self.reboot_btn = Gtk.Button(label="Redémarrer maintenant")
+        self.reboot_btn.get_style_context().add_class("primary-btn")
+        self.reboot_btn.connect("clicked", lambda *_: subprocess.Popen(["systemctl", "reboot"]))
+        self.done_box.pack_start(self.done_msg, True, True, 0)
+        self.done_box.pack_end(self.reboot_btn, False, False, 0)
+        box.pack_start(self.done_box, False, False, 0)
+        return box
+
+    def refresh_storage(self) -> None:
+        self.disks, self.parts, self.efi_parts = list_storage(self.live_disks)
+        for combo in (self.disk_combo, self.root_combo, self.efi_combo):
+            combo.remove_all()
+        for _p, lbl in self.disks:
+            self.disk_combo.append_text(lbl)
+        if self.disks:
+            self.disk_combo.set_active(0)
+
+        efi_paths = {p for p, _ in self.efi_parts}
+        root_default = -1
+        for idx, (path, lbl) in enumerate(self.parts):
+            self.root_combo.append_text(lbl)
+            if root_default == -1 and path not in efi_paths:
+                root_default = idx
+        if self.parts:
+            self.root_combo.set_active(root_default if root_default >= 0 else 0)
+
+        for _p, lbl in self.efi_parts:
+            self.efi_combo.append_text(lbl)
+        if self.efi_parts:
+            self.efi_combo.set_active(0)
+        self.on_mode_toggled()
+
+    def on_mode_toggled(self, *_args) -> None:
+        use_part = self.rb_part.get_active()
+        self.part_card.set_visible(use_part)
+        self.efi_row.set_visible(use_part and self.is_efi)
+        self.disk_card.set_visible(not use_part)
+
+    def set_error(self, msg: str) -> None:
+        if msg:
+            self.err_lbl.set_markup(f"<span color='#f28b94'><b>{GLib.markup_escape_text(msg)}</b></span>")
+        else:
+            self.err_lbl.set_text("")
+
+    def collect_config(self) -> tuple[dict | None, str]:
+        mode = "partition" if self.rb_part.get_active() else "disk"
+        target_disk = ""
+        root_part = ""
+        efi_part = ""
+
+        if mode == "disk":
+            idx = self.disk_combo.get_active()
+            if idx < 0 or idx >= len(self.disks):
+                return None, "Aucun disque cible disponible."
+            target_disk = self.disks[idx][0]
+        else:
+            ridx = self.root_combo.get_active()
+            if ridx < 0 or ridx >= len(self.parts):
+                return None, "Aucune partition cible disponible (crée-en une dans GParted ou choisis Disque entier)."
+            root_part = self.parts[ridx][0]
+            if self.is_efi:
+                eidx = self.efi_combo.get_active()
+                if eidx < 0 or eidx >= len(self.efi_parts):
+                    return None, "Aucune partition EFI FAT32 détectée (crée-en une ou utilise Disque entier)."
+                efi_part = self.efi_parts[eidx][0]
+                if efi_part == root_part:
+                    return None, "La partition Racine (/) et la partition EFI doivent être différentes."
+
+        username = self.user_entry.get_text().strip()
+        hostname = self.host_entry.get_text().strip()
+        pw1 = self.pw1_entry.get_text()
+        pw2 = self.pw2_entry.get_text()
+        if not USERNAME_RE.match(username) or username in ("root", "live"):
+            return None, "Nom d'utilisateur invalide (minuscules, chiffres, - ou _ ; root/live interdits)."
+        if username in self.system_users:
+            return None, f"Le nom '{username}' est réservé par un compte système."
+        if not HOSTNAME_RE.match(hostname):
+            return None, "Nom d'ordinateur invalide (lettres, chiffres, tirets)."
+        if len(pw1) < 4 or any(c in pw1 for c in ("\n", "\r", "\x00")):
+            return None, "Choisis un mot de passe valide d'au moins 4 caractères."
+        if pw1 != pw2:
+            return None, "Les deux mots de passe ne correspondent pas."
+
+        kb_idx = max(0, self.kb_combo.get_active())
+        tz_idx = max(0, self.tz_combo.get_active())
+        kb_layout, kb_variant, kb_label = KEYBOARDS[kb_idx]
+        timezone = TIMEZONES[tz_idx]
+
+        return {
+            "mode": mode,
+            "target_disk": target_disk,
+            "root_part": root_part,
+            "efi_part": efi_part,
+            "username": username,
+            "password": pw1,
+            "hostname": hostname,
+            "timezone": timezone,
+            "kb_layout": kb_layout,
+            "kb_variant": kb_variant,
+            "kb_label": kb_label,
+            "autologin": self.autologin_chk.get_active(),
+            "os_prober": self.os_prober_chk.get_active(),
+        }, ""
+
+    def update_nav(self) -> None:
+        self.stack.set_visible_child_name(f"step{self.step}")
+        self.step_pill.set_text(f"Étape {self.step + 1} / 5")
+        self.back_btn.set_visible(self.step in (1, 2, 3) and not self.installing)
+        self.next_btn.set_visible(self.step < 4)
+        self.done_box.set_visible(False)
+
+        ctx = self.next_btn.get_style_context()
+        ctx.remove_class("danger-btn")
+        ctx.add_class("primary-btn")
+        if self.step == 3:
+            self.next_btn.set_label("Installer SootheOS 5.1")
+            ctx.remove_class("primary-btn")
+            ctx.add_class("danger-btn")
+        else:
+            self.next_btn.set_label("Continuer →")
+
+        if self.step == 1:
+            self.on_mode_toggled()
+
+    def on_back(self, *_args) -> None:
+        self.set_error("")
+        if self.step > 0 and not self.installing:
+            self.step -= 1
+            self.update_nav()
+
+    def on_next(self, *_args) -> None:
+        self.set_error("")
+        if self.step == 0:
+            if not self.live_source:
+                self.set_error("Image Live introuvable — démarre depuis la clé USB Live pour installer.")
+                return
+            self.step = 1
+            self.update_nav()
+        elif self.step == 1:
+            if self.rb_part.get_active() and not self.parts:
+                self.set_error("Aucune partition trouvée. Utilise GParted ou choisis 'Effacer un disque entier'.")
+                return
+            if self.rb_disk.get_active() and not self.disks:
+                self.set_error("Aucun disque interne détecté.")
+                return
+            if self.rb_part.get_active() and self.is_efi:
+                if not self.efi_parts:
+                    self.set_error("Aucune partition EFI FAT32 détectée (crée-en une ou utilise Disque entier).")
+                    return
+                if self.parts[self.root_combo.get_active()][0] == self.efi_parts[self.efi_combo.get_active()][0]:
+                    self.set_error("La partition Racine (/) et la partition EFI doivent être différentes.")
+                    return
+            self.step = 2
+            self.update_nav()
+        elif self.step == 2:
+            cfg, err = self.collect_config()
+            if err or cfg is None:
+                self.set_error(err)
+                return
+            if cfg["mode"] == "disk":
+                target_desc = f"Disque entier : {cfg['target_disk']} (SERA ENTIÈREMENT EFFACÉ)"
+                self.summary_warn.set_text(f"ATTENTION : toutes les données de {cfg['target_disk']} seront définitivement effacées.")
+            else:
+                target_desc = f"Partition racine (/) : {cfg['root_part']} (formatée en ext4)"
+                if self.is_efi:
+                    target_desc += f"\n• Partition EFI (ESP) : {cfg['efi_part']} (conservée pour Dual-Boot)"
+                self.summary_warn.set_text(f"Seule la partition {cfg['root_part']} sera formatée. Tes autres partitions restent intactes.")
+
+            self.summary_lbl.set_text(
+                f"• {target_desc}\n"
+                f"• Mode de démarrage   : {'UEFI (GPT)' if self.is_efi else 'Legacy BIOS'}\n"
+                f"• Compte utilisateur  : {cfg['username']} (sudo activé)\n"
+                f"• Connexion auto      : {'Oui' if cfg['autologin'] else 'Non (mot de passe requis au démarrage)'}\n"
+                f"• Nom du PC           : {cfg['hostname']}\n"
+                f"• Clavier / Fuseau    : {cfg['kb_label']}  ·  {cfg['timezone']}\n"
+                f"• Dual-Boot os-prober : {'Activé' if cfg['os_prober'] else 'Désactivé'}"
+            )
+            self.step = 3
+            self.update_nav()
+        elif self.step == 3:
+            cfg, err = self.collect_config()
+            if err or cfg is None:
+                self.set_error(err)
+                return
+            self.start_install(cfg)
+
+    def append_log(self, text: str) -> None:
+        buf = self.log_view.get_buffer()
+        end_iter = buf.get_end_iter()
+        buf.insert(end_iter, text + "\n")
+        buf.move_mark(self.log_end_mark, buf.get_end_iter())
+        self.log_view.scroll_to_mark(self.log_end_mark, 0.0, False, 0.0, 0.0)
+
+    def start_install(self, cfg: dict) -> None:
+        self.installing = True
+        self.step = 4
+        self.update_nav()
+        self.log_view.get_buffer().set_text("")
+        self.pbar.set_fraction(0.03)
+        self.status_lbl.set_text("Démarrage du moteur d'installation…")
+
+        payload = json.dumps(cfg)
+
+        def worker():
+            rc = 1
+            try:
+                proc = subprocess.Popen(
+                    ["sudo", "-n", "/usr/local/bin/soothe-install-engine"],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    text=True,
+                    bufsize=1,
+                )
+                assert proc.stdin is not None and proc.stdout is not None
+                try:
+                    proc.stdin.write(payload)
+                finally:
+                    proc.stdin.close()
+
+                for line in proc.stdout:
+                    line = line.rstrip("\n")
+                    if line.startswith("PROGRESS:"):
+                        parts = line.split(":", 2)
+                        if len(parts) == 3:
+                            try:
+                                pct = max(0, min(100, int(parts[1]))) / 100.0
+                            except ValueError:
+                                pct = 0.5
+                            msg = parts[2]
+                            GLib.idle_add(self.pbar.set_fraction, pct)
+                            GLib.idle_add(self.status_lbl.set_text, msg)
+                            GLib.idle_add(self.append_log, f"==> {msg}")
+                            continue
+                    GLib.idle_add(self.append_log, line)
+
+                rc = proc.wait()
+            except Exception as exc:
+                GLib.idle_add(self.append_log, f"ERREUR LANCEMENT : {exc}")
+                rc = 1
+            finally:
+                GLib.idle_add(self.on_install_finished, rc, cfg["username"])
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def on_install_finished(self, rc: int, username: str) -> None:
+        self.installing = False
+        self.done_box.set_visible(True)
+        ctx = self.done_msg.get_style_context()
+        ctx.remove_class("ok-box")
+        ctx.remove_class("warn-box")
+        if rc == 0:
+            self.pbar.set_fraction(1.0)
+            self.status_lbl.set_text("Installation terminée !")
+            ctx.add_class("ok-box")
+            self.done_msg.set_text(f"SootheOS 5.1 est installé ! Retire la clé USB après redémarrage (compte : {username}).")
+            self.reboot_btn.set_visible(True)
+        else:
+            self.status_lbl.set_text("Échec de l'installation (voir le journal ci-dessus).")
+            ctx.add_class("warn-box")
+            self.done_msg.set_text("Une erreur s'est produite. Tu peux revenir en arrière ou fermer la fenêtre.")
+            self.reboot_btn.set_visible(False)
+            self.back_btn.set_visible(True)
+
+    def on_close_req(self, *_args) -> bool:
+        if self.installing:
+            return True
+        Gtk.main_quit()
+        return False
+
+
+if __name__ == "__main__":
+    p = Gtk.CssProvider()
+    p.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    InstallerWindow()
+    Gtk.main()

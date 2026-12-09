@@ -151,7 +151,7 @@ class SettingsWindow(Gtk.Window):
             ("Boutique d'Applications", ["/usr/local/bin/soothe-store"], "action-btn"),
             ("Centre Agents IA (Antigravity / Claude)", ["kitty", "-e", "/usr/local/bin/soothe-ai"], "ai-btn"),
             ("Mettre à jour SootheOS", ["kitty", "--hold", "-e", "bash", "-c", "sudo apt update && sudo apt upgrade -y && flatpak update -y; echo 'Mises à jour terminées !'"], "action-btn"),
-            ("Installer SootheOS sur le disque", ["kitty", "-e", "sudo", "/usr/local/bin/soothe-install"], "action-btn"),
+            ("Installer SootheOS sur le disque", ["/usr/local/bin/soothe-install-gui"], "action-btn"),
             ("Pilote NVIDIA (si carte NVIDIA)", ["kitty", "--hold", "-e", "bash", "-c", "if lspci | grep -qi nvidia; then sudo apt update && sudo apt install -y nvidia-driver firmware-nvidia-graphics; else echo 'Aucune carte NVIDIA détectée (Intel/AMD déjà accélérés automatiquement !)'; fi"], "action-btn"),
             ("Infos Matériel & Raccourcis", ["kitty", "--hold", "-e", "/usr/local/bin/soothe-info"], "action-btn"),
         ]

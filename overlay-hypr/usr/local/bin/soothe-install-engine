@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+"""SootheOS 5.1 — Hardened PC Installation Engine (reads JSON config from stdin)."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+TARGET_MNT = "/mnt/soothe-target"
+USERNAME_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
+HOSTNAME_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$")
+DEV_RE = re.compile(r"^/dev/[a-zA-Z0-9/_-]+$")
+KB_LAYOUT_RE = re.compile(r"^[a-z]{2,8}$")
+KB_VARIANT_RE = re.compile(r"^[a-zA-Z0-9_-]{0,24}$")
+TZ_RE = re.compile(r"^[A-Za-z0-9_+.-]+(/[A-Za-z0-9_+.-]+){0,2}$")
+
+
+def emit(pct: int, msg: str) -> None:
+    print(f"PROGRESS:{pct}:{msg}", flush=True)
+
+
+def run(cmd: list[str], *, check: bool = True, input_text: str | None = None) -> subprocess.CompletedProcess:
+    proc = subprocess.run(
+        cmd,
+        input=input_text,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    if proc.stdout:
+        for line in proc.stdout.splitlines():
+            print(line, flush=True)
+    if check and proc.returncode != 0:
+        raise RuntimeError(f"Commande échouée ({proc.returncode}) : {' '.join(cmd)}")
+    return proc
+
+
+def ancestor_disk(dev: str) -> str:
+    """Walk lsblk ancestry (handles partitions, Ventoy dm-*, LUKS, LVM) up to the root disk."""
+    dev = re.sub(r"\[.*\]$", "", dev).strip()
+    if not dev.startswith("/dev/"):
+        return ""
+    p = subprocess.run(["lsblk", "-snpo", "NAME,TYPE", dev], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    for line in p.stdout.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[1] == "disk":
+            return parts[0]
+    return ""
+
+
+def detect_live_disks() -> set[str]:
+    """Return realpaths of all physical disks backing live medium or live persistence."""
+    disks: set[str] = set()
+    mounts = ["/run/live/medium", "/lib/live/mount/medium", "/run/live/findiso"]
+    persist_root = "/run/live/persistence"
+    if os.path.isdir(persist_root):
+        for entry in os.listdir(persist_root):
+            mounts.append(os.path.join(persist_root, entry))
+    for mnt in mounts:
+        p = subprocess.run(["findmnt", "-n", "-f", "-o", "SOURCE", mnt], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        src = p.stdout.strip().splitlines()[0] if p.stdout.strip() else ""
+        root_d = ancestor_disk(src)
+        if root_d and os.path.exists(root_d):
+            disks.add(os.path.realpath(root_d))
+    return disks
+
+
+def find_live_source() -> tuple[str, str]:
+    for cand in (
+        "/run/live/medium/live/filesystem.squashfs",
+        "/lib/live/mount/medium/live/filesystem.squashfs",
+        "/run/live/findiso/live/filesystem.squashfs",
+    ):
+        if os.path.isfile(cand):
+            return cand, ""
+    for cand in (
+        "/run/live/rootfs/filesystem.squashfs",
+        "/lib/live/mount/rootfs/filesystem.squashfs",
+    ):
+        if os.path.isdir(os.path.join(cand, "etc")):
+            return "", cand
+    return "", ""
+
+
+def existing_system_users() -> set[str]:
+    users: set[str] = set()
+    try:
+        with open("/etc/passwd", encoding="utf-8") as f:
+            for line in f:
+                if ":" in line:
+                    users.add(line.split(":", 1)[0])
+    except OSError:
+        pass
+    return users
+
+
+def validate_timezone(tz: str) -> str:
+    if not TZ_RE.match(tz) or ".." in tz.split("/"):
+        return "UTC"
+    base = os.path.realpath("/usr/share/zoneinfo")
+    candidate = os.path.realpath(os.path.join(base, tz))
+    if candidate.startswith(base + os.sep) and os.path.isfile(candidate):
+        return tz
+    return "UTC"
+
+
+def cleanup_mounts() -> None:
+    if not os.path.exists(TARGET_MNT):
+        return
+    p = subprocess.run(["umount", "-R", TARGET_MNT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if p.returncode != 0:
+        subprocess.run(["umount", "-lfR", TARGET_MNT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def detach_disk_children(disk: str) -> None:
+    """Deactivate swap and cleanly unmount all child partitions of a target disk before wiping."""
+    p = subprocess.run(["lsblk", "-rnpo", "NAME", disk], stdout=subprocess.PIPE, text=True)
+    children = [ln.strip() for ln in p.stdout.splitlines() if ln.strip() and ln.strip() != disk]
+    for dev in reversed(children):
+        subprocess.run(["swapoff", dev], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p_mnt = subprocess.run(["findmnt", "-n", "-o", "TARGET", dev], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        for mnt in p_mnt.stdout.splitlines():
+            mnt = mnt.strip()
+            if mnt:
+                r = subprocess.run(["umount", mnt], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                if r.returncode != 0:
+                    raise RuntimeError(f"La partition {dev} ({mnt}) est occupée et ne peut pas être démontée.")
+        subprocess.run(["wipefs", "-af", dev], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def main() -> int:
+    if os.geteuid() != 0:
+        print("ERREUR: soothe-install-engine doit être exécuté en root.", file=sys.stderr, flush=True)
+        return 1
+
+    try:
+        raw = sys.stdin.read()
+        cfg = json.loads(raw)
+
+        mode = str(cfg.get("mode", ""))
+        target_disk = str(cfg.get("target_disk", "")).strip()
+        root_part = str(cfg.get("root_part", "")).strip()
+        efi_part = str(cfg.get("efi_part", "")).strip()
+        username = str(cfg.get("username", "")).strip()
+        password = str(cfg.get("password", ""))
+        hostname = str(cfg.get("hostname", "sootheos")).strip()
+        timezone = validate_timezone(str(cfg.get("timezone", "Europe/Paris")).strip())
+        kb_layout = str(cfg.get("kb_layout", "fr")).strip()
+        kb_variant = str(cfg.get("kb_variant", "")).strip()
+        autologin = bool(cfg.get("autologin", False))
+        enable_os_prober = bool(cfg.get("os_prober", True))
+        is_efi = os.path.isdir("/sys/firmware/efi")
+
+        # Strict validation BEFORE touching any disk
+        if mode not in ("disk", "partition"):
+            raise ValueError("Mode d'installation invalide.")
+        if not USERNAME_RE.match(username) or username in ("root", "live"):
+            raise ValueError("Nom d'utilisateur invalide ou réservé (root/live interdits).")
+        if username in existing_system_users():
+            raise ValueError(f"Le nom d'utilisateur '{username}' est déjà utilisé par un compte système.")
+        if not password or any(c in password for c in ("\n", "\r", "\x00")):
+            raise ValueError("Mot de passe invalide (vide ou caractères de contrôle interdits).")
+        if not HOSTNAME_RE.match(hostname):
+            raise ValueError("Nom d'hôte invalide.")
+        if not KB_LAYOUT_RE.match(kb_layout) or not KB_VARIANT_RE.match(kb_variant):
+            raise ValueError("Disposition clavier invalide.")
+
+        squashfs, ro_rootfs = find_live_source()
+        if not squashfs and not ro_rootfs:
+            raise RuntimeError("Source système Live introuvable (lance l'installeur depuis la clé USB Live).")
+
+        live_disks = detect_live_disks()
+
+        if mode == "disk":
+            if not DEV_RE.match(target_disk) or not os.path.exists(target_disk):
+                raise ValueError(f"Disque cible invalide : {target_disk}")
+            if os.path.realpath(target_disk) in live_disks:
+                raise ValueError(f"Sécurité : impossible d'effacer le disque Live ({target_disk}).")
+        else:
+            if not DEV_RE.match(root_part) or not os.path.exists(root_part):
+                raise ValueError(f"Partition racine invalide : {root_part}")
+            target_disk = ancestor_disk(root_part)
+            if not target_disk:
+                raise ValueError(f"Impossible de déterminer le disque parent de {root_part}.")
+            if os.path.realpath(target_disk) in live_disks:
+                raise ValueError(f"Sécurité : impossible d'installer sur le disque Live ({target_disk}).")
+            if is_efi:
+                if not DEV_RE.match(efi_part) or not os.path.exists(efi_part):
+                    raise ValueError(f"Partition EFI invalide : {efi_part}")
+                if os.path.realpath(efi_part) == os.path.realpath(root_part):
+                    raise ValueError("La partition EFI et la partition racine doivent être différentes.")
+                efi_disk = ancestor_disk(efi_part)
+                if efi_disk and os.path.realpath(efi_disk) in live_disks:
+                    raise ValueError("Sécurité : la partition EFI sélectionnée appartient à la clé USB Live.")
+                efi_fs = subprocess.run(
+                    ["blkid", "-p", "-s", "TYPE", "-o", "value", efi_part],
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                ).stdout.strip().lower()
+                if efi_fs not in ("vfat", "msdos", "fat32", "fat16"):
+                    raise ValueError(f"La partition EFI {efi_part} doit être en FAT32/vfat (détecté : {efi_fs or 'inconnu'}).")
+
+        cleanup_mounts()
+
+        # [1/6] Partitioning
+        if mode == "disk":
+            emit(8, f"[1/6] Partitionnement de {target_disk}...")
+            detach_disk_children(target_disk)
+            run(["wipefs", "-af", target_disk])
+            sep = "p" if target_disk[-1].isdigit() else ""
+            if is_efi:
+                run([
+                    "parted", "-s", target_disk,
+                    "mklabel", "gpt",
+                    "mkpart", "ESP", "fat32", "1MiB", "513MiB",
+                    "set", "1", "esp", "on",
+                    "mkpart", "SootheOS", "ext4", "513MiB", "100%",
+                ])
+                run(["partprobe", target_disk], check=False)
+                run(["udevadm", "settle"], check=False)
+                time.sleep(1.5)
+                efi_part = f"{target_disk}{sep}1"
+                root_part = f"{target_disk}{sep}2"
+                run(["mkfs.vfat", "-F", "32", "-n", "SOOTHE_EFI", efi_part])
+            else:
+                run([
+                    "parted", "-s", target_disk,
+                    "mklabel", "msdos",
+                    "mkpart", "primary", "ext4", "1MiB", "100%",
+                    "set", "1", "boot", "on",
+                ])
+                run(["partprobe", target_disk], check=False)
+                run(["udevadm", "settle"], check=False)
+                time.sleep(1.5)
+                root_part = f"{target_disk}{sep}1"
+        else:
+            emit(10, f"[1/6] Préparation de la partition {root_part}...")
+            subprocess.run(["swapoff", root_part], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            p_mnt = subprocess.run(["findmnt", "-n", "-o", "TARGET", root_part], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            for mnt in p_mnt.stdout.splitlines():
+                mnt = mnt.strip()
+                if mnt:
+                    run(["umount", mnt])
+
+        # [2/6] Format root partition & mount
+        emit(18, f"[2/6] Formatage ext4 de {root_part}...")
+        run(["mkfs.ext4", "-F", "-L", "SootheOS", root_part])
+        run(["udevadm", "settle"], check=False)
+        os.makedirs(TARGET_MNT, exist_ok=True)
+        run(["mount", root_part, TARGET_MNT])
+
+        # [3/6] Copy OS files
+        emit(28, "[3/6] Copie du système SootheOS 5.1 (cela prend 1 à 2 minutes)...")
+        if squashfs:
+            run(["unsquashfs", "-f", "-d", TARGET_MNT, squashfs])
+        else:
+            run(["rsync", "-aAXH", f"{ro_rootfs}/", f"{TARGET_MNT}/"])
+
+        if is_efi and efi_part:
+            efi_mnt = os.path.join(TARGET_MNT, "boot", "efi")
+            os.makedirs(efi_mnt, exist_ok=True)
+            run(["mount", efi_part, efi_mnt])
+
+        # [4/6] Configure fstab, hostname, keyboard, timezone, hardening
+        emit(68, "[4/6] Configuration du système, clavier, fuseau horaire et sécurité...")
+        root_uuid = subprocess.check_output(["blkid", "-p", "-s", "UUID", "-o", "value", root_part], text=True).strip()
+        if not root_uuid:
+            raise RuntimeError(f"Impossible de lire l'UUID de {root_part}.")
+        fstab_lines = [
+            "# /etc/fstab: SootheOS 5.1 installed filesystem table",
+            f"UUID={root_uuid}  /  ext4  defaults,noatime,errors=remount-ro  0  1",
+        ]
+        if is_efi and efi_part:
+            efi_uuid = subprocess.check_output(["blkid", "-p", "-s", "UUID", "-o", "value", efi_part], text=True).strip()
+            if not efi_uuid:
+                raise RuntimeError(f"Impossible de lire l'UUID de la partition EFI {efi_part}.")
+            fstab_lines.append(f"UUID={efi_uuid}  /boot/efi  vfat  umask=0077  0  2")
+        with open(os.path.join(TARGET_MNT, "etc", "fstab"), "w", encoding="utf-8") as f:
+            f.write("\n".join(fstab_lines) + "\n")
+
+        with open(os.path.join(TARGET_MNT, "etc", "hostname"), "w", encoding="utf-8") as f:
+            f.write(hostname + "\n")
+
+        with open(os.path.join(TARGET_MNT, "etc", "hosts"), "w", encoding="utf-8") as f:
+            f.write(
+                f"127.0.0.1   localhost\n"
+                f"127.0.1.1   {hostname}\n"
+                f"::1         localhost ip6-localhost ip6-loopback\n"
+                f"ff02::1     ip6-allnodes\n"
+                f"ff02::2     ip6-allrouters\n"
+            )
+
+        tz_link = os.path.join(TARGET_MNT, "etc", "localtime")
+        if os.path.lexists(tz_link):
+            os.unlink(tz_link)
+        os.symlink(f"/usr/share/zoneinfo/{timezone}", tz_link)
+
+        # Keyboard layout in /etc/default/keyboard + /etc/vconsole.conf + skel hyprland.lua
+        with open(os.path.join(TARGET_MNT, "etc", "default", "keyboard"), "w", encoding="utf-8") as f:
+            f.write(f'XKBMODEL="pc105"\nXKBLAYOUT="{kb_layout}"\nXKBVARIANT="{kb_variant}"\nXKBOPTIONS=""\nBACKSPACE="guess"\n')
+        with open(os.path.join(TARGET_MNT, "etc", "vconsole.conf"), "w", encoding="utf-8") as f:
+            f.write(f"KEYMAP={kb_layout}\n")
+        hl_skel = os.path.join(TARGET_MNT, "etc", "skel", ".config", "hypr", "hyprland.lua")
+        if os.path.isfile(hl_skel):
+            txt = open(hl_skel, encoding="utf-8").read()
+            txt = re.sub(r'(?m)kb_layout\s*=\s*"[^"]*"', f'kb_layout    = "{kb_layout}"', txt)
+            txt = re.sub(r'(?m)kb_variant\s*=\s*"[^"]*"', f'kb_variant   = "{kb_variant}"', txt)
+            with open(hl_skel, "w", encoding="utf-8") as f:
+                f.write(txt)
+
+        # Configure greetd cleanly (never leave user="live" or duplicate [initial_session])
+        greetd_cfg = os.path.join(TARGET_MNT, "etc", "greetd", "config.toml")
+        greetd_inst = os.path.join(TARGET_MNT, "etc", "greetd", "config.installed.toml")
+        if os.path.isfile(greetd_inst):
+            shutil.copy2(greetd_inst, greetd_cfg)
+        else:
+            with open(greetd_cfg, "w", encoding="utf-8") as f:
+                f.write(
+                    "[terminal]\nvt = 1\n\n[default_session]\n"
+                    'command = "tuigreet --time --remember --cmd /usr/local/bin/soothe-session"\n'
+                    'user = "_greetd"\n'
+                )
+        if autologin:
+            with open(greetd_cfg, "a", encoding="utf-8") as f:
+                f.write(f'\n[initial_session]\ncommand = "/usr/local/bin/soothe-session"\nuser = "{username}"\n')
+
+        # Harden installed system: remove live sudoers, overwrite PAM hyprlock, replace Polkit rule, remove installer desktop icon
+        live_sudo = os.path.join(TARGET_MNT, "etc", "sudoers.d", "soothe-live")
+        if os.path.exists(live_sudo):
+            os.unlink(live_sudo)
+
+        pam_hyprlock = os.path.join(TARGET_MNT, "etc", "pam.d", "hyprlock")
+        os.makedirs(os.path.dirname(pam_hyprlock), exist_ok=True)
+        with open(pam_hyprlock, "w", encoding="utf-8") as f:
+            f.write("# SootheOS 5.1 — Standard PAM authentication for Hyprlock\n@include common-auth\n")
+
+        live_polkit = os.path.join(TARGET_MNT, "etc", "polkit-1", "rules.d", "50-sootheos-live.rules")
+        if os.path.exists(live_polkit):
+            os.unlink(live_polkit)
+        net_polkit = os.path.join(TARGET_MNT, "etc", "polkit-1", "rules.d", "50-sootheos-network.rules")
+        os.makedirs(os.path.dirname(net_polkit), exist_ok=True)
+        with open(net_polkit, "w", encoding="utf-8") as f:
+            f.write(
+                "// SootheOS 5.1 — Allow netdev members to manage Wi-Fi via NetworkManager\n"
+                "polkit.addRule(function(action, subject) {\n"
+                '    if (subject.isInGroup("netdev") &&\n'
+                '        action.id.indexOf("org.freedesktop.NetworkManager.") === 0) {\n'
+                "        return polkit.Result.YES;\n"
+                "    }\n"
+                "});\n"
+            )
+
+        inst_desktop = os.path.join(TARGET_MNT, "usr", "share", "applications", "soothe-install.desktop")
+        if os.path.exists(inst_desktop):
+            os.unlink(inst_desktop)
+
+        # Enable or disable os-prober in /etc/default/grub for dual-boot detection
+        grub_def = os.path.join(TARGET_MNT, "etc", "default", "grub")
+        if os.path.isfile(grub_def):
+            gtxt = open(grub_def, encoding="utf-8").read()
+            val = "false" if enable_os_prober else "true"
+            if re.search(r"(?m)^#?\s*GRUB_DISABLE_OS_PROBER=", gtxt):
+                gtxt = re.sub(r"(?m)^#?\s*GRUB_DISABLE_OS_PROBER=.*$", f"GRUB_DISABLE_OS_PROBER={val}", gtxt)
+            else:
+                gtxt += f"\nGRUB_DISABLE_OS_PROBER={val}\n"
+            with open(grub_def, "w", encoding="utf-8") as f:
+                f.write(gtxt)
+
+        # [5/6] Chroot: remove live user (strict), create user, console keymap, initramfs, GRUB
+        emit(78, "[5/6] Création du compte utilisateur et installation de GRUB...")
+        for fs in ("dev", "dev/pts", "proc", "sys", "run"):
+            dst = os.path.join(TARGET_MNT, fs)
+            run(["mount", "--bind", f"/{fs}", dst])
+            run(["mount", "--make-rslave", dst])
+        if is_efi and os.path.isdir("/sys/firmware/efi/efivars"):
+            efivars_dst = os.path.join(TARGET_MNT, "sys/firmware/efi/efivars")
+            if run(["mount", "--bind", "/sys/firmware/efi/efivars", efivars_dst], check=False).returncode == 0:
+                run(["mount", "--make-rslave", efivars_dst], check=False)
+
+        # Strictly delete passwordless 'live' account using Essential userdel (always installed)
+        if subprocess.run(["chroot", TARGET_MNT, "id", "live"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+            run(["chroot", TARGET_MNT, "userdel", "-r", "live"])
+        if subprocess.run(["chroot", TARGET_MNT, "id", "live"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+            raise RuntimeError("Sécurité : impossible de supprimer le compte 'live' sur le système installé.")
+
+        # Ensure required groups exist and create user safely via argv (zero shell interpolation)
+        for grp in ("sudo", "audio", "video", "render", "netdev", "bluetooth", "plugdev", "lpadmin"):
+            run(["chroot", TARGET_MNT, "groupadd", "-f", grp])
+        run([
+            "chroot", TARGET_MNT, "useradd", "-m", "-s", "/bin/bash",
+            "-G", "sudo,audio,video,render,netdev,bluetooth,plugdev,lpadmin",
+            username,
+        ])
+        # Pass password securely via stdin (never visible in process argv!)
+        run(["chroot", TARGET_MNT, "chpasswd"], input_text=f"{username}:{password}\n")
+        run(["chroot", TARGET_MNT, "passwd", "-l", "root"], check=False)
+
+        # Apply console keymap & purge live-boot packages before rebuilding initramfs
+        run(["chroot", TARGET_MNT, "env", "DEBIAN_FRONTEND=noninteractive", "dpkg-reconfigure", "-f", "noninteractive", "keyboard-configuration"], check=False)
+        run(["chroot", TARGET_MNT, "setupcon", "--save-only"], check=False)
+        run(["chroot", TARGET_MNT, "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "purge", "-y", "live-boot", "live-boot-initramfs-tools"], check=False)
+        run(["chroot", TARGET_MNT, "update-initramfs", "-u", "-k", "all"])
+        run(["chroot", TARGET_MNT, "systemctl", "enable", "fstrim.timer"], check=False)
+
+        emit(90, "[5/6] Installation du chargeur de démarrage GRUB...")
+        if is_efi:
+            grub_cmd = [
+                "chroot", TARGET_MNT, "grub-install",
+                "--target=x86_64-efi",
+                "--efi-directory=/boot/efi",
+                "--bootloader-id=SootheOS",
+                "--recheck",
+            ]
+            if mode == "disk":
+                grub_cmd.append("--force-extra-removable")
+            run(grub_cmd)
+        else:
+            run(["chroot", TARGET_MNT, "grub-install", "--target=i386-pc", "--recheck", target_disk])
+        run(["chroot", TARGET_MNT, "update-grub"])
+
+        # [6/6] Sync & clean unmount
+        emit(97, "[6/6] Synchronisation des disques et démontage propre...")
+        run(["sync"])
+        cleanup_mounts()
+        emit(100, "Installation de SootheOS 5.1 terminée avec succès !")
+        return 0
+
+    except Exception as exc:
+        print(f"ERREUR: {exc}", file=sys.stderr, flush=True)
+        return 1
+    finally:
+        cleanup_mounts()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

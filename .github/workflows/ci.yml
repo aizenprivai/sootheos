@@ -5,6 +5,9 @@ on:
     branches: ["main"]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -12,38 +15,47 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Run ShellCheck on build.sh and shell scripts
+      - name: Run ShellCheck on build.sh and all shell scripts
         run: |
           shellcheck -x build.sh
-          for f in overlay-hypr/usr/local/bin/soothe-*; do
+          for f in overlay-hypr/usr/local/bin/soothe-* overlay-hypr/etc/skel/.config/labwc/autostart; do
+            [ -f "$f" ] || continue
             head_line="$(head -n 1 "$f")"
             case "$head_line" in
-              *bash*|*sh*)
+              *bash*|*/sh|*" sh")
                 echo "Checking $f"
                 shellcheck "$f"
                 ;;
             esac
           done
 
-      - name: Validate Python scripts
-        run: |
-          for f in overlay-hypr/usr/local/bin/soothe-*; do
-            if head -n 1 "$f" | grep -q python; then
-              echo "Compiling $f"
-              python3 -m py_compile "$f"
-            fi
-          done
-
-      - name: Validate JSON configs
+      - name: Validate Python scripts (without polluting overlay with __pycache__)
         run: |
           python3 - <<'PY'
-          import json
+          import glob, py_compile, tempfile, os
+          with tempfile.TemporaryDirectory() as td:
+              for path in sorted(glob.glob("overlay-hypr/usr/local/bin/soothe-*")):
+                  with open(path, encoding="utf-8") as f:
+                      first = f.readline()
+                  if "python" in first:
+                      out = os.path.join(td, os.path.basename(path) + ".pyc")
+                      py_compile.compile(path, cfile=out, doraise=True)
+                      print("OK:", path)
+          PY
+
+      - name: Validate JSON / JSONC configs
+        run: |
+          python3 - <<'PY'
+          import json, re
           for p in [
               "overlay-hypr/etc/skel/.config/waybar/config.jsonc",
               "overlay-hypr/etc/skel/.config/swaync/config.json",
               "overlay-hypr/etc/skel/.config/fastfetch/config.jsonc",
           ]:
-              with open(p, encoding="utf-8") as f:
-                  json.load(f)
+              txt = open(p, encoding="utf-8").read()
+              # Strip /* */ and full-line // comments for JSONC compatibility
+              txt = re.sub(r"/\*.*?\*/", "", txt, flags=re.S)
+              txt = re.sub(r"(?m)^\s*//.*$", "", txt)
+              json.loads(txt)
               print("OK:", p)
           PY

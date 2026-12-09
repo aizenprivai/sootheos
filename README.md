@@ -50,6 +50,16 @@ Verify checksum before flashing:
 cd out && sha256sum -c sootheos-5.1-hyprland-ultimate-amd64.iso.sha256
 ```
 
+## Install Permanently on a PC (SSD / NVMe / Dual-Boot)
+
+SootheOS 5.1 includes a custom 5-step graphical installer (**Installer SootheOS 5.1 sur ce PC** — `soothe-install-gui`, or `soothe-install --cli` from a TTY):
+
+1. Boot from the SootheOS Live USB (UEFI or Legacy BIOS).
+2. Press `Super` and launch **Installer SootheOS 5.1 sur ce PC** (or open it from Settings).
+3. Choose **Dual-Boot (existing partition)** — with built-in GParted + automatic Windows/Linux detection via `os-prober` — or **Full Disk (automatic GPT/EFI or BIOS)**. Your Live USB drive is automatically excluded to prevent accidental wipes.
+4. Set your username, password, hostname, keyboard layout (AZERTY/QWERTY/etc.), and timezone.
+5. Reboot and remove the USB stick — the installer automatically deletes the passwordless `live` user, removes live-only `sudoers`/PAM relaxations, and installs GRUB.
+
 ## Flash to USB with Encrypted Persistence (LUKS — Recommended)
 
 If you store AI tokens (Claude Code, Antigravity, SSH keys) or Wi-Fi credentials on your USB drive, encrypt the persistence partition with LUKS so a lost stick stays protected:

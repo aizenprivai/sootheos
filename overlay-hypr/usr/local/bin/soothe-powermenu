@@ -13,5 +13,5 @@ case "$CHOICE" in
     *"Redémarrer"*)  systemctl reboot ;;
     *"Éteindre"*)    systemctl poweroff ;;
     *"Déconnexion"*) loginctl terminate-user "$USER" ;;
-    *"Installer"*)   kitty -e sudo /usr/local/bin/soothe-install ;;
+    *"Installer"*)   /usr/local/bin/soothe-install-gui ;;
 esac

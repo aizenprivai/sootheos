@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""SootheOS 5.1 — Fast 1-Click Nordic Obsidian Wi-Fi Picker (nmcli + Rofi)"""
+"""SootheOS 5.1 — Fast 1-Click Nordic Obsidian Wi-Fi Picker (nmcli + Rofi, secret-safe)"""
 import os
 import subprocess
 import sys
+import tempfile
+import time
 
 ROFI_THEME = os.path.expanduser("~/.config/rofi/wifi.rasi")
 ROFI_PW_THEME = os.path.expanduser("~/.config/rofi/wifi-password.rasi")
@@ -38,7 +40,6 @@ def run_nmcli(args: list[str], timeout: int = 20) -> tuple[int, str, str]:
 
 
 def split_nmcli_terse(line: str) -> list[str]:
-    """Split nmcli -t line respecting backslash-escaped colons."""
     fields = []
     cur = []
     esc = False
@@ -59,31 +60,36 @@ def split_nmcli_terse(line: str) -> list[str]:
 
 def rofi_menu(prompt: str, entries: list[str], password: bool = False) -> str:
     theme = ROFI_PW_THEME if password else ROFI_THEME
-    cmd = ["rofi", "-dmenu", "-i", "-p", prompt, "-theme", theme]
+    cmd = ["rofi", "-dmenu", "-i", "-p", prompt]
+    if os.path.isfile(theme):
+        cmd.extend(["-theme", theme])
     if password:
         cmd.append("-password")
     payload = ("\n".join(entries) + "\n") if entries else ""
     p = subprocess.run(cmd, input=payload, stdout=subprocess.PIPE, text=True)
-    return p.stdout.strip()
+    # Preserve leading/trailing spaces in Wi-Fi passphrases; strip only trailing line ending
+    return p.stdout.rstrip("\r\n")
 
 
-def list_saved_connections() -> set[str]:
-    rc, out, _ = run_nmcli(["-t", "-f", "NAME,TYPE", "connection", "show"], timeout=8)
-    saved = set()
-    if rc == 0:
-        for line in out.splitlines():
-            parts = split_nmcli_terse(line)
-            if len(parts) >= 2 and "wireless" in parts[1]:
-                saved.add(parts[0])
+def list_saved_wifi_profiles() -> dict[str, str]:
+    """Return mapping of saved Wi-Fi SSID -> NetworkManager connection UUID."""
+    rc, out, _ = run_nmcli(["-t", "-f", "UUID,TYPE", "connection", "show"], timeout=8)
+    saved: dict[str, str] = {}
+    if rc != 0:
+        return saved
+    for line in out.splitlines():
+        parts = split_nmcli_terse(line)
+        if len(parts) >= 2 and "wireless" in parts[1]:
+            uuid = parts[0]
+            rc2, ssid_out, _ = run_nmcli(["-g", "802-11-wireless.ssid", "connection", "show", "uuid", uuid], timeout=5)
+            ssid = ssid_out.rstrip("\r\n")
+            if rc2 == 0 and ssid and ssid not in saved:
+                saved[ssid] = uuid
     return saved
 
 
 def scan_networks(force_rescan: bool = False) -> list[dict]:
-    args = ["-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list"]
-    if force_rescan:
-        args.extend(["--rescan", "yes"])
-    else:
-        args.extend(["--rescan", "auto"])
+    args = ["-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", "yes" if force_rescan else "auto"]
     rc, out, _ = run_nmcli(args, timeout=15)
     if rc != 0:
         rc, out, _ = run_nmcli(["-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", "no"], timeout=8)
@@ -98,7 +104,7 @@ def scan_networks(force_rescan: bool = False) -> list[dict]:
         if len(parts) < 4:
             continue
         in_use = parts[0].strip() == "*"
-        ssid = parts[1].strip()
+        ssid = parts[1]
         if not ssid:
             continue
         try:
@@ -113,126 +119,173 @@ def scan_networks(force_rescan: bool = False) -> list[dict]:
     return sorted(best.values(), key=lambda n: (not n["in_use"], -n["signal"], n["ssid"].lower()))
 
 
-def show_picker(force_rescan: bool = False) -> None:
-    rc, radio_out, _ = run_nmcli(["radio", "wifi"], timeout=5)
-    wifi_on = rc == 0 and radio_out.strip().lower() == "enabled"
+def connect_with_secret_file(ssid: str, sec: str, pw: str) -> tuple[int, str]:
+    """Create profile and connect passing PSK via 0600 temp passwd-file (never in argv!)."""
+    sec_upper = sec.upper()
+    key_mgmt = "sae" if ("WPA3" in sec_upper and "WPA2" not in sec_upper and "WPA1" not in sec_upper) else "wpa-psk"
+    con_name = f"soothe-wifi-{ssid}"
+    rc, out, err = run_nmcli([
+        "connection", "add",
+        "type", "wifi",
+        "con-name", con_name,
+        "ssid", ssid,
+        "wifi-sec.key-mgmt", key_mgmt,
+    ], timeout=10)
+    if rc != 0:
+        return rc, err.strip() or out.strip()
 
-    entries: list[str] = []
-    action_map: dict[str, tuple[str, dict | None]] = {}
+    runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+    fd, pw_path = tempfile.mkstemp(prefix="soothe-wifi-", dir=runtime_dir)
+    try:
+        os.chmod(pw_path, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(f"802-11-wireless-security.psk:{pw}\n")
+        rc2, out2, err2 = run_nmcli(["connection", "up", "id", con_name, "passwd-file", pw_path], timeout=25)
+        if rc2 != 0:
+            run_nmcli(["connection", "delete", "id", con_name], timeout=8)
+            return rc2, err2.strip() or out2.strip()
+        return 0, ""
+    finally:
+        try:
+            os.unlink(pw_path)
+        except OSError:
+            pass
 
-    if not wifi_on:
-        lbl = "   Activer le Wi-Fi"
-        entries.append(lbl)
-        action_map[lbl] = ("toggle_on", None)
-    else:
-        nets = scan_networks(force_rescan=force_rescan)
-        saved = list_saved_connections()
-        connected_ssid = next((n["ssid"] for n in nets if n["in_use"]), None)
 
-        for n in nets:
-            secured = bool(n["sec"] and n["sec"] != "--")
-            if n["in_use"]:
-                icon = ""
-                suffix = f"({n['signal']}%)  ·  Connecté"
-            elif n["ssid"] in saved:
-                icon = ""
-                suffix = f"({n['signal']}%)  ·  Enregistré"
-            elif secured:
-                icon = ""
-                suffix = f"({n['signal']}%)"
-            else:
-                icon = ""
-                suffix = f"({n['signal']}%)  ·  Ouvert"
+def run_picker() -> None:
+    force_rescan = False
+    while True:
+        rc, radio_out, _ = run_nmcli(["radio", "wifi"], timeout=5)
+        wifi_on = rc == 0 and radio_out.strip().lower() == "enabled"
 
-            lbl = f"{icon}   {n['ssid']}   {suffix}"
+        entries: list[str] = []
+        action_map: dict[str, tuple[str, dict | None]] = {}
+
+        if not wifi_on:
+            lbl = "   Activer le Wi-Fi"
             entries.append(lbl)
-            action_map[lbl] = ("connect", n)
-
-        if not nets:
-            empty_lbl = "   Aucun réseau détecté — Cliquer pour actualiser"
-            entries.append(empty_lbl)
-            action_map[empty_lbl] = ("rescan", None)
+            action_map[lbl] = ("toggle_on", None)
         else:
-            rescan_lbl = "   Actualiser les réseaux"
-            entries.append(rescan_lbl)
-            action_map[rescan_lbl] = ("rescan", None)
+            nets = scan_networks(force_rescan=force_rescan)
+            force_rescan = False
+            saved = list_saved_wifi_profiles()
+            connected_ssid = next((n["ssid"] for n in nets if n["in_use"]), None)
 
-        if connected_ssid:
-            disc_lbl = f"   Déconnecter ({connected_ssid})"
-            entries.append(disc_lbl)
-            action_map[disc_lbl] = ("disconnect", {"ssid": connected_ssid})
+            for n in nets:
+                secured = bool(n["sec"] and n["sec"] != "--")
+                if n["in_use"]:
+                    icon = ""
+                    suffix = f"({n['signal']}%)  ·  Connecté"
+                elif n["ssid"] in saved:
+                    icon = ""
+                    suffix = f"({n['signal']}%)  ·  Enregistré"
+                elif secured:
+                    icon = ""
+                    suffix = f"({n['signal']}%)"
+                else:
+                    icon = ""
+                    suffix = f"({n['signal']}%)  ·  Ouvert"
 
-        off_lbl = "   Désactiver le Wi-Fi"
-        entries.append(off_lbl)
-        action_map[off_lbl] = ("toggle_off", None)
+                lbl = f"{icon}   {n['ssid']}   {suffix}"
+                entries.append(lbl)
+                action_map[lbl] = ("connect", n)
 
-    adv_lbl = "   Paramètres réseau avancés"
-    entries.append(adv_lbl)
-    action_map[adv_lbl] = ("advanced", None)
+            if not nets:
+                empty_lbl = "   Aucun réseau détecté — Cliquer pour actualiser"
+                entries.append(empty_lbl)
+                action_map[empty_lbl] = ("rescan", None)
+            else:
+                rescan_lbl = "   Actualiser les réseaux"
+                entries.append(rescan_lbl)
+                action_map[rescan_lbl] = ("rescan", None)
 
-    choice = rofi_menu("  Wi-Fi", entries)
-    if not choice or choice not in action_map:
-        return
+            if connected_ssid and connected_ssid in saved:
+                disc_lbl = f"   Déconnecter ({connected_ssid})"
+                entries.append(disc_lbl)
+                action_map[disc_lbl] = ("disconnect", {"ssid": connected_ssid, "uuid": saved[connected_ssid]})
 
-    kind, data = action_map[choice]
+            off_lbl = "   Désactiver le Wi-Fi"
+            entries.append(off_lbl)
+            action_map[off_lbl] = ("toggle_off", None)
 
-    if kind == "toggle_on":
-        run_nmcli(["radio", "wifi", "on"], timeout=10)
-        notify("Wi-Fi", "Wi-Fi activé — recherche des réseaux…")
-        show_picker(force_rescan=True)
-    elif kind == "toggle_off":
-        run_nmcli(["radio", "wifi", "off"], timeout=10)
-        notify("Wi-Fi", "Wi-Fi désactivé")
-    elif kind == "rescan":
-        notify("Wi-Fi", "Actualisation des réseaux en cours…")
-        show_picker(force_rescan=True)
-    elif kind == "disconnect" and data:
-        run_nmcli(["connection", "down", data["ssid"]], timeout=10)
-        notify("Wi-Fi", f"Déconnecté de {data['ssid']}")
-    elif kind == "advanced":
-        subprocess.Popen(["nm-connection-editor"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    elif kind == "connect" and data:
-        ssid = data["ssid"]
-        if data["in_use"]:
-            notify("Wi-Fi", f"Déjà connecté à {ssid}")
+        adv_lbl = "   Paramètres réseau avancés"
+        entries.append(adv_lbl)
+        action_map[adv_lbl] = ("advanced", None)
+
+        choice = rofi_menu("  Wi-Fi", entries)
+        if not choice or choice not in action_map:
             return
 
-        saved = list_saved_connections()
-        secured = bool(data["sec"] and data["sec"] != "--")
+        kind, data = action_map[choice]
 
-        if ssid in saved:
-            notify("Wi-Fi", f"Connexion à {ssid}…")
-            rc, _, err = run_nmcli(["connection", "up", ssid], timeout=25)
-            if rc == 0:
-                notify("Wi-Fi", f"Connecté à {ssid}")
+        if kind == "toggle_on":
+            run_nmcli(["radio", "wifi", "on"], timeout=10)
+            notify("Wi-Fi", "Wi-Fi activé — recherche des réseaux…")
+            time.sleep(1.8)
+            force_rescan = True
+            continue
+        if kind == "toggle_off":
+            run_nmcli(["radio", "wifi", "off"], timeout=10)
+            notify("Wi-Fi", "Wi-Fi désactivé")
+            return
+        if kind == "rescan":
+            notify("Wi-Fi", "Actualisation des réseaux en cours…")
+            force_rescan = True
+            continue
+        if kind == "disconnect" and data:
+            run_nmcli(["connection", "down", "uuid", data["uuid"]], timeout=10)
+            notify("Wi-Fi", f"Déconnecté de {data['ssid']}")
+            return
+        if kind == "advanced":
+            subprocess.Popen(["nm-connection-editor"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return
+        if kind == "connect" and data:
+            ssid = data["ssid"]
+            if data["in_use"]:
+                notify("Wi-Fi", f"Déjà connecté à {ssid}")
                 return
-            # Saved password might have changed; remove stale profile and prompt again
-            run_nmcli(["connection", "delete", ssid], timeout=8)
 
-        if not secured:
+            saved = list_saved_wifi_profiles()
+            secured = bool(data["sec"] and data["sec"] != "--")
+
+            if ssid in saved:
+                notify("Wi-Fi", f"Connexion à {ssid}…")
+                rc, _, err = run_nmcli(["connection", "up", "uuid", saved[ssid]], timeout=25)
+                if rc == 0:
+                    notify("Wi-Fi", f"Connecté à {ssid}")
+                else:
+                    notify("Wi-Fi — Échec", err.strip() or f"Impossible de se connecter à {ssid}", urgency="critical")
+                return
+
+            if not secured:
+                notify("Wi-Fi", f"Connexion à {ssid}…")
+                rc, _, err = run_nmcli(["dev", "wifi", "connect", ssid], timeout=25)
+                if rc == 0:
+                    notify("Wi-Fi", f"Connecté à {ssid}")
+                else:
+                    notify("Wi-Fi — Échec", err.strip() or f"Impossible de se connecter à {ssid}", urgency="critical")
+                return
+
+            if "802.1X" in data["sec"].upper():
+                notify("Wi-Fi Entreprise (802.1X)", "Ouverture des paramètres avancés pour l'authentification 802.1X…")
+                subprocess.Popen(["nm-connection-editor"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return
+
+            pw = rofi_menu(f"  {ssid}", [], password=True)
+            if not pw:
+                return
             notify("Wi-Fi", f"Connexion à {ssid}…")
-            rc, _, err = run_nmcli(["dev", "wifi", "connect", ssid], timeout=25)
+            rc, err = connect_with_secret_file(ssid, data["sec"], pw)
             if rc == 0:
                 notify("Wi-Fi", f"Connecté à {ssid}")
             else:
-                notify("Wi-Fi — Échec", err.strip() or f"Impossible de se connecter à {ssid}", urgency="critical")
+                notify("Wi-Fi — Mot de passe incorrect", err or f"Connexion refusée par {ssid}", urgency="critical")
             return
-
-        pw = rofi_menu(f"  {ssid}", [], password=True)
-        if not pw:
-            return
-        notify("Wi-Fi", f"Connexion à {ssid}…")
-        rc, _, err = run_nmcli(["dev", "wifi", "connect", ssid, "password", pw], timeout=25)
-        if rc == 0:
-            notify("Wi-Fi", f"Connecté à {ssid}")
-        else:
-            # Clean failed profile so next attempt asks cleanly
-            run_nmcli(["connection", "delete", ssid], timeout=8)
-            notify("Wi-Fi — Mot de passe incorrect", err.strip() or f"Connexion refusée par {ssid}", urgency="critical")
 
 
 if __name__ == "__main__":
-    if subprocess.run(["pgrep", "-x", "rofi"], stdout=subprocess.DEVNULL).returncode == 0:
-        subprocess.run(["pkill", "-x", "rofi"])
+    uid = str(os.getuid())
+    if subprocess.run(["pgrep", "-u", uid, "-x", "rofi"], stdout=subprocess.DEVNULL).returncode == 0:
+        subprocess.run(["pkill", "-u", uid, "-x", "rofi"])
         sys.exit(0)
-    show_picker(force_rescan=False)
+    run_picker()
