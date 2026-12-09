@@ -14,6 +14,7 @@ Ctrl+C / Ctrl+V (Kitty)       →  Copier intelligent / Coller
 Super + Maj + A               →  Scratchpad IA déroulant (Antigravity / Claude)
 Super + A                     →  Centre Agents IA complet (Antigravity, Claude, Ollama)
 Super + W                     →  Galerie de fonds d'écran (4 thèmes éditoriaux inclus)
+Super + Maj + W               →  Connexion rapide Wi-Fi (1 clic)
 Super + G                     →  Mode Jeu / Boost FPS & Batterie (coupe flou/anim)
 Super + H                     →  Afficher cet aide-mémoire des raccourcis
 Super + I                     →  Paramètres SootheOS (Clavier, Wi-Fi, NVIDIA, MAJ)
@@ -25,7 +26,7 @@ Super + Q  /  Alt+F4          →  Fermer la fenêtre active
 Super + F  /  Super + M       →  Basculer Flottant  /  Plein écran
 Super + 1..9 (ou & é " ' …)   →  Changer d'espace de travail (Maj pour déplacer)
 Glisser 3 doigts (Touchpad)   →  Changer d'espace de travail
-Super + Clic Gauche / Droit   →  Déplacer / Redimensionner une fenêtre
+Super/Alt + Clic Gauche/Droit →  Déplacer / Redimensionner n'importe quelle fenêtre
 Super + S                     →  Espace caché rapide (Scratchpad)
 Super + Maj + S  /  ImprÉcran →  Capture de zone  /  Capture plein écran
 Super + P                     →  Pipette couleur vers presse-papiers

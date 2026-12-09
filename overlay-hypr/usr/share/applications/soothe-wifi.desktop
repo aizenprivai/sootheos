@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi (Connexion rapide)
+Comment=Choisir un réseau Wi-Fi et se connecter en 1 clic
+Exec=/usr/local/bin/soothe-wifi
+Icon=network-wireless
+Terminal=false
+Categories=Settings;Network;
+Keywords=wifi;network;internet;reseau;

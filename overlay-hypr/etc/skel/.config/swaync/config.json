@@ -50,6 +50,10 @@
     "buttons-grid": {
       "actions": [
         {
+          "label": "  Wi-Fi",
+          "command": "swaync-client -cp && sleep 0.15 && /usr/local/bin/soothe-wifi"
+        },
+        {
           "label": "  Nuit",
           "command": "/usr/local/bin/soothe-nightlight toggle"
         },
@@ -64,6 +68,14 @@
         {
           "label": "  Agents IA",
           "command": "swaync-client -cp && kitty -e /usr/local/bin/soothe-ai"
+        },
+        {
+          "label": "  Capture",
+          "command": "swaync-client -cp && sleep 0.25 && /usr/local/bin/soothe-screenshot area"
+        },
+        {
+          "label": "  Bluetooth",
+          "command": "swaync-client -cp && blueman-manager"
         },
         {
           "label": "  Paramètres",

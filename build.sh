@@ -315,7 +315,7 @@ fi
 if ! id live >/dev/null 2>&1; then
     useradd -m -s /bin/bash -G sudo,audio,video,render,netdev,bluetooth,plugdev,lpadmin live
 fi
-echo "live:live" | chpasswd
+passwd -d live >/dev/null 2>&1 || true
 cp -a /etc/skel/. /home/live/
 chown -R live:live /home/live
 

@@ -28,12 +28,14 @@ hl.config({
         no_donation_nag = true,
     },
     general = {
-        layout           = "dwindle",
-        gaps_in          = 5,
-        gaps_out         = 10,
-        border_size      = 1,
-        resize_on_border = true,
-        allow_tearing    = false,
+        layout                  = "dwindle",
+        gaps_in                 = 5,
+        gaps_out                = 10,
+        border_size             = 1,
+        resize_on_border        = true,
+        extend_border_grab_area = 18,
+        hover_icon_on_border    = true,
+        allow_tearing           = false,
         col = {
             active_border   = "rgba(9ec0e65c)",
             inactive_border = "rgba(ffffff0f)",
@@ -118,15 +120,15 @@ hl.layer_rule({ name = "blur-swaync-cc", match = { namespace = "swaync-control-c
 hl.layer_rule({ name = "blur-swaync-nt", match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.25 })
 hl.layer_rule({ name = "blur-wlogout",   match = { namespace = "logout_dialog" },              blur = true })
 
-hl.window_rule({ name = "float-pavucontrol", match = { class = "pavucontrol" },               float = true, size = "760 520" })
-hl.window_rule({ name = "float-blueman",     match = { class = "blueman-manager" },           float = true, size = "700 480" })
-hl.window_rule({ name = "float-nm",          match = { class = "nm-connection-editor" },      float = true, size = "680 480" })
-hl.window_rule({ name = "float-galculator",  match = { class = "galculator" },                float = true })
-hl.window_rule({ name = "float-wdisplays",   match = { class = "wdisplays" },                 float = true, size = "820 520" })
-hl.window_rule({ name = "float-nwglook",     match = { class = "nwg-look" },                  float = true, size = "760 540" })
-hl.window_rule({ name = "float-settings",    match = { title = "Paramètres SootheOS.*" },     float = true, size = "780 580" })
-hl.window_rule({ name = "float-store",       match = { title = "Boutique d'Applications.*" }, float = true, size = "780 600" })
-hl.window_rule({ name = "float-ai-pad",      match = { class = "soothe-ai-scratchpad" },      float = true, size = "1080 680" })
+hl.window_rule({ name = "float-pavucontrol", match = { class = "pavucontrol" },               float = true, center = true, size = "760 520" })
+hl.window_rule({ name = "float-blueman",     match = { class = "blueman-manager" },           float = true, center = true, size = "700 480" })
+hl.window_rule({ name = "float-nm",          match = { class = "nm-connection-editor" },      float = true, center = true, size = "680 480" })
+hl.window_rule({ name = "float-galculator",  match = { class = "galculator" },                float = true, center = true })
+hl.window_rule({ name = "float-wdisplays",   match = { class = "wdisplays" },                 float = true, center = true, size = "820 520" })
+hl.window_rule({ name = "float-nwglook",     match = { class = "nwg-look" },                  float = true, center = true, size = "760 540" })
+hl.window_rule({ name = "float-settings",    match = { title = "Paramètres SootheOS.*" },     float = true, center = true, size = "780 580" })
+hl.window_rule({ name = "float-store",       match = { title = "Boutique d'Applications.*" }, float = true, center = true, size = "780 600" })
+hl.window_rule({ name = "float-ai-pad",      match = { class = "soothe-ai-scratchpad" },      float = true, center = true, size = "1080 680" })
 
 -- 7. Autostart
 hl.on("hyprland.start", function()
@@ -148,6 +150,7 @@ hl.bind(mod .. " + E",         hl.dsp.exec_cmd("thunar"))
 hl.bind(mod .. " + A",         hl.dsp.exec_cmd("kitty -e /usr/local/bin/soothe-ai"))
 hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd("/usr/local/bin/soothe-ai-scratchpad"))
 hl.bind(mod .. " + W",         hl.dsp.exec_cmd("/usr/local/bin/soothe-wallpaper"))
+hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("/usr/local/bin/soothe-wifi"))
 hl.bind(mod .. " + H",         hl.dsp.exec_cmd("/usr/local/bin/soothe-cheatsheet"))
 hl.bind(mod .. " + G",         hl.dsp.exec_cmd("/usr/local/bin/soothe-gamemode toggle"))
 hl.bind(mod .. " + I",         hl.dsp.exec_cmd("/usr/local/bin/soothe-settings"))
@@ -187,11 +190,13 @@ end
 -- Scratchpad special workspace
 hl.bind(mod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 
--- Mouse bindings
+-- Mouse bindings (drag/resize ANY window with Super or Alt + Mouse, plus native titlebar drag)
 hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mod .. " + mouse:272",  hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mod .. " + mouse:273",  hl.dsp.window.resize(), { mouse = true })
+hl.bind("ALT + mouse:272",      hl.dsp.window.drag(),   { mouse = true })
+hl.bind("ALT + mouse:273",      hl.dsp.window.resize(), { mouse = true })
 
 -- Hardware Volume, Brightness & Media Keys
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("/usr/local/bin/soothe-osd vol-up"),      { locked = true, repeating = true })

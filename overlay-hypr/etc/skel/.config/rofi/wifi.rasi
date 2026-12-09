@@ -1,0 +1,31 @@
+/* SootheOS 5.1 — Nordic Obsidian Quick Wi-Fi Picker */
+@import "soothe.rasi"
+
+window {
+    width: 560px;
+}
+
+mainbox {
+    children: [ "inputbar", "listview" ];
+}
+
+entry {
+    placeholder: "Rechercher un réseau Wi-Fi…";
+}
+
+listview {
+    columns: 1;
+    lines: 10;
+    fixed-height: false;
+    spacing: 2px;
+}
+
+element {
+    orientation: horizontal;
+    padding: 9px 14px;
+}
+
+element-text {
+    horizontal-align: 0.0;
+    font: "Inter Medium 10.5";
+}

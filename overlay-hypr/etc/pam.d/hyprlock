@@ -1,0 +1,3 @@
+# SootheOS 5.1 — Hyprlock PAM (allows empty-password live unlock, full auth once password is set)
+auth       sufficient   pam_unix.so nullok
+@include common-auth

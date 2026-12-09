@@ -91,11 +91,13 @@
   "network": {
     "format-wifi": "<span color='#8390a3'></span>  {essid}",
     "format-ethernet": "<span color='#8390a3'></span>  Réseau",
-    "format-disconnected": "<span color='#646f80'></span>  Hors ligne",
+    "format-disconnected": "<span color='#7fa9d6'></span>  Wi-Fi",
     "max-length": 18,
-    "tooltip-format-wifi": "{essid} ({signalStrength}%) — {ipaddr}",
-    "tooltip-format-ethernet": "{ifname} — {ipaddr}",
-    "on-click": "nm-connection-editor"
+    "tooltip-format-wifi": "{essid} ({signalStrength}%) — {ipaddr}\nClic gauche : Réseaux Wi-Fi · Clic droit : Avancé",
+    "tooltip-format-ethernet": "{ifname} — {ipaddr}\nClic gauche : Réseaux Wi-Fi · Clic droit : Avancé",
+    "tooltip-format-disconnected": "Non connecté — Cliquer pour choisir un réseau Wi-Fi",
+    "on-click": "/usr/local/bin/soothe-wifi",
+    "on-click-right": "nm-connection-editor"
   },
 
   "battery": {

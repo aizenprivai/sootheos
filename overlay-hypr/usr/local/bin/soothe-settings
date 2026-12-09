@@ -79,25 +79,22 @@ class SettingsWindow(Gtk.Window):
         self.set_default_size(760, 560)
         self.set_position(Gtk.WindowPosition.CENTER)
 
+        hb = Gtk.HeaderBar()
+        hb.set_show_close_button(True)
+        hb.set_title("Paramètres SootheOS 5.1")
+        hb.set_subtitle("Glisser cette barre pour déplacer la fenêtre")
+        self.set_titlebar(hb)
+
         scroll = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.add(scroll)
 
         main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
-        main.set_margin_top(20)
+        main.set_margin_top(16)
         main.set_margin_bottom(20)
         main.set_margin_start(22)
         main.set_margin_end(22)
         scroll.add(main)
-
-        h = Gtk.Label(label="Paramètres SootheOS 5.1 (Hyprland)")
-        h.get_style_context().add_class("header-title")
-        h.set_halign(Gtk.Align.START)
-        sub = Gtk.Label(label="Configure facilement ton PC, tes périphériques, ton clavier et tes applications.")
-        sub.get_style_context().add_class("sub-title")
-        sub.set_halign(Gtk.Align.START)
-        main.pack_start(h, False, False, 0)
-        main.pack_start(sub, False, False, 0)
 
         # Card 1: Keyboard Layout
         kb_card = self.make_card("Clavier & Disposition (Effet immédiat dans Hyprland)")
@@ -129,7 +126,7 @@ class SettingsWindow(Gtk.Window):
         hw_card = self.make_card("Réseau, Périphériques & Affichage")
         grid = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
         buttons = [
-            ("Wi-Fi & Réseau", ["nm-connection-editor"]),
+            ("Wi-Fi (Connexion rapide)", ["/usr/local/bin/soothe-wifi"]),
             ("Bluetooth", ["blueman-manager"]),
             ("Son & Micro", ["pavucontrol"]),
             ("Écrans & Résolution", ["wdisplays"]),
