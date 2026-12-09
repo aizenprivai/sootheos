@@ -1,7 +1,9 @@
 #!/bin/sh
 # SootheOS 5.1 (Ultimate Hyprland 0.57 — Nordic Obsidian) - Autostart
 
-dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE >/dev/null 2>&1 || true
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE >/dev/null 2>&1 || true
+systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE >/dev/null 2>&1 || true
+systemctl --user restart xdg-desktop-portal-hyprland xdg-desktop-portal >/dev/null 2>&1 &
 
 # Fond d'écran persisté (Nordic Mist éditorial par défaut)
 WALL="/usr/share/backgrounds/sootheos/soothe-nordic-mist.jpg"

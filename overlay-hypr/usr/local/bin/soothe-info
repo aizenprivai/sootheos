@@ -1,7 +1,7 @@
 #!/bin/sh
-# SootheOS 5.0 (Hyprland 0.57 Catppuccin Glass) - Infos & Raccourcis
+# SootheOS 5.1 (Ultimate Hyprland — Nordic Obsidian) - Infos & Raccourcis
 C1="\033[1;36m"
-C2="\033[1;35m"
+C2="\033[1;34m"
 C3="\033[0;37m"
 C0="\033[0m"
 
@@ -16,31 +16,34 @@ THERM=$(systemctl is-active thermald 2>/dev/null || true)
 OOM=$(systemctl is-active earlyoom 2>/dev/null || true)
 AUDIO=$(systemctl --user is-active pipewire 2>/dev/null || true)
 
-printf "\n"
-printf "${C1}   ____              _   _           ___  ____  ${C0}\n"
-printf "${C1}  / ___|  ___   ___ | |_| |__   ___ / _ \/ ___| ${C0}\n"
-printf "${C1}  \___ \ / _ \ / _ \| __| '_ \ / _ \ | | \___ \ ${C0}\n"
-printf "${C1}   ___) | (_) | (_) | |_| | | |  __/ |_| |___) |${C0}\n"
-printf "${C1}  |____/ \___/ \___/ \__|_| |_|\___|\___/|____/ ${C0}\n"
-printf "${C2}  SootheOS 5.0  |  Hyprland 0.57 Catppuccin Glass Rice${C0}\n\n"
+printf '\n'
+printf '%b   ____              _   _           ___  ____  %b\n' "$C1" "$C0"
+printf '%b  / ___|  ___   ___ | |_| |__   ___ / _ \\/ ___| %b\n' "$C1" "$C0"
+printf '%b  \\___ \\ / _ \\ / _ \\| __| '\''_ \\ / _ \\ | | \\___ \\ %b\n' "$C1" "$C0"
+printf '%b   ___) | (_) | (_) | |_| | | |  __/ |_| |___) |%b\n' "$C1" "$C0"
+printf '%b  |____/ \\___/ \\___/ \\__|_| |_|\\___|\\___/|____/ %b\n' "$C1" "$C0"
+printf '%b  SootheOS 5.1  |  Hyprland 0.57 Nordic Obsidian%b\n\n' "$C2" "$C0"
 
-printf "  ${C2}Compositeur :${C0} %s\n" "$HYPRV"
-printf "  ${C2}Noyau       :${C0} %s\n" "$KERNEL"
-printf "  ${C2}CPU / GPU   :${C0} %s (%sT)  |  %s\n" "$CPU" "$CORES" "${GPU:-Inconnu}"
-printf "  ${C2}Mémoire     :${C0} %s  (zram: %s)\n" "$MEM" "${ZRAM:-inactif}"
-printf "  ${C2}Services    :${C0} thermald=%s  earlyoom=%s  pipewire=%s\n\n" "${THERM:-n/a}" "${OOM:-n/a}" "${AUDIO:-n/a}"
+printf '  %bCompositeur :%b %s\n' "$C2" "$C0" "$HYPRV"
+printf '  %bNoyau       :%b %s\n' "$C2" "$C0" "$KERNEL"
+printf '  %bCPU / GPU   :%b %s (%sT)  |  %s\n' "$C2" "$C0" "$CPU" "$CORES" "${GPU:-Inconnu}"
+printf '  %bMémoire     :%b %s  (zram: %s)\n' "$C2" "$C0" "$MEM" "${ZRAM:-inactif}"
+printf '  %bServices    :%b thermald=%s  earlyoom=%s  pipewire=%s\n\n' "$C2" "$C0" "${THERM:-n/a}" "${OOM:-n/a}" "${AUDIO:-n/a}"
 
-printf "  ${C1}Raccourcis Hyprland :${C0}\n"
-printf "    Touche Super             Menu Démarrer Rofi 2.0 (grille d'icônes)\n"
-printf "    Super+Entrée             Terminal verre dépoli (Kitty)\n"
-printf "    Super+A                  Centre Agents IA (Antigravity & Claude Code)\n"
-printf "    Super+I                  Paramètres SootheOS (Clavier, Wi-Fi, NVIDIA…)\n"
-printf "    Super+B / Super+E        Firefox (FR) / Fichiers (Thunar)\n"
-printf "    Super+Q                  Fermer la fenêtre\n"
-printf "    Super+F / Super+M        Flottant / Plein écran\n"
-printf "    Super+1..9 (ou &é\"'…)    Changer d'espace de travail (Maj pour déplacer)\n"
-printf "    Super+V / Super+N        Presse-papiers / Mode Nuit\n"
-printf "    Super+Espace             Centre de contrôle (SwayNC)\n"
-printf "    Super+L / Super+Échap    Verrouiller (Hyprlock) / Alimentation\n"
-printf "    Super+P / Super+Maj+S    Pipette couleur / Capture d'écran\n\n"
-printf "  ${C3}Commandes : 'fastfetch' | 'cava' | 'ai' | 'agy-full' | 'claude-full' | 'sudo soothe-install'${C0}\n\n"
+printf '  %bRaccourcis Hyprland :%b\n' "$C1" "$C0"
+printf '    Touche Super             Menu Démarrer Rofi 2.0\n'
+printf '    Super+Entrée             Terminal verre dépoli (Kitty)\n'
+printf '    Super+Maj+W              Connexion rapide Wi-Fi (1 clic)\n'
+printf '    Super+W                  Galerie de fonds d'\''écran\n'
+printf '    Super+Maj+A / Super+A    Scratchpad IA / Centre Agents IA\n'
+printf '    Super+G / Super+H        Mode Jeu & Éco / Aide-mémoire raccourcis\n'
+printf '    Super+I                  Paramètres SootheOS (Clavier, Wi-Fi, NVIDIA…)\n'
+printf '    Super+B / Super+E        Firefox (FR) / Fichiers (Thunar)\n'
+printf '    Super+Q                  Fermer la fenêtre\n'
+printf '    Super+F / Super+M        Flottant / Plein écran\n'
+printf '    Super+1..9 (ou &é"'\''…)    Changer d'\''espace de travail (Maj pour déplacer)\n'
+printf '    Super+V / Super+N        Presse-papiers / Mode Nuit\n'
+printf '    Super+Espace             Centre de contrôle (SwayNC)\n'
+printf '    Super+L / Super+Échap    Verrouiller (Hyprlock) / Alimentation\n'
+printf '    Super+P / Super+Maj+S    Pipette couleur / Capture d'\''écran\n\n'
+printf '  %bCommandes : '\''fastfetch'\'' | '\''soothe-wifi'\'' | '\''ai'\'' | '\''agy-full'\'' | '\''claude-full'\'' | '\''sudo soothe-install'\''%b\n\n' "$C3" "$C0"

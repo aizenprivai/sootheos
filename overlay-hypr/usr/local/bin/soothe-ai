@@ -9,6 +9,7 @@ SUDO_FILE="/etc/sudoers.d/soothe-ai-admin"
 
 ensure_path_bashrc() {
     if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+        # shellcheck disable=SC2016
         echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
     fi
 }
@@ -207,7 +208,11 @@ Choisis une action :" 22 78 10 \
             SUB=$(whiptail --title "Mode Normal" --menu "Quel agent lancer ?" 12 56 2 \
                 "agy" "Antigravity CLI (mode normal)" \
                 "claude" "Claude Code (mode normal)" 3>&1 1>&2 2>&3) || continue
-            [ "$SUB" = "agy" ] && launch_agy_normal || launch_claude_normal
+            if [ "$SUB" = "agy" ]; then
+                launch_agy_normal
+            else
+                launch_claude_normal
+            fi
             ;;
         9) toggle_sudo_full ;;
         0) exit 0 ;;

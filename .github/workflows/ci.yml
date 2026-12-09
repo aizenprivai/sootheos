@@ -1,0 +1,49 @@
+name: CI — Lint & Validate SootheOS
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run ShellCheck on build.sh and shell scripts
+        run: |
+          shellcheck -x build.sh
+          for f in overlay-hypr/usr/local/bin/soothe-*; do
+            head_line="$(head -n 1 "$f")"
+            case "$head_line" in
+              *bash*|*sh*)
+                echo "Checking $f"
+                shellcheck "$f"
+                ;;
+            esac
+          done
+
+      - name: Validate Python scripts
+        run: |
+          for f in overlay-hypr/usr/local/bin/soothe-*; do
+            if head -n 1 "$f" | grep -q python; then
+              echo "Compiling $f"
+              python3 -m py_compile "$f"
+            fi
+          done
+
+      - name: Validate JSON configs
+        run: |
+          python3 - <<'PY'
+          import json
+          for p in [
+              "overlay-hypr/etc/skel/.config/waybar/config.jsonc",
+              "overlay-hypr/etc/skel/.config/swaync/config.json",
+              "overlay-hypr/etc/skel/.config/fastfetch/config.jsonc",
+          ]:
+              with open(p, encoding="utf-8") as f:
+                  json.load(f)
+              print("OK:", p)
+          PY

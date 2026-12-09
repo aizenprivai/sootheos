@@ -1,5 +1,5 @@
 #!/bin/bash
-# SootheOS 5.0 (Hyprland Glass) Guided Installer — Works in BOTH Live AND toram modes!
+# SootheOS 5.1 (Ultimate Hyprland Edition) Guided Installer — Works in BOTH Live AND toram modes!
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -31,7 +31,7 @@ if [ -z "$SQUASHFS" ]; then
 fi
 
 if [ -z "$SQUASHFS" ] && [ -z "$RO_ROOTFS" ]; then
-    whiptail --title "Installeur SootheOS 5.0" --msgbox \
+    whiptail --title "Installeur SootheOS 5.1" --msgbox \
         "Source système Live introuvable.\n\nCet installeur doit être lancé depuis la clé USB / ISO Live SootheOS." 10 66
     exit 1
 fi
@@ -39,8 +39,8 @@ fi
 IS_EFI=0
 [ -d /sys/firmware/efi ] && IS_EFI=1
 
-whiptail --title "Installeur SootheOS 5.0 (Hyprland Glass)" --msgbox \
-"Bienvenue dans l'installeur de SootheOS 5.0 (Hyprland 0.57 Glass).
+whiptail --title "Installeur SootheOS 5.1 (Ultimate Hyprland)" --msgbox \
+"Bienvenue dans l'installeur de SootheOS 5.1 (Hyprland 0.57 — Nordic Obsidian).
 
 Mode de démarrage détecté : $([ "$IS_EFI" -eq 1 ] && echo 'UEFI (GPT)' || echo 'Legacy BIOS')
 Source d'installation     : $([ -n "$SQUASHFS" ] && echo "$SQUASHFS" || echo "$RO_ROOTFS (mode RAM)")
@@ -132,10 +132,10 @@ SUMMARY+="Nom du PC   : $HOSTNAME\n"
 SUMMARY+="Fuseau      : $TIMEZONE\n"
 SUMMARY+="Mode boot   : $([ "$IS_EFI" -eq 1 ] && echo 'UEFI' || echo 'BIOS')\n\nLancer l'installation ?"
 
-whiptail --title "Confirmer l'installation de SootheOS 5.0" --yesno "$SUMMARY" 18 70 || exit 0
+whiptail --title "Confirmer l'installation de SootheOS 5.1" --yesno "$SUMMARY" 18 70 || exit 0
 
 clear
-echo "=== Installation de SootheOS 5.0 (Hyprland Glass) ==="
+echo "=== Installation de SootheOS 5.1 (Ultimate Hyprland) ==="
 
 if [ "$MODE" = "disk" ]; then
     echo "[1/6] Partitionnement de $TARGET_DISK..."
@@ -176,7 +176,7 @@ mkfs.ext4 -F -L SootheOS "$ROOT_PART"
 mkdir -p /mnt/soothe-target
 mount "$ROOT_PART" /mnt/soothe-target
 
-echo "[3/6] Copie du système SootheOS 5.0..."
+echo "[3/6] Copie du système SootheOS 5.1..."
 if [ -n "$SQUASHFS" ]; then
     unsquashfs -f -d /mnt/soothe-target "$SQUASHFS"
 else
@@ -214,7 +214,20 @@ ln -sf "/usr/share/zoneinfo/$TIMEZONE" /mnt/soothe-target/etc/localtime
 if [ -f /mnt/soothe-target/etc/greetd/config.installed.toml ]; then
     cp /mnt/soothe-target/etc/greetd/config.installed.toml /mnt/soothe-target/etc/greetd/config.toml
 fi
+# Harden installed system: remove live NOPASSWD sudoers, live PAM nullok, and live polkit bypass
 rm -f /mnt/soothe-target/etc/sudoers.d/soothe-live
+rm -f /mnt/soothe-target/etc/pam.d/hyprlock
+if [ -f /mnt/soothe-target/etc/polkit-1/rules.d/50-sootheos-live.rules ]; then
+    cat > /mnt/soothe-target/etc/polkit-1/rules.d/50-sootheos-live.rules <<'POLKIT_EOF'
+// SootheOS 5.1 — Allow netdev members to manage Wi-Fi via NetworkManager
+polkit.addRule(function(action, subject) {
+    if (subject.isInGroup("netdev") &&
+        action.id.indexOf("org.freedesktop.NetworkManager.") === 0) {
+        return polkit.Result.YES;
+    }
+});
+POLKIT_EOF
+fi
 
 echo "[5/6] Création du compte utilisateur et installation de GRUB..."
 for fs in dev dev/pts proc sys run; do
@@ -229,6 +242,9 @@ if id live >/dev/null 2>&1; then
     deluser --remove-home live >/dev/null 2>&1 || true
 fi
 
+for grp in sudo audio video render netdev bluetooth plugdev lpadmin; do
+    groupadd -f "\$grp"
+done
 useradd -m -s /bin/bash -G sudo,audio,video,render,netdev,bluetooth,plugdev,lpadmin "$USERNAME"
 echo "$USERNAME:$PASS1" | chpasswd
 passwd -l root >/dev/null 2>&1 || true
@@ -250,7 +266,7 @@ sync
 umount -lfR /mnt/soothe-target
 
 whiptail --title "Installation terminée !" --msgbox \
-"SootheOS 5.0 (Hyprland Glass) a été installé avec succès !
+"SootheOS 5.1 (Ultimate Hyprland) a été installé avec succès !
 
 Tu peux redémarrer et retirer la clé USB.
 Connexion avec l'utilisateur : $USERNAME" 11 62

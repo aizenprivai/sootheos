@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SootheOS 5.0 (Hyprland 0.57 Catppuccin Glass Rice Edition)
+# SootheOS 5.1 (Ultimate Hyprland Edition — Nordic Obsidian)
 # Base: Debian Forky (Testing) | Hyprland 0.57.2 + Rofi 2.0 + Kitty + Waybar + SwayNC + Hyprlock
 set -euo pipefail
 
@@ -22,7 +22,9 @@ ISODIR="$WORKDIR/iso"
 cleanup() {
     echo "==> Cleaning up mounts and RAM workspace..."
     for m in dev/pts dev proc sys run; do
-        mountpoint -q "$ROOTFS/$m" 2>/dev/null && umount -lf "$ROOTFS/$m" || true
+        if mountpoint -q "$ROOTFS/$m" 2>/dev/null; then
+            umount -lf "$ROOTFS/$m" || true
+        fi
     done
     if mountpoint -q "$WORKDIR" 2>/dev/null; then
         umount -lf "$WORKDIR" || true
@@ -227,7 +229,9 @@ PACKAGES=(
     rsync
     openssh-client
 
-    # Offline UEFI + Legacy BIOS Installer Tools
+    # Offline UEFI + Legacy BIOS Installer & LUKS Encrypted Persistence Tools
+    cryptsetup
+    cryptsetup-initramfs
     grub2-common
     grub-efi-amd64-bin
     grub-pc-bin
@@ -255,11 +259,13 @@ mmdebstrap \
     "$ROOTFS" \
     "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://deb.debian.org/debian forky main contrib non-free-firmware"
 
-echo "==> [2/4] Applying SootheOS 5.0 Hyprland Catppuccin Glass overlay..."
+echo "==> [2/4] Applying SootheOS 5.1 Nordic Obsidian overlay..."
 cp -a "$OVERLAY_DIR/." "$ROOTFS/"
 
 chmod 0755 "$ROOTFS"/usr/local/bin/soothe-*
-chmod 0755 "$ROOTFS"/etc/skel/.config/labwc/autostart
+if [ -f "$ROOTFS/etc/skel/.config/labwc/autostart" ]; then
+    chmod 0755 "$ROOTFS/etc/skel/.config/labwc/autostart"
+fi
 
 cat > "$ROOTFS/usr/lib/os-release" <<'EOF'
 PRETTY_NAME="SootheOS 5.1 (Ultimate Hyprland Edition)"
@@ -269,13 +275,15 @@ VERSION="5.1 (Ultimate Hyprland)"
 VERSION_CODENAME=forky
 ID=sootheos
 ID_LIKE=debian
-HOME_URL="https://hypr.land/"
-ANSI_COLOR="1;35"
+HOME_URL="https://aizenprivai.github.io/sootheos/"
+ANSI_COLOR="1;34"
 EOF
 ln -sf ../usr/lib/os-release "$ROOTFS/etc/os-release"
 
 cat > "$ROOTFS/etc/apt/sources.list" <<'EOF'
 deb http://deb.debian.org/debian forky main contrib non-free non-free-firmware
+deb http://deb.debian.org/debian forky-updates main contrib non-free non-free-firmware
+deb http://security.debian.org/debian-security forky-security main contrib non-free non-free-firmware
 EOF
 
 for fs in dev dev/pts proc sys run; do
@@ -283,39 +291,80 @@ for fs in dev dev/pts proc sys run; do
 done
 
 echo "==> [3/4] Configuring FR AZERTY, Hyprland, Flathub, greetd, live user, and initramfs..."
-chroot "$ROOTFS" /bin/bash -eu <<'CHROOT_EOF'
+chroot "$ROOTFS" /bin/bash -euo pipefail <<'CHROOT_EOF'
 export DEBIAN_FRONTEND=noninteractive
+BUILD_LOG="/var/log/soothe-build.log"
+: > "$BUILD_LOG"
 
-# Log shipped Hyprland example path for diagnostics
-ls -la /usr/share/hypr/ /usr/bin/*hypr* /usr/bin/Hyprland 2>/dev/null || true
+run_logged() {
+    local desc="$1"
+    shift
+    if ! "$@" >>"$BUILD_LOG" 2>&1; then
+        echo "WARN: ${desc} failed (see ${BUILD_LOG})" >&2
+    fi
+}
+
+safe_sed() {
+    local expr="$1"
+    shift
+    local f
+    for f in "$@"; do
+        if [ -f "$f" ]; then
+            sed -i "$expr" "$f"
+        else
+            echo "WARN: skipping sed on missing file: $f" >>"$BUILD_LOG"
+        fi
+    done
+}
 
 sed -i 's/^# *fr_FR.UTF-8 UTF-8/fr_FR.UTF-8 UTF-8/' /etc/locale.gen
 sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
-locale-gen
+locale-gen >>"$BUILD_LOG" 2>&1
 update-locale LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8
 ln -sf /usr/share/zoneinfo/Europe/Paris /etc/localtime
 
-dpkg-reconfigure -f noninteractive keyboard-configuration 2>/dev/null || true
-setupcon --save-only 2>/dev/null || true
+run_logged "keyboard-configuration" dpkg-reconfigure -f noninteractive keyboard-configuration
+run_logged "setupcon" setupcon --save-only
 
 GREETD_USER="$(awk -F: '$1 ~ /^_?greetd$/ {print $1; exit}' /etc/passwd || true)"
 if [ -n "$GREETD_USER" ]; then
-    sed -i "s/^user = \"_greetd\"/user = \"$GREETD_USER\"/" /etc/greetd/config.toml /etc/greetd/config.installed.toml
+    safe_sed "s/^user = \"_greetd\"/user = \"$GREETD_USER\"/" \
+        /etc/greetd/config.toml /etc/greetd/config.installed.toml
 fi
 
-ORCHIS_THEME="$(ls -1 /usr/share/themes 2>/dev/null | grep -E '^Orchis-Dark$' | head -n1 || ls -1 /usr/share/themes 2>/dev/null | grep -iE '^Orchis.*Dark$' | head -n1 || true)"
-BIBATA_CURSOR="$(ls -1 /usr/share/icons 2>/dev/null | grep -E '^Bibata-Modern-Ice$' | head -n1 || ls -1 /usr/share/icons 2>/dev/null | grep -iE '^Bibata' | head -n1 || true)"
-if [ -n "$ORCHIS_THEME" ]; then
-    sed -i "s/Orchis-Dark/$ORCHIS_THEME/g" /etc/skel/.config/gtk-3.0/settings.ini /usr/local/bin/soothe-session
+ORCHIS_THEME=""
+if [ -d /usr/share/themes/Orchis-Dark ]; then
+    ORCHIS_THEME="Orchis-Dark"
+elif [ -d /usr/share/themes ]; then
+    ORCHIS_THEME="$(find /usr/share/themes -maxdepth 1 -mindepth 1 -iname 'Orchis*Dark' -printf '%f\n' | sort | head -n1 || true)"
 fi
-if [ -n "$BIBATA_CURSOR" ]; then
-    sed -i "s/Bibata-Modern-Ice/$BIBATA_CURSOR/g" /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settings.ini /etc/skel/.config/hypr/hyprland.lua /usr/local/bin/soothe-session
+if [ -n "$ORCHIS_THEME" ] && [ "$ORCHIS_THEME" != "Orchis-Dark" ]; then
+    safe_sed "s/Orchis-Dark/$ORCHIS_THEME/g" \
+        /etc/skel/.config/gtk-3.0/settings.ini /usr/local/bin/soothe-session
 fi
+
+BIBATA_CURSOR=""
+if [ -d /usr/share/icons/Bibata-Modern-Ice ]; then
+    BIBATA_CURSOR="Bibata-Modern-Ice"
+elif [ -d /usr/share/icons ]; then
+    BIBATA_CURSOR="$(find /usr/share/icons -maxdepth 1 -mindepth 1 -iname 'Bibata*' -printf '%f\n' | sort | head -n1 || true)"
+fi
+if [ -n "$BIBATA_CURSOR" ] && [ "$BIBATA_CURSOR" != "Bibata-Modern-Ice" ]; then
+    safe_sed "s/Bibata-Modern-Ice/$BIBATA_CURSOR/g" \
+        /etc/skel/.config/gtk-3.0/settings.ini \
+        /etc/skel/.config/gtk-4.0/settings.ini \
+        /etc/skel/.config/hypr/hyprland.lua \
+        /usr/local/bin/soothe-session
+fi
+
+for grp in sudo audio video render netdev bluetooth plugdev lpadmin; do
+    groupadd -f "$grp"
+done
 
 if ! id live >/dev/null 2>&1; then
     useradd -m -s /bin/bash -G sudo,audio,video,render,netdev,bluetooth,plugdev,lpadmin live
 fi
-passwd -d live >/dev/null 2>&1 || true
+passwd -d live >>"$BUILD_LOG" 2>&1
 cp -a /etc/skel/. /home/live/
 chown -R live:live /home/live
 
@@ -325,32 +374,37 @@ SUDO_EOF
 chmod 0440 /etc/sudoers.d/soothe-live
 
 mkdir -p /usr/lib/firefox-esr/defaults/pref
-ln -sf /etc/firefox-esr/sootheos.js /usr/lib/firefox-esr/defaults/pref/sootheos.js
+if [ -f /etc/firefox-esr/sootheos.js ]; then
+    ln -sf /etc/firefox-esr/sootheos.js /usr/lib/firefox-esr/defaults/pref/sootheos.js
+fi
 
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null || true
+run_logged "flathub remote" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # Enable UFW firewall safely by default (deny incoming, allow outgoing)
-ufw default deny incoming >/dev/null 2>&1 || true
-ufw default allow outgoing >/dev/null 2>&1 || true
-ufw --force enable >/dev/null 2>&1 || true
-systemctl enable ufw.service 2>/dev/null || true
+ufw default deny incoming >>"$BUILD_LOG" 2>&1
+ufw default allow outgoing >>"$BUILD_LOG" 2>&1
+ufw --force enable >>"$BUILD_LOG" 2>&1
+systemctl enable ufw.service >>"$BUILD_LOG" 2>&1
 
-systemctl mask getty@tty1.service
-systemctl enable greetd.service
-systemctl enable NetworkManager.service
-systemctl enable bluetooth.service
-systemctl enable cups.service
-systemctl enable thermald.service
-systemctl enable irqbalance.service
-systemctl enable earlyoom.service
-systemctl enable power-profiles-daemon.service
-systemctl enable systemd-timesyncd.service
-systemctl disable NetworkManager-wait-online.service 2>/dev/null || true
-systemctl disable systemd-networkd-wait-online.service 2>/dev/null || true
-systemctl set-default graphical.target
+systemctl mask getty@tty1.service >>"$BUILD_LOG" 2>&1
+for svc in \
+    greetd.service \
+    NetworkManager.service \
+    bluetooth.service \
+    cups.service \
+    thermald.service \
+    irqbalance.service \
+    earlyoom.service \
+    power-profiles-daemon.service \
+    systemd-timesyncd.service; do
+    systemctl enable "$svc" >>"$BUILD_LOG" 2>&1
+done
+run_logged "disable NetworkManager-wait-online" systemctl disable NetworkManager-wait-online.service
+run_logged "disable systemd-networkd-wait-online" systemctl disable systemd-networkd-wait-online.service
+systemctl set-default graphical.target >>"$BUILD_LOG" 2>&1
 
-sed -i 's/^COMPRESS=.*/COMPRESS=zstd/' /etc/initramfs-tools/initramfs.conf || true
-update-initramfs -u -k all
+safe_sed 's/^COMPRESS=.*/COMPRESS=zstd/' /etc/initramfs-tools/initramfs.conf
+update-initramfs -u -k all >>"$BUILD_LOG" 2>&1
 
 apt-get clean
 rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
@@ -363,8 +417,12 @@ for fs in dev/pts dev proc sys run; do
 done
 
 echo "==> [4/4] Extracting kernel/initrd, building zstd SquashFS, and assembling hybrid ISO..."
-VMLINUZ="$(ls -1 "$ROOTFS"/boot/vmlinuz-* | sort -V | tail -n1)"
-INITRD="$(ls -1 "$ROOTFS"/boot/initrd.img-* | sort -V | tail -n1)"
+VMLINUZ="$(find "$ROOTFS/boot" -maxdepth 1 -name 'vmlinuz-*' | sort -V | tail -n1)"
+INITRD="$(find "$ROOTFS/boot" -maxdepth 1 -name 'initrd.img-*' | sort -V | tail -n1)"
+if [ -z "$VMLINUZ" ] || [ -z "$INITRD" ]; then
+    echo "ERROR: Kernel or initrd not found under $ROOTFS/boot" >&2
+    exit 1
+fi
 cp "$VMLINUZ" "$ISODIR/live/vmlinuz"
 cp "$INITRD" "$ISODIR/live/initrd.img"
 
@@ -398,7 +456,12 @@ menuentry "SootheOS 5.1 Ultimate Hyprland (Démarrage Standard — Tous PC)" {
     initrd /live/initrd.img
 }
 
-menuentry "SootheOS 5.1 Ultimate Hyprland — Mode Persistant (Sauvegarde sur Clé USB)" {
+menuentry "SootheOS 5.1 Ultimate Hyprland — Mode Persistant Chiffré (LUKS — Recommandé Clé USB)" {
+    linux /live/vmlinuz boot=live components persistence persistence-encryption=luks locales=fr_FR.UTF-8 keyboard-layouts=fr quiet preempt=full
+    initrd /live/initrd.img
+}
+
+menuentry "SootheOS 5.1 Ultimate Hyprland — Mode Persistant (Non chiffré, Clé USB)" {
     linux /live/vmlinuz boot=live components persistence locales=fr_FR.UTF-8 keyboard-layouts=fr quiet preempt=full
     initrd /live/initrd.img
 }
