@@ -5,9 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SootheOS 5.1</title>
   <meta name="description" content="SootheOS 5.1 — Debian Forky + Hyprland 0.57. Live USB persistence, AI scratchpad, gaming tools, and a quiet Nordic desktop.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="canonical" href="https://aizenprivai.github.io/sootheos/">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SootheOS">
+  <meta property="og:title" content="SootheOS 5.1 — Debian Forky + Hyprland 0.57">
+  <meta property="og:description" content="A quiet Nordic Hyprland desktop on Debian Forky. Build the live ISO from source, carry it on a USB stick with persistence.">
+  <meta property="og:url" content="https://aizenprivai.github.io/sootheos/">
+  <meta property="og:image" content="https://aizenprivai.github.io/sootheos/assets/desktop.png">
+  <meta property="og:image:alt" content="SootheOS 5.1 desktop running Hyprland 0.57 over the Nordic Mist fjord wallpaper">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SootheOS 5.1 — Debian Forky + Hyprland 0.57">
+  <meta name="twitter:description" content="A quiet Nordic Hyprland desktop on Debian Forky. Build the live ISO from source, carry it on a USB stick with persistence.">
+  <meta name="twitter:image" content="https://aizenprivai.github.io/sootheos/assets/desktop.png">
+
+  <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,7 +43,7 @@
           Debian Forky and Hyprland 0.57, stripped of clutter and built to live permanently on your USB stick or SSD.
         </p>
         <div class="hero-links">
-          <a class="cta-solid" href="#install">Build &amp; Flash</a>
+          <a class="cta-solid" href="#install">Build from source</a>
           <a class="cta-ghost" href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">View Source</a>
         </div>
       </div>
@@ -82,9 +96,9 @@
         <h2>Built to carry in your pocket and use every day.</h2>
         <div class="pillar-columns">
           <div class="pillar">
-            <h3>27 GB USB Persistence</h3>
+            <h3>USB Persistence</h3>
             <p>
-              Boots via UEFI or Legacy BIOS on almost any PC. Pick <em>Mode Persistant</em> in GRUB and your files, Wi-Fi passwords, apps, and AI logins stay saved on the USB stick.
+              Boots via UEFI or Legacy BIOS on almost any PC. The persistence partition takes all the space left on the stick after the ISO. Pick <em lang="fr">Mode Persistant</em> in GRUB and your files, Wi-Fi passwords, apps, and AI logins stay saved on the USB stick.
             </p>
           </div>
           <div class="pillar">
@@ -96,7 +110,7 @@
           <div class="pillar">
             <h3>Gaming &amp; Battery Mode</h3>
             <p>
-              Super + G (or dropping below 20% battery) cuts blur and animations automatically. Ships with MangoHud, Gamescope, GameMode, controller rules, and UFW enabled by default.
+              Super + G (or reaching 20% battery or less while unplugged) cuts blur and animations automatically. Ships with MangoHud, Gamescope, GameMode, controller rules, and UFW enabled by default.
             </p>
           </div>
         </div>
@@ -153,35 +167,72 @@
       <div class="install-inner">
         <h2>Build it yourself.</h2>
         <p class="install-lead">
-          One script builds the full 1.8 GB hybrid UEFI + BIOS ISO straight from Debian Forky using mmdebstrap, zstd SquashFS, and grub-mkrescue.
+          One script builds a hybrid UEFI + BIOS ISO straight from Debian Forky using mmdebstrap, zstd SquashFS, and grub-mkrescue. There is no prebuilt ISO to download yet: you build it yourself, and the script writes a <code>.sha256</code> file next to the ISO.
         </p>
+
+        <h3 class="install-step">Host requirements</h3>
+        <ul class="req-list">
+          <li>A Debian Forky (testing) host, amd64, with root access</li>
+          <li>About 12 GB of RAM: the build runs in a 10 GB tmpfs</li>
+          <li>Build packages: <code>mmdebstrap</code>, <code>squashfs-tools</code>, <code>grub-pc-bin</code>, <code>grub-efi-amd64-bin</code>, <code>xorriso</code>, <code>mtools</code></li>
+          <li>For flashing with persistence: <code>gdisk</code> (sgdisk) and <code>parted</code> (partprobe)</li>
+        </ul>
+
+        <div class="cmd-group">
+          <div class="cmd-head">
+            <span>Install build dependencies</span>
+            <button type="button" class="copy-link" data-copy="sudo apt install mmdebstrap squashfs-tools grub-pc-bin grub-efi-amd64-bin xorriso mtools gdisk parted git">Copy</button>
+          </div>
+<pre>sudo apt install mmdebstrap squashfs-tools grub-pc-bin grub-efi-amd64-bin xorriso mtools gdisk parted git</pre>
+        </div>
 
         <div class="cmd-group">
           <div class="cmd-head">
             <span>Build the ISO</span>
-            <button class="copy-link" data-copy="git clone https://github.com/aizenprivai/sootheos.git&#10;cd sootheos&#10;sudo ./build.sh">Copy</button>
+            <button type="button" class="copy-link" data-copy="git clone https://github.com/aizenprivai/sootheos.git&#10;cd sootheos&#10;sudo ./build.sh">Copy</button>
           </div>
 <pre>git clone https://github.com/aizenprivai/sootheos.git
 cd sootheos
 sudo ./build.sh</pre>
         </div>
 
+        <h3 class="install-step">Flash to USB with persistence</h3>
+        <p class="install-warn">
+          <strong>This erases the target disk.</strong> First find your USB stick with <code>lsblk</code> (check the size and model), then replace every <code>&lt;YOUR_USB&gt;</code> below with its name, for example <code>sdb</code>. The placeholder is deliberately invalid, so an unedited paste fails instead of writing to a disk.
+        </p>
+
         <div class="cmd-group">
           <div class="cmd-head">
-            <span>Flash to USB with Persistence (replace /dev/sdX after checking lsblk)</span>
-            <button class="copy-link" data-copy="sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync&#10;sudo sgdisk -e /dev/sdX&#10;sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/sdX&#10;sudo partprobe /dev/sdX&#10;sudo mkfs.ext4 -F -L persistence /dev/sdX5&#10;sudo mount /dev/sdX5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt">Copy</button>
+            <span>1. Identify the USB stick</span>
+            <button type="button" class="copy-link" data-copy="lsblk -d -o NAME,SIZE,MODEL,TRAN">Copy</button>
           </div>
-<pre>sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
-sudo sgdisk -e /dev/sdX
-sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/sdX
-sudo partprobe /dev/sdX
-sudo mkfs.ext4 -F -L persistence /dev/sdX5
-sudo mount /dev/sdX5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt</pre>
+<pre>lsblk -d -o NAME,SIZE,MODEL,TRAN</pre>
         </div>
 
+        <div class="cmd-group">
+          <div class="cmd-head">
+            <span>2. Write the ISO and add a persistence partition (uses all remaining space)</span>
+            <button type="button" class="copy-link" data-copy="sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync&#10;sudo sgdisk -e /dev/&lt;YOUR_USB&gt;&#10;sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/&lt;YOUR_USB&gt;&#10;sudo partprobe /dev/&lt;YOUR_USB&gt;&#10;sudo mkfs.ext4 -F -L persistence /dev/&lt;YOUR_USB&gt;5&#10;sudo mount /dev/&lt;YOUR_USB&gt;5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt">Copy</button>
+          </div>
+<pre>sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync
+sudo sgdisk -e /dev/&lt;YOUR_USB&gt;
+sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/&lt;YOUR_USB&gt;
+sudo partprobe /dev/&lt;YOUR_USB&gt;
+sudo mkfs.ext4 -F -L persistence /dev/&lt;YOUR_USB&gt;5
+sudo mount /dev/&lt;YOUR_USB&gt;5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt</pre>
+        </div>
         <p class="install-note">
-          Live session boots directly to the desktop with no password. To install permanently on your PC (full SSD/NVMe or Windows dual-boot), press <code>Super</code> and launch <strong>Installer SootheOS 5.1 sur ce PC</strong> (<code>soothe-install-gui</code>) — it automatically protects your Live USB, configures GRUB + <code>os-prober</code>, and locks down your installed user account.
+          On NVMe or SD card readers the partition is named with a <code>p</code>, for example <code>/dev/mmcblk0p5</code> instead of <code>/dev/sdb5</code>.
         </p>
+
+        <h3 class="install-step">Before you rely on it</h3>
+        <p class="install-note">
+          <strong>The live session is not locked.</strong> It logs in as user <code>live</code> with no password, and <code>live</code> has sudo without a password. That is convenient for a demo stick, but anyone with the stick in hand gets root. If you keep files on a persistent stick, run <code>passwd</code> and remove <code>/etc/sudoers.d/soothe-live</code>, or use the encrypted (LUKS) persistence entry in GRUB. UFW only blocks incoming network connections.
+        </p>
+        <p class="install-note">
+          The live system defaults to a French locale and AZERTY keyboard, so some menu labels are in French. To install permanently on your PC (full SSD/NVMe or Windows dual-boot), press <code>Super</code> and launch <strong lang="fr">Installer SootheOS 5.1 sur ce PC</strong> (“Install SootheOS 5.1 on this PC”, <code>soothe-install-gui</code>). It refuses to touch the live USB, configures GRUB + <code>os-prober</code>, deletes the passwordless <code>live</code> account and its sudo rule, and sets a password for your own user.
+        </p>
+        <p class="copy-status" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>
@@ -194,14 +245,23 @@ sudo mount /dev/sdX5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.
   </footer>
 
   <script>
+    const copyStatus = document.querySelector('.copy-status');
     document.querySelectorAll('.copy-link').forEach((btn) => {
+      const orig = btn.textContent;
       btn.addEventListener('click', async () => {
+        let msg;
         try {
+          if (!navigator.clipboard) throw new Error('Clipboard API unavailable');
           await navigator.clipboard.writeText(btn.dataset.copy);
-          const orig = btn.textContent;
           btn.textContent = 'Copied';
-          setTimeout(() => { btn.textContent = orig; }, 1400);
-        } catch (_) {}
+          msg = 'Command copied to clipboard.';
+        } catch (err) {
+          btn.textContent = 'Copy failed';
+          msg = 'Copy failed. Select the command and copy it manually.';
+        }
+        copyStatus.textContent = msg;
+        clearTimeout(btn._t);
+        btn._t = setTimeout(() => { btn.textContent = orig; }, 1800);
       });
     });
   </script>
