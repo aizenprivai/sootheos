@@ -137,11 +137,11 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
     run_logged "plymouth theme" plymouth-set-default-theme quickos-neural
 fi
 
-# 10. CRITICAL: Never leak host /etc/resolv.conf (or systemd-resolved dangling symlink) into SquashFS!
-rm -f /etc/resolv.conf
-cat > /etc/resolv.conf <<'EOF'
-# Managed dynamically at runtime by NetworkManager
-EOF
+# 10. Never leak host /etc/resolv.conf symlink (arch-chroot bind-mounts it during chroot and unmounts on exit)
+if ! mountpoint -q /etc/resolv.conf 2>/dev/null; then
+    rm -f /etc/resolv.conf
+    printf '# Managed dynamically at runtime by NetworkManager\n' > /etc/resolv.conf
+fi
 
 # 11. Clean machine-id & caches
 truncate -s 0 /etc/machine-id
