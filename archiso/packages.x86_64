@@ -100,7 +100,6 @@ waybar
 rofi
 swaybg
 swaync
-wlogout
 cliphist
 wl-clipboard
 wlsunset
@@ -121,7 +120,6 @@ adw-gtk-theme
 papirus-icon-theme
 inter-font
 ttf-jetbrains-mono-nerd
-ttf-font-awesome
 noto-fonts
 noto-fonts-emoji
 

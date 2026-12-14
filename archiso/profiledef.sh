@@ -2,7 +2,7 @@
 # shellcheck disable=SC2034
 # QuickOS AI 6.0 — archiso profile definition
 
-iso_name="quickos-ai-6.0"
+iso_name="quickos-ai"
 iso_label="QUICKOS_AI_60"
 iso_publisher="QuickOS AI <https://github.com/aizenprivai/sootheos>"
 iso_application="QuickOS AI 6.0 — AI-First Arch Linux Live & Install Media"
@@ -10,10 +10,8 @@ iso_version="6.0"
 install_dir="arch"
 buildmodes=('iso')
 bootmodes=(
-    'bios.syslinux.mbr'
-    'bios.syslinux.eltorito'
-    'uefi-x64.grub.esp'
-    'uefi-x64.grub.eltorito'
+    'bios.syslinux'
+    'uefi.grub'
 )
 arch="x86_64"
 pacman_conf="pacman.conf"

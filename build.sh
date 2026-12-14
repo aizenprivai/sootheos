@@ -55,7 +55,7 @@ if [ -n "$USE_CONTAINER" ]; then
         -w /build \
         archlinux:latest \
         bash -euo pipefail -c '
-            pacman -Syu --noconfirm --needed archiso grub squashfs-tools libisoburn dosfstools mtools git base-devel
+            pacman -Syu --noconfirm --needed archiso grub syslinux squashfs-tools libisoburn dosfstools mtools git base-devel
             ./build.sh "$@"
         ' _ "${EXTRA_FLAGS[@]}"
 fi
