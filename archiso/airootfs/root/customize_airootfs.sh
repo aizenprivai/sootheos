@@ -14,6 +14,19 @@ run_logged() {
     fi
 }
 
+# 0. Write QuickOS AI os-release (done post-pacstrap so it never conflicts with Arch 'filesystem')
+cat > /usr/lib/os-release <<'EOF'
+NAME="QuickOS AI"
+PRETTY_NAME="QuickOS AI 6.0 (Arch Linux · Nordic Obsidian)"
+ID=quickos
+ID_LIKE=arch
+BUILD_ID=6.0
+ANSI_COLOR="38;2;158;192;230"
+HOME_URL="https://aizenprivai.github.io/sootheos/"
+DOCUMENTATION_URL="https://github.com/aizenprivai/sootheos"
+LOGO=quickos
+EOF
+
 # 1. Locales & Timezone (FR AZERTY + EN US)
 sed -i 's/^# *fr_FR.UTF-8 UTF-8/fr_FR.UTF-8 UTF-8/' /etc/locale.gen
 sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen

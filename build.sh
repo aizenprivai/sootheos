@@ -50,8 +50,14 @@ if [ -n "$USE_CONTAINER" ]; then
     if [ "$WITH_AUR" -eq 1 ]; then
         EXTRA_FLAGS+=(--with-aur)
     fi
+    CACHE_ARGS=()
+    if [ -n "${QUICKOS_PACMAN_CACHE:-}" ]; then
+        mkdir -p "$QUICKOS_PACMAN_CACHE"
+        CACHE_ARGS+=(-v "${QUICKOS_PACMAN_CACHE}:/var/cache/pacman/pkg")
+    fi
     exec "$USE_CONTAINER" run --rm --privileged \
         -v "${SCRIPT_DIR}:/build" \
+        "${CACHE_ARGS[@]}" \
         -w /build \
         archlinux:latest \
         bash -euo pipefail -c '
