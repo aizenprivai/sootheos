@@ -43,7 +43,7 @@ Website: **https://aizenprivai.github.io/sootheos/**
 ### Option A — Native Arch Linux Host
 ```bash
 sudo pacman -S --needed archiso grub libisoburn dosfstools squashfs-tools git
-git clone -b arch-v6 https://github.com/aizenprivai/sootheos.git
+git clone https://github.com/aizenprivai/sootheos.git
 cd sootheos
 sudo ./build.sh            # Standard ISO
 # sudo ./build.sh --with-aur  # Also prebuilds paru-bin + Bibata cursor into the ISO
@@ -51,7 +51,7 @@ sudo ./build.sh            # Standard ISO
 
 ### Option B — Any Linux / WSL2 Host via Docker or Podman
 ```bash
-git clone -b arch-v6 https://github.com/aizenprivai/sootheos.git
+git clone https://github.com/aizenprivai/sootheos.git
 cd sootheos
 ./build.sh --docker
 ```
