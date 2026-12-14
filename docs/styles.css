@@ -104,9 +104,33 @@ section[id] {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-size: 0.98rem;
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+.brand-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.35);
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e9d5ff;
+  background: rgba(167, 139, 250, 0.22);
+  border: 1px solid rgba(167, 139, 250, 0.45);
 }
 
 .topbar-nav {
@@ -138,6 +162,53 @@ section[id] {
   max-width: 780px;
   margin: 0 auto;
   text-align: center;
+}
+
+.hero-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  filter: drop-shadow(0 0 28px rgba(167, 139, 250, 0.32));
+}
+
+.orbit-outer {
+  transform-origin: 80px 80px;
+  animation: quickos-spin 16s linear infinite;
+}
+
+.orbit-inner {
+  transform-origin: 80px 80px;
+  animation: quickos-spin-rev 11s linear infinite;
+}
+
+.core-spark {
+  transform-origin: 80px 78px;
+  animation: quickos-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes quickos-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes quickos-spin-rev {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes quickos-pulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-outer, .orbit-inner, .core-spark { animation: none; }
+}
+
+.title-ai {
+  background: linear-gradient(135deg, #9ec0e6 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hero h1 {

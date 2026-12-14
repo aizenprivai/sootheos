@@ -1,4 +1,4 @@
-name: Deploy SootheOS GitHub Pages
+name: Deploy QuickOS AI GitHub Pages
 
 on:
   push:

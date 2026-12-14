@@ -26,7 +26,11 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="wordmark" href="#">QuickOS AI</a>
+    <a class="wordmark" href="#">
+      <img class="brand-icon" src="assets/logo.svg" alt="" width="24" height="24">
+      <span>QuickOS</span>
+      <span class="ai-badge">AI</span>
+    </a>
     <nav class="topbar-nav" aria-label="Primary">
       <a href="#tour">Tour</a>
       <a href="#shortcuts">Shortcuts &amp; CLI</a>
@@ -38,7 +42,24 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <h1>QuickOS AI</h1>
+        <div class="hero-emblem" aria-hidden="true">
+          <svg class="emblem-svg" viewBox="0 0 160 160" width="92" height="92">
+            <defs>
+              <linearGradient id="hero-q" x1="24" y1="24" x2="136" y2="136" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9ec0e6"/>
+                <stop offset="55%" stop-color="#7dd3fc"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+              </linearGradient>
+            </defs>
+            <circle class="orbit-outer" cx="80" cy="80" r="68" fill="none" stroke="#9ec0e6" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="72 34 32 34" stroke-linecap="round"/>
+            <circle class="orbit-inner" cx="80" cy="80" r="54" fill="none" stroke="#a78bfa" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="60 48" stroke-linecap="round"/>
+            <circle cx="80" cy="78" r="30" fill="none" stroke="url(#hero-q)" stroke-width="8"/>
+            <line x1="91" y1="89" x2="115" y2="113" stroke="url(#hero-q)" stroke-width="8" stroke-linecap="round"/>
+            <path class="core-spark" d="M80 64L84.5 78L80 92L75.5 78Z" fill="#f8fafc"/>
+            <path class="core-spark" d="M66 78L80 73.5L94 78L80 82.5Z" fill="#f8fafc"/>
+          </svg>
+        </div>
+        <h1>QuickOS <span class="title-ai">AI</span></h1>
         <p class="hero-sub">
           An AI-first Arch Linux daily driver with Hyprland 0.57+ Lua, a 60 FPS Neural Plymouth boot animation, Btrfs + Snapper rollbacks, and the unified <code>quick</code> command suite.
         </p>
