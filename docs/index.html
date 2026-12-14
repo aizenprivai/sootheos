@@ -246,9 +246,9 @@ sudo cryptsetup close quickos_persist</pre>
           Boot from USB and select <strong>Mode Persistant Chiffré (LUKS)</strong> in GRUB — the custom Plymouth lock screen prompts for your passphrase before mounting your persistent overlay.
         </p>
 
-        <h3 class="install-step">Permanent PC Install (Daily Driver)</h3>
+        <h3 class="install-step">Dual-Boot with Windows &amp; Permanent PC Install</h3>
         <p class="install-note">
-          Press <code>Super</code> and launch <strong>Installer QuickOS AI 6.0 sur ce PC</strong> (<code>quick install</code>). It protects your Live USB drive (even in Copy-to-RAM mode), sets up <strong>Btrfs + Snapper + grub-btrfs</strong> with optional LUKS2 full-disk encryption or Dual-Boot, deletes the passwordless <code>live</code> account and live sudoers/PAM rules, and installs GRUB for both <code>linux</code> and <code>linux-lts</code>.
+          To dual-boot alongside Windows: disable Windows Fast Startup, shrink <code>C:</code> by at least 30&nbsp;GB in Disk Management (<code>diskmgmt.msc</code>), then boot the USB and launch <strong>Installer QuickOS AI 6.0 sur ce PC</strong> (<code>quick install</code>). Pick <strong>Dual-Boot avec Windows</strong>, select your new partition and keep the existing Windows FAT32 EFI partition — the installer automatically adds <strong>Windows Boot Manager</strong> to GRUB (via <code>os-prober</code> plus a guaranteed UEFI chainloader fallback), sets up <strong>Btrfs + Snapper + grub-btrfs</strong>, and removes the live user.
         </p>
         <p class="copy-status" role="status" aria-live="polite"></p>
       </div>

@@ -546,6 +546,28 @@ def install(cfg: dict):
             ])
         run(["chroot", TARGET_MNT, "grub-mkconfig", "-o", "/boot/grub/grub.cfg"])
 
+        # Guaranteed Windows Dual-Boot fallback: if EFI/Microsoft/Boot/bootmgfw.efi exists
+        # and os-prober inside chroot did not emit a Windows entry, add a clean UEFI chainloader.
+        win_efi_rel = os.path.join(TARGET_MNT, "boot", "efi", "EFI", "Microsoft", "Boot", "bootmgfw.efi")
+        grub_cfg_path = os.path.join(TARGET_MNT, "boot", "grub", "grub.cfg")
+        if is_efi and efi_part and os.path.isfile(win_efi_rel) and os.path.isfile(grub_cfg_path):
+            gcfg = open(grub_cfg_path, encoding="utf-8", errors="ignore").read()
+            if "bootmgfw.efi" not in gcfg and "Windows" not in gcfg:
+                efi_uuid = get_uuid(efi_part)
+                custom_grub = os.path.join(TARGET_MNT, "etc", "grub.d", "40_custom")
+                with open(custom_grub, "a", encoding="utf-8") as f:
+                    f.write(
+                        "\n# QuickOS AI — Windows Boot Manager UEFI Chainloader (Dual-Boot)\n"
+                        'menuentry "Windows Boot Manager" --class windows --class os {\n'
+                        "    insmod part_gpt\n"
+                        "    insmod fat\n"
+                        "    insmod chain\n"
+                        f"    search --no-floppy --fs-uuid --set=root {efi_uuid}\n"
+                        "    chainloader /EFI/Microsoft/Boot/bootmgfw.efi\n"
+                        "}\n"
+                    )
+                run(["chroot", TARGET_MNT, "grub-mkconfig", "-o", "/boot/grub/grub.cfg"])
+
         emit(100, "Installation de QuickOS AI 6.0 terminee avec succes ! Tu peux redemarrer et retirer la cle USB.")
     finally:
         cleanup_mounts(luks_opened)

@@ -60,6 +60,20 @@ Output:
 - `out/quickos-ai-6.0-x86_64.iso`
 - `out/quickos-ai-6.0-x86_64.iso.sha256`
 
+## Dual-Boot avec Windows (UEFI)
+
+QuickOS AI 6.0 s'installe en **Dual-Boot à côté de Windows** sans effacer Windows :
+
+1. **Dans Windows (avant de redémarrer) :**
+   - Désactivez le **Démarrage rapide** (*Panneau de configuration → Options d'alimentation*).
+   - Si BitLocker est actif, mettez-le en pause ou sauvegardez votre clé de récupération.
+   - Ouvrez **Gestion des disques** (`diskmgmt.msc`), faites un clic droit sur `C:` → **Réduire le volume** pour libérer au moins **30 Go** (50+ Go recommandé pour l'IA/Docker).
+2. **Démarrez sur la clé USB QuickOS AI 6.0**, appuyez sur `Super` et lancez **Installer QuickOS AI 6.0 sur ce PC** (`quick install`).
+3. Choisissez **Dual-Boot avec Windows**, ouvrez **GParted** si nécessaire pour créer une partition Linux dans l'espace non alloué, puis sélectionnez :
+   - **Partition racine :** la nouvelle partition libre (Btrfs + Snapper ou ext4)
+   - **Partition EFI existante :** la partition FAT32 EFI Windows (non formatée)
+4. L'installateur configure automatiquement **GRUB** avec **Windows Boot Manager** (via `os-prober` + entrée UEFI chainloader de secours si besoin). Au redémarrage, vous choisissez **QuickOS AI** ou **Windows** dans GRUB.
+
 ## Flash to USB with LUKS Encrypted Persistence (Recommended)
 
 ```bash

@@ -104,9 +104,10 @@ def list_partitions(live_disks: set):
         if size_b <= 2 * 1024 * 1024:
             continue
         gb = f"{size_b / (1024**3):.1f} Go"
-        label = f"{dev}  ({gb}, {fstype or 'non formaté'})"
+        tag = "Windows / NTFS" if fstype == "ntfs" else (fstype or "non formaté")
+        label = f"{dev}  ({gb}, {tag})"
         if fstype == "vfat" and size_b <= 2 * 1024**3:
-            efis.append((dev, label))
+            efis.append((dev, f"{dev}  ({gb}, EFI FAT32 — conserver en Dual-Boot)"))
         elif size_b >= 8 * 1024**3:
             roots.append((dev, label))
     return roots, efis
@@ -203,10 +204,18 @@ class InstallerWindow(Gtk.Window):
         box.pack_start(info, False, False, 4)
 
         self.rb_full = Gtk.RadioButton.new_with_label(None, "Disque complet (Recommandé) — Btrfs + Snapper + snapshots GRUB + LUKS2 optionnel")
-        self.rb_dual = Gtk.RadioButton.new_with_label_from_widget(self.rb_full, "Dual-Boot (partition existante) — Conserve Windows / autres OS via os-prober")
+        self.rb_dual = Gtk.RadioButton.new_with_label_from_widget(self.rb_full, "Dual-Boot avec Windows (partition existante) — Conserve Windows via GRUB + os-prober")
         self.rb_full.connect("toggled", lambda _w: self.sync_mode_visibility())
         box.pack_start(self.rb_full, False, False, 4)
         box.pack_start(self.rb_dual, False, False, 4)
+
+        self.dual_hint = Gtk.Label(
+            label="Dual-Boot Windows : libérez >= 30 Go dans Windows (Gestion des disques) ou GParted, sélectionnez la nouvelle partition à l'étape 2 et choisissez la partition EFI Windows existante (non formatée). GRUB ajoutera automatiquement Windows Boot Manager.",
+            xalign=0,
+        )
+        self.dual_hint.set_line_wrap(True)
+        self.dual_hint.get_style_context().add_class("muted")
+        box.pack_start(self.dual_hint, False, False, 4)
 
         fs_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         fs_row.pack_start(Gtk.Label(label="Système de fichiers :"), False, False, 0)
@@ -351,6 +360,7 @@ class InstallerWindow(Gtk.Window):
 
     def sync_mode_visibility(self):
         is_full = self.rb_full.get_active()
+        self.dual_hint.set_visible(not is_full)
         self.chk_luks.set_sensitive(is_full)
         if not is_full:
             self.chk_luks.set_active(False)
