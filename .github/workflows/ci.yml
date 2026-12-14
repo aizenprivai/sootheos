@@ -22,14 +22,18 @@ jobs:
           shellcheck -x build.sh archiso/profiledef.sh archiso/airootfs/root/customize_airootfs.sh archiso/airootfs/etc/skel/.config/labwc/autostart
           for f in archiso/airootfs/usr/local/bin/*; do
             [ -f "$f" ] || continue
-            head -n1 "$f" | grep -qE '^#!.*(bash|sh)$' && shellcheck "$f"
+            if head -n1 "$f" | grep -qE '^#!.*(bash|sh)$'; then
+              shellcheck "$f"
+            fi
           done
 
       - name: Python syntax check
         run: |
           for f in archiso/airootfs/usr/local/bin/*; do
             [ -f "$f" ] || continue
-            head -n1 "$f" | grep -q 'python3' && python3 -c "import sys; compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec')" "$f"
+            if head -n1 "$f" | grep -q 'python3'; then
+              python3 -c "import sys; compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec')" "$f"
+            fi
           done
 
       - name: Lua syntax check (Hyprland 0.57+ config)
