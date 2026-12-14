@@ -20,7 +20,7 @@ mkdir -p "$HOME/.config/quick/commands" "$HOME/Pictures/Wallpapers" "$HOME/Pictu
 USE_LABWC=0
 if grep -qw 'nomodeset' /proc/cmdline 2>/dev/null; then
     USE_LABWC=1
-elif ! ls /dev/dri/card* >/dev/null 2>&1; then
+elif ! find /dev/dri -maxdepth 1 -name 'card*' 2>/dev/null | grep -q .; then
     USE_LABWC=1
 fi
 

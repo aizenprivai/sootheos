@@ -14,7 +14,9 @@ echo "[2/4] Verification des paquets orphelins..."
 ORPHANS="$(pacman -Qtdq 2>/dev/null || true)"
 if [ -n "$ORPHANS" ]; then
     echo "Paquets orphelins detectes :"
-    echo "$ORPHANS" | sed 's/^/  - /'
+    while IFS= read -r pkg; do
+        printf '  - %s\n' "$pkg"
+    done <<< "$ORPHANS"
     read -rp "Supprimer ces paquets orphelins ? [o/N] : " ANS
     if [ "${ANS:-n}" = "o" ] || [ "${ANS:-n}" = "O" ] || [ "${ANS:-n}" = "y" ] || [ "${ANS:-n}" = "Y" ]; then
         # shellcheck disable=SC2086

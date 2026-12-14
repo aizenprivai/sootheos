@@ -57,7 +57,7 @@ print_help() {
         local found=0
         local f base desc
         for f in "$USER_CMDS_DIR"/*; do
-            [ -f "$f" ] && [ -x "$f" ] || continue
+            if [ ! -f "$f" ] || [ ! -x "$f" ]; then continue; fi
             if [ "$found" -eq 0 ]; then
                 printf "\n%bYour Personal Commands (%s):%b\n" "$C_GREEN" "$USER_CMDS_DIR" "$C_RESET"
                 found=1

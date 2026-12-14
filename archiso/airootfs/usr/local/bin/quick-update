@@ -24,7 +24,9 @@ echo -e "${C_ICE}[2/5] Verification rapide des actualites Arch Linux...${C_RESET
 if command -v curl >/dev/null 2>&1; then
     NEWS="$(curl -fsSL --max-time 4 https://archlinux.org/feeds/news/ 2>/dev/null | grep -o '<title>[^<]*</title>' | sed 's/<[^>]*>//g' | sed '1d' | head -n 3 || true)"
     if [ -n "$NEWS" ]; then
-        echo "$NEWS" | sed 's/^/  • /'
+        while IFS= read -r title; do
+            printf '  • %s\n' "$title"
+        done <<< "$NEWS"
     else
         echo "  (Impossible de joindre archlinux.org — poursuite normale)"
     fi

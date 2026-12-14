@@ -12,7 +12,11 @@ MEM="$(LC_ALL=C free -h | awk '/^Mem:/ {print $3 " / " $2}')"
 CPU="$(awk -F: '/model name/ {gsub(/^[ \t]+/, "", $2); print $2; exit}' /proc/cpuinfo 2>/dev/null)"
 HYPRV="$(Hyprland --version 2>/dev/null | head -n1 || true)"
 HYPRV="${HYPRV:-Hyprland 0.57+}"
-OLLAMA_ST="$(systemctl is-active --quiet ollama.service 2>/dev/null && echo 'Actif' || echo 'En veille')"
+if systemctl is-active --quiet ollama.service 2>/dev/null; then
+    OLLAMA_ST="Actif"
+else
+    OLLAMA_ST="En veille"
+fi
 
 printf "\n  \033[1;36mQuickOS AI 6.0\033[0m — \033[38;2;167;139;250mNeural Arch Engine\033[0m\n"
 printf "  Kernel   : %s\n" "$KERNEL"

@@ -5,10 +5,9 @@ set -u
 C_RESET='\033[0m'
 C_BOLD='\033[1m'
 C_ICE='\033[38;2;158;192;230m'
-C_VIOLET='\033[38;2;167;139;250m'
-C_GREEN='\033[38;2;134;239;172m'
-C_YELLOW='\033[38;2;253;224;71m'
-C_RED='\033[38;2;248;113;113m'
+C_GREEN='\033[38;2;110;231;183m'
+C_YELLOW='\033[38;2;245;194;107m'
+C_RED='\033[38;2;239;107;107m'
 
 ok()   { printf "  %b✓%b %s\n" "$C_GREEN" "$C_RESET" "$1"; }
 warn() { printf "  %b⚠%b %s\n" "$C_YELLOW" "$C_RESET" "$1"; }
@@ -45,7 +44,8 @@ if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
 elif [ -e /dev/kfd ]; then
     ok "AMD ROCm / GPU compute detecte (/dev/kfd)"
 elif [ -d /dev/dri ]; then
-    ok "DRM/Mesa GPU actif ($(ls /dev/dri/renderD* 2>/dev/null | tr '\n' ' '))"
+    DRI_NODES="$(find /dev/dri -maxdepth 1 -name 'renderD*' -printf '%p ' 2>/dev/null || true)"
+    ok "DRM/Mesa GPU actif (${DRI_NODES:-/dev/dri})"
 else
     warn "Aucun peripherique DRM GPU detecte (mode nomodeset ?)"
 fi

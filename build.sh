@@ -107,9 +107,9 @@ EOF
     for aur_pkg in paru-bin bibata-cursor-theme-bin; do
         su - quickbuilder -c "
             set -euo pipefail
-            rm -rf ~/build-${aur_pkg}
-            git clone --depth 1 https://aur.archlinux.org/${aur_pkg}.git ~/build-${aur_pkg}
-            cd ~/build-${aur_pkg}
+            rm -rf \"\$HOME/build-${aur_pkg}\"
+            git clone --depth 1 \"https://aur.archlinux.org/${aur_pkg}.git\" \"\$HOME/build-${aur_pkg}\"
+            cd \"\$HOME/build-${aur_pkg}\"
             makepkg -sf --noconfirm --needed
         "
         cp /home/quickbuilder/build-"${aur_pkg}"/*.pkg.tar.* "$AUR_REPO_DIR/"

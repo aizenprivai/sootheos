@@ -196,12 +196,12 @@ esac
 # Interactive QuickOS AI Hub loop
 while true; do
     clear
-    AGY_ST="$(find_agy >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
-    CLD_ST="$(command -v claude >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
-    GEM_ST="$(command -v gemini >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
-    CDX_ST="$(command -v codex >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
-    OLL_ST="$(systemctl is-active --quiet ollama.service 2>/dev/null && echo "${C_GREEN}ACTIF${C_RESET}" || echo "${C_YELLOW}Arrêté${C_RESET}")"
-    PAR_ST="$(command -v paru >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
+    if find_agy >/dev/null 2>&1; then AGY_ST="${C_GREEN}INSTALLÉ${C_RESET}"; else AGY_ST="${C_YELLOW}À installer${C_RESET}"; fi
+    if command -v claude >/dev/null 2>&1; then CLD_ST="${C_GREEN}INSTALLÉ${C_RESET}"; else CLD_ST="${C_YELLOW}À installer${C_RESET}"; fi
+    if command -v gemini >/dev/null 2>&1; then GEM_ST="${C_GREEN}INSTALLÉ${C_RESET}"; else GEM_ST="${C_YELLOW}À installer${C_RESET}"; fi
+    if command -v codex >/dev/null 2>&1; then CDX_ST="${C_GREEN}INSTALLÉ${C_RESET}"; else CDX_ST="${C_YELLOW}À installer${C_RESET}"; fi
+    if systemctl is-active --quiet ollama.service 2>/dev/null; then OLL_ST="${C_GREEN}ACTIF${C_RESET}"; else OLL_ST="${C_YELLOW}Arrêté${C_RESET}"; fi
+    if command -v paru >/dev/null 2>&1; then PAR_ST="${C_GREEN}INSTALLÉ${C_RESET}"; else PAR_ST="${C_YELLOW}À installer${C_RESET}"; fi
 
     if sudo -n test -f /etc/sudoers.d/quick-live 2>/dev/null; then
         SUDO_ST="${C_GREEN}ACTIF (Live)${C_RESET}"
