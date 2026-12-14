@@ -1,0 +1,259 @@
+#!/usr/bin/env bash
+# =============================================================================
+# QuickOS AI 6.0 — Neural AI Hub (`quick ai` / Super+A)
+# Manages Antigravity, Claude Code, Gemini CLI, Codex CLI, Ollama, VS Code & paru
+# =============================================================================
+set -u
+
+export PATH="$HOME/.local/bin:$HOME/.local/opt/antigravity:$HOME/.npm-global/bin:$HOME/.cargo/bin:$PATH"
+
+C_RESET='\033[0m'
+C_BOLD='\033[1m'
+C_ICE='\033[38;2;158;192;230m'
+C_VIOLET='\033[38;2;167;139;250m'
+C_GREEN='\033[38;2;134;239;172m'
+C_YELLOW='\033[38;2;253;224;71m'
+C_RED='\033[38;2;248;113;113m'
+
+check_host() {
+    local url="${1:-https://archlinux.org}"
+    if ! curl -fsSL --max-time 6 -o /dev/null "$url" 2>/dev/null; then
+        echo -e "${C_RED}Connexion impossible vers ${url}. Verifie ton Wi-Fi (Super+Shift+W).${C_RESET}"
+        return 1
+    fi
+    return 0
+}
+
+find_agy() {
+    if command -v antigravity >/dev/null 2>&1; then
+        command -v antigravity
+    elif [ -x "$HOME/.local/opt/antigravity/antigravity" ]; then
+        echo "$HOME/.local/opt/antigravity/antigravity"
+    elif [ -x "$HOME/.local/bin/antigravity" ]; then
+        echo "$HOME/.local/bin/antigravity"
+    else
+        return 1
+    fi
+}
+
+install_agy() {
+    echo -e "${C_ICE}==> Installation de Google Antigravity...${C_RESET}"
+    check_host "https://antigravity.google" || return 1
+    local tmpdir
+    tmpdir="$(mktemp -d /tmp/quick-agy.XXXXXX)"
+    # shellcheck disable=SC2064
+    trap "rm -rf '$tmpdir'" RETURN
+
+    if curl -fsSL https://antigravity.google/install.sh -o "$tmpdir/install.sh" 2>/dev/null; then
+        bash "$tmpdir/install.sh" && { echo -e "${C_GREEN}✓ Antigravity installe.${C_RESET}"; return 0; }
+    fi
+
+    echo "Telechargement direct de l'archive Linux x64..."
+    local tgz="$tmpdir/Antigravity-linux-x64.tar.gz"
+    if ! curl -fL "https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/latest/linux-x64/Antigravity.tar.gz" -o "$tgz"; then
+        echo -e "${C_RED}Echec du telechargement d'Antigravity.${C_RESET}"
+        return 1
+    fi
+
+    local stage="$tmpdir/extract"
+    mkdir -p "$stage" "$HOME/.local/opt/antigravity" "$HOME/.local/bin"
+    if ! tar -xzf "$tgz" -C "$stage"; then
+        echo -e "${C_RED}Archive corrompue ou format inattendu.${C_RESET}"
+        return 1
+    fi
+
+    # Flatten single top-level directory cleanly without corrupting partial extracts
+    local subcount first_dir
+    subcount="$(find "$stage" -mindepth 1 -maxdepth 1 | wc -l)"
+    first_dir="$(find "$stage" -mindepth 1 -maxdepth 1 -type d | head -n1 || true)"
+    rm -rf "$HOME/.local/opt/antigravity"
+    mkdir -p "$HOME/.local/opt/antigravity"
+    if [ "$subcount" -eq 1 ] && [ -n "$first_dir" ]; then
+        cp -a "$first_dir"/. "$HOME/.local/opt/antigravity/"
+    else
+        cp -a "$stage"/. "$HOME/.local/opt/antigravity/"
+    fi
+
+    if [ -x "$HOME/.local/opt/antigravity/antigravity" ]; then
+        ln -sf "$HOME/.local/opt/antigravity/antigravity" "$HOME/.local/bin/antigravity"
+        echo -e "${C_GREEN}✓ Antigravity installe dans ~/.local/opt/antigravity${C_RESET}"
+        return 0
+    fi
+    echo -e "${C_YELLOW}Archive extraite dans ~/.local/opt/antigravity (verifie le binaire).${C_RESET}"
+    return 0
+}
+
+install_claude() {
+    echo -e "${C_ICE}==> Installation de Claude Code...${C_RESET}"
+    check_host "https://claude.ai" || return 1
+    local tmpdir
+    tmpdir="$(mktemp -d /tmp/quick-claude.XXXXXX)"
+    # shellcheck disable=SC2064
+    trap "rm -rf '$tmpdir'" RETURN
+    if curl -fsSL https://claude.ai/install.sh -o "$tmpdir/install.sh" && bash "$tmpdir/install.sh"; then
+        echo -e "${C_GREEN}✓ Claude Code installe.${C_RESET}"
+        return 0
+    fi
+    echo -e "${C_RED}Echec de l'installation de Claude Code.${C_RESET}"
+    return 1
+}
+
+install_npm_cli() {
+    local pkg="$1"
+    local label="$2"
+    echo -e "${C_ICE}==> Installation de ${label} (${pkg})...${C_RESET}"
+    check_host "https://registry.npmjs.org" || return 1
+    mkdir -p "$HOME/.npm-global"
+    npm config set prefix "$HOME/.npm-global"
+    if npm install -g "$pkg"; then
+        echo -e "${C_GREEN}✓ ${label} installe dans ~/.npm-global/bin.${C_RESET}"
+        return 0
+    fi
+    echo -e "${C_RED}Echec de l'installation de ${label}.${C_RESET}"
+    return 1
+}
+
+install_paru() {
+    if command -v paru >/dev/null 2>&1; then
+        echo -e "${C_GREEN}✓ paru est deja installe.${C_RESET}"
+        return 0
+    fi
+    if [ "$(id -u)" -eq 0 ]; then
+        echo -e "${C_RED}Erreur : paru ne doit jamais etre compile en root.${C_RESET}"
+        return 1
+    fi
+    echo -e "${C_ICE}==> Installation de paru-bin (AUR helper)...${C_RESET}"
+    check_host "https://aur.archlinux.org" || return 1
+    local tmpdir
+    tmpdir="$(mktemp -d /tmp/quick-paru.XXXXXX)"
+    # shellcheck disable=SC2064
+    trap "rm -rf '$tmpdir'" RETURN
+    if git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$tmpdir/paru-bin" && \
+       (cd "$tmpdir/paru-bin" && makepkg -si --noconfirm); then
+        echo -e "${C_GREEN}✓ paru installe avec succes.${C_RESET}"
+        return 0
+    fi
+    echo -e "${C_RED}Echec de l'installation de paru.${C_RESET}"
+    return 1
+}
+
+toggle_ai_sudo() {
+    local sudo_file="/etc/sudoers.d/quick-ai-admin"
+    if sudo -n test -f /etc/sudoers.d/quick-live 2>/dev/null; then
+        echo -e "${C_YELLOW}Tu es en session Live (sudo sans mot de passe deja actif).${C_RESET}"
+        return 0
+    fi
+    if ! sudo -v; then
+        echo -e "${C_RED}Authentification sudo annulee.${C_RESET}"
+        return 1
+    fi
+    if sudo test -f "$sudo_file"; then
+        sudo rm -f "$sudo_file"
+        echo -e "${C_GREEN}✓ Sudo standard (mot de passe requis) restaure.${C_RESET}"
+    else
+        echo -e "${C_YELLOW}ATTENTION : cela autorise l'utilisateur $(whoami) a executer sudo sans mot de passe.${C_RESET}"
+        read -rp "Confirmer ? [o/N] : " confirm
+        if [ "${confirm:-n}" = "o" ] || [ "${confirm:-n}" = "O" ]; then
+            printf '%s ALL=(ALL:ALL) NOPASSWD: ALL\n' "$(whoami)" | sudo tee "$sudo_file" >/dev/null
+            sudo chmod 0440 "$sudo_file"
+            echo -e "${C_GREEN}✓ Sudo autonome active pour $(whoami).${C_RESET}"
+        fi
+    fi
+}
+
+launch_agy_full() {
+    local bin
+    if ! bin="$(find_agy)"; then
+        install_agy || return 1
+        bin="$(find_agy)" || return 1
+    fi
+    nohup "$bin" --ozone-platform-hint=auto "$@" >/dev/null 2>&1 &
+    echo -e "${C_GREEN}✓ Antigravity lance.${C_RESET}"
+}
+
+launch_claude_full() {
+    if ! command -v claude >/dev/null 2>&1; then
+        install_claude || return 1
+    fi
+    exec claude "$@"
+}
+
+# Direct subcommand mode
+case "${1:-}" in
+    launch-agy-full)    shift; launch_agy_full "$@"; exit $? ;;
+    launch-claude-full) shift; launch_claude_full "$@"; exit $? ;;
+    install-agy)        install_agy; exit $? ;;
+    install-claude)     install_claude; exit $? ;;
+    install-paru)       install_paru; exit $? ;;
+    install-all)
+        install_agy || true
+        install_claude || true
+        install_paru || true
+        exit 0
+        ;;
+esac
+
+# Interactive QuickOS AI Hub loop
+while true; do
+    clear
+    AGY_ST="$(find_agy >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
+    CLD_ST="$(command -v claude >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
+    GEM_ST="$(command -v gemini >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
+    CDX_ST="$(command -v codex >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
+    OLL_ST="$(systemctl is-active --quiet ollama.service 2>/dev/null && echo "${C_GREEN}ACTIF${C_RESET}" || echo "${C_YELLOW}Arrete${C_RESET}")"
+    PAR_ST="$(command -v paru >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
+
+    if sudo -n test -f /etc/sudoers.d/quick-live 2>/dev/null; then
+        SUDO_ST="${C_GREEN}ACTIF (Live)${C_RESET}"
+    elif sudo -n test -f /etc/sudoers.d/quick-ai-admin 2>/dev/null; then
+        SUDO_ST="${C_GREEN}ACTIF${C_RESET}"
+    else
+        SUDO_ST="Normal"
+    fi
+
+    echo -e "${C_BOLD}${C_ICE}╔══════════════════════════════════════════════════════════════╗${C_RESET}"
+    echo -e "${C_BOLD}${C_ICE}║${C_RESET}   ${C_BOLD}${C_VIOLET}QuickOS AI 6.0${C_RESET} — Neural Hub & Agent Control Center         ${C_BOLD}${C_ICE}║${C_RESET}"
+    echo -e "${C_BOLD}${C_ICE}╚══════════════════════════════════════════════════════════════╝${C_RESET}"
+    echo -e "  Antigravity : ${AGY_ST}   |   Claude Code : ${CLD_ST}"
+    echo -e "  Gemini CLI  : ${GEM_ST}   |   Codex CLI   : ${CDX_ST}"
+    echo -e "  Ollama LLM  : ${OLL_ST}   |   paru (AUR)  : ${PAR_ST}   |   sudo : ${SUDO_ST}"
+    echo ""
+    echo -e "  ${C_BOLD}1)${C_RESET} Lancer / Installer Google Antigravity"
+    echo -e "  ${C_BOLD}2)${C_RESET} Lancer / Installer Claude Code"
+    echo -e "  ${C_BOLD}3)${C_RESET} Ouvrir VS Code (code)"
+    echo -e "  ${C_BOLD}4)${C_RESET} Demarrer / Gerer Ollama LLM + Open WebUI"
+    echo -e "  ${C_BOLD}5)${C_RESET} Installer Gemini CLI (@google/gemini-cli)"
+    echo -e "  ${C_BOLD}6)${C_RESET} Installer Codex CLI (@openai/codex)"
+    echo -e "  ${C_BOLD}7)${C_RESET} Installer paru (assistant AUR)"
+    echo -e "  ${C_BOLD}8)${C_RESET} Basculer sudo sans mot de passe (agents autonomes)"
+    echo -e "  ${C_BOLD}9)${C_RESET} Lancer quick doctor (diagnostics GPU / IA / reseau)"
+    echo -e "  ${C_BOLD}q)${C_RESET} Quitter"
+    echo ""
+    read -rp "Choix > " CHOICE || break
+
+    case "$CHOICE" in
+        1) launch_agy_full || true; read -rp "Appuie sur Entree pour continuer..." _ ;;
+        2) launch_claude_full || true; read -rp "Appuie sur Entree pour continuer..." _ ;;
+        3) nohup code --ozone-platform-hint=auto >/dev/null 2>&1 & echo "✓ VS Code lance."; sleep 1 ;;
+        4)
+            echo ""
+            /usr/local/bin/quick-llm status || true
+            echo ""
+            echo "  a) Demarrer Ollama   b) Arreter Ollama   c) Pull qwen2.5-coder:7b   d) Lancer Open WebUI"
+            read -rp "Action LLM > " LACT || true
+            case "${LACT:-}" in
+                a) /usr/local/bin/quick-llm start || true ;;
+                b) /usr/local/bin/quick-llm stop || true ;;
+                c) /usr/local/bin/quick-llm pull qwen2.5-coder:7b || true ;;
+                d) /usr/local/bin/quick-llm webui start || true ;;
+            esac
+            read -rp "Appuie sur Entree pour continuer..." _
+            ;;
+        5) install_npm_cli "@google/gemini-cli" "Gemini CLI" || true; read -rp "Appuie sur Entree..." _ ;;
+        6) install_npm_cli "@openai/codex" "Codex CLI" || true; read -rp "Appuie sur Entree..." _ ;;
+        7) install_paru || true; read -rp "Appuie sur Entree..." _ ;;
+        8) toggle_ai_sudo || true; read -rp "Appuie sur Entree..." _ ;;
+        9) /usr/local/bin/quick-doctor || true; read -rp "Appuie sur Entree..." _ ;;
+        q|Q) exit 0 ;;
+    esac
+done

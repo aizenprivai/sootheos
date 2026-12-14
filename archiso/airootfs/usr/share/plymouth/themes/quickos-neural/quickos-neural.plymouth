@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=QuickOS Neural
+Description=QuickOS AI — Neural Obsidian Orbital Boot Animation
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/quickos-neural
+ScriptFile=/usr/share/plymouth/themes/quickos-neural/quickos-neural.script

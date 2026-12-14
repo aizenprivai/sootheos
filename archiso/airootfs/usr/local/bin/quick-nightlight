@@ -1,0 +1,28 @@
+#!/bin/sh
+# QuickOS AI 6.0 — Night Light / Blue-Light Filter (Super+N)
+MY_UID="$(id -u)"
+
+case "${1:-toggle}" in
+    toggle)
+        if pgrep -u "$MY_UID" -x wlsunset >/dev/null 2>&1; then
+            pkill -u "$MY_UID" -x wlsunset
+            notify-send -t 2000 "Mode Nuit" "Filtre lumiere bleue desactive" 2>/dev/null || true
+        else
+            nohup wlsunset -t 4200 -T 6500 >/dev/null 2>&1 &
+            notify-send -t 2000 "Mode Nuit" "Filtre lumiere bleue active (4200K)" 2>/dev/null || true
+        fi
+        ;;
+    on)
+        pgrep -u "$MY_UID" -x wlsunset >/dev/null 2>&1 || nohup wlsunset -t 4200 -T 6500 >/dev/null 2>&1 &
+        ;;
+    off)
+        pkill -u "$MY_UID" -x wlsunset 2>/dev/null || true
+        ;;
+    status)
+        if pgrep -u "$MY_UID" -x wlsunset >/dev/null 2>&1; then
+            echo "on"
+        else
+            echo "off"
+        fi
+        ;;
+esac

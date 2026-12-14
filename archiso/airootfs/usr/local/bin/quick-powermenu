@@ -1,0 +1,21 @@
+#!/bin/sh
+# QuickOS AI 6.0 — Power Menu (Super+Escape)
+MY_UID="$(id -u)"
+if pgrep -u "$MY_UID" -x wlogout >/dev/null 2>&1; then
+    pkill -u "$MY_UID" -x wlogout
+    exit 0
+fi
+
+if command -v wlogout >/dev/null 2>&1; then
+    exec wlogout -b 5 -T 320 -B 320 -L 340 -R 340
+fi
+
+# Rofi fallback
+CHOICE="$(printf "Verrouiller\nVeille\nDeconnexion\nRedemarrer\nEteindre\n" | rofi -dmenu -i -p "Alimentation" -theme "$HOME/.config/rofi/powermenu.rasi")"
+case "$CHOICE" in
+    Verrouiller)  exec hyprlock --grace 2 ;;
+    Veille)       exec systemctl suspend ;;
+    Deconnexion)  loginctl terminate-user "$USER" ;;
+    Redemarrer)   exec systemctl reboot ;;
+    Eteindre)     exec systemctl poweroff ;;
+esac

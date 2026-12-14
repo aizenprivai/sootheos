@@ -1,110 +1,97 @@
-# SootheOS 5.1 — Ultimate Hyprland Edition
+# QuickOS AI 6.0 — AI-First Arch Linux Daily Driver
 
 ```text
-   ▄██████▄
- ▄██▀    ▀█▄   SootheOS 5.1 (Nordic Obsidian)
- ███▄          Debian Forky · Linux 7.3+ · Hyprland 0.57 (Lua)
-  ▀██████▄     Waybar · Rofi · SwayNC · Kitty · Starship
-       ▀███▄   Live + LUKS USB Persistence + Offline Installer
- ▀█▄    ▄██▀
-   ▀██████▀
-   ────────
+   ▄▄██████▄▄
+ ▄██▀      ▀██▄   QuickOS AI 6.0 (Neural Obsidian · Arch Linux)
+███   ✦      ███  linux + linux-lts · Hyprland 0.57+ (Lua) · Zsh
+███      ▄   ███  Btrfs + Snapper + grub-btrfs · Neural Plymouth Splash
+ ▀██▄   ▀██▄██▀   Antigravity · VS Code · Claude Code · Ollama · Docker
+   ▀▀██████▀▀▀██▄
+     ──────────▀
 ```
 
-A custom, reproducible **Debian Forky + Hyprland 0.57** Linux distribution crafted around the **Nordic Obsidian** design language — built for daily speed, portable encrypted USB persistence, AI workflows, and gaming smoothness.
+An **AI-first, crash-proof Arch Linux daily driver** built around the **Neural Obsidian** aesthetic — combining a custom **60 FPS Plymouth orbital boot animation**, native **Hyprland 0.57+ Lua**, **Btrfs + Snapper + `grub-btrfs`** automatic rollback snapshots, a custom extensible **`quick` CLI**, universal GPU support (**Intel + AMD + NVIDIA-open**), LUKS encrypted USB persistence, and a 5-step offline PC installer.
 
 Website: **https://aizenprivai.github.io/sootheos/**
 
-![SootheOS 5.1 Desktop](docs/assets/desktop.png)
+![QuickOS AI Desktop](docs/assets/desktop.png)
 
 ## Highlights
 
-- **Nordic Obsidian Desktop:** Native Hyprland 0.57 Lua config (`1px` Glacier hairlines, damped spring animations, Kawase blur), floating Waybar with `mpris` Now Playing, Raycast-style Rofi launcher (`Super`), 2×2 Wallpaper Gallery (`Super+W`), 1-click Wi-Fi picker (`Super+Shift+W`), draggable floating windows (`Gtk.HeaderBar` + `Super`/`Alt` + Left-Click), and flush matte-obsidian SwayNC Control Center (`Super+Space`).
-- **AI Power-User Tools:** Drop-down frosted AI Scratchpad (`Super+Shift+A`) + `soothe-ai` launcher for **Antigravity**, **Claude Code**, and optional local **Ollama** models.
-- **Smart Battery, Security & Terminal:** Manual (`Super+G`) + auto `<20%` battery Eco/Game Mode, `ufw` firewall enabled by default, `forky-security` + `forky-updates` APT sources, custom SootheOS Fastfetch ASCII logo, `starship`, `fzf`, `bat`, `zoxide`, `eza`, `neovim`, and full mouse Copy & Paste in Kitty.
-- **Gaming & Controllers:** `mangohud`, `gamescope`, `gamemode`, and `steam-devices` rules (Xbox, PlayStation, Switch).
-- **Live + Encrypted USB Persistence:** Hybrid UEFI + Legacy BIOS ISO with GRUB entries for Standard Live, **LUKS Encrypted Persistence** (`persistence-encryption=luks`), Unencrypted Persistence, `toram`, and `nomodeset`.
+- **Custom Neural Boot Animation (`quickos-neural`):** 60 FPS Plymouth boot splash with dual counter-rotating Glacier Ice & Neural Violet orbital rings, breathing geometric `Q` core, smooth progress sweep, and a frosted LUKS unlock dialog (preview anytime with `quick boot-preview`).
+- **AI-First Out of the Box:** Preinstalled **Firefox**, **VS Code (`code`)**, **Neovim**, **Kitty**, **Zsh** (`starship`, `zsh-autosuggestions`, `zsh-syntax-highlighting`), **Ollama**, **Docker + Compose**, `uv`, Python, Node.js, `gh`, `tmux`, `lazygit` — plus **QuickOS AI Hub** (`Super+A`) and frosted drop-down **AI Scratchpad** (`Super+Shift+A`) for **Google Antigravity**, **Claude Code**, **Gemini CLI**, **Codex CLI**, and **Open WebUI**.
+- **Unified Extensible `quick` CLI** *(also aliased as `soothe`)* with Zsh & Bash tab completion:
+  - `quick ai` / `quick ask "<prompt>"` / `quick llm [status|start|stop|pull|webui|gpu]` / `quick agent <agy|claude|code|gemini|codex>`
+  - `quick update` — pre-update Snapper snapshot + Arch news check + `pacman -Syu` + `paru -Sua` + `flatpak update` + `.pacnew` / reboot detection
+  - `quick snapshot [list|create|diff|rollback]` & `quick rollback` — instant Btrfs rollbacks
+  - `quick doctor` — system, GPU, Ollama, DNS, firewall, Wayland portal, and battery diagnostics
+  - `quick clean` — safe `paccache`, orphan preview, journal vacuum, and Flatpak cleanup
+  - `quick new-cmd <name>` — scaffolds your own personal `quick <name>` command inside `~/.config/quick/commands/`
+- **Crash-Proof Arch Daily Driver:** Full-disk install creates Btrfs subvolumes (`@`, `@home`, `@log`, `@pkg`, `@snapshots`) with **Snapper + `snap-pac` + `grub-btrfs`** bootable GRUB snapshots, dual kernels (`linux` + `linux-lts`), optional **LUKS2 full-disk encryption**, and Dual-Boot support (`os-prober` + GParted).
+- **Hyprland 0.57+ Pure Lua IPC & Safe-Graphics Fallback:** Zero legacy `hyprctl keyword`/`dispatch` calls; automatic `labwc` fallback under `nomodeset` with matching shortcuts and dedicated Labwc Waybar.
 
 ## Project Structure
 
-- `build.sh` — Reproducible Debian Forky + Hyprland 0.57 ISO builder (`mmdebstrap` + `zstd` SquashFS + `grub-mkrescue`, verified against `debian-archive-keyring`)
-- `overlay-hypr/` — Complete SootheOS 5.1 rootfs overlay (configs, scripts, wallpapers, custom Fastfetch logo, Polkit rules, GTK3/4 styling)
-- `docs/` — Full-bleed photographic GitHub Pages site
-- `.github/workflows/ci.yml` — ShellCheck, Python syntax, and JSON config validation CI
+- `build.sh` — Builds the hybrid UEFI + Legacy BIOS ISO natively on Arch (`sudo ./build.sh`), via Docker/Podman (`./build.sh --docker`) from any Linux/WSL2 host, and with optional prebuilt AUR packages (`--with-aur`).
+- `archiso/` — Complete `archiso` profile (`profiledef.sh`, `packages.x86_64`, `pacman.conf`, `grub/`, `syslinux/`, `airootfs/`).
+- `archiso/airootfs/usr/share/plymouth/themes/quickos-neural/` — Custom 60 FPS QuickOS Neural Plymouth boot animation.
+- `archiso/airootfs/usr/local/bin/quick*` — Master `quick` CLI, AI tools, desktop scripts, and offline Btrfs/Snapper/LUKS installer.
+- `.github/workflows/ci.yml` — Automated ShellCheck, Python compile, Lua 5.4 syntax, `.desktop`, JSON/JSONC/XML, Plymouth, and Hyprland 0.57 IPC verification.
 
-## Build from Source
+## Build the ISO
 
+### Option A — Native Arch Linux Host
 ```bash
-git clone https://github.com/aizenprivai/sootheos.git
+sudo pacman -S --needed archiso grub libisoburn dosfstools squashfs-tools git
+git clone -b arch-v6 https://github.com/aizenprivai/sootheos.git
 cd sootheos
-sudo ./build.sh
+sudo ./build.sh            # Standard ISO
+# sudo ./build.sh --with-aur  # Also prebuilds paru-bin + Bibata cursor into the ISO
 ```
 
-The bootable ISO and its checksum are written to:
-- `out/sootheos-5.1-hyprland-ultimate-amd64.iso`
-- `out/sootheos-5.1-hyprland-ultimate-amd64.iso.sha256`
-
-Verify checksum before flashing:
-
+### Option B — Any Linux / WSL2 Host via Docker or Podman
 ```bash
-cd out && sha256sum -c sootheos-5.1-hyprland-ultimate-amd64.iso.sha256
+git clone -b arch-v6 https://github.com/aizenprivai/sootheos.git
+cd sootheos
+./build.sh --docker
 ```
 
-## Install Permanently on a PC (SSD / NVMe / Dual-Boot)
+Output:
+- `out/quickos-ai-6.0-x86_64.iso`
+- `out/quickos-ai-6.0-x86_64.iso.sha256`
 
-SootheOS 5.1 includes a custom 5-step graphical installer (**Installer SootheOS 5.1 sur ce PC** — `soothe-install-gui`, or `soothe-install --cli` from a TTY):
-
-1. Boot from the SootheOS Live USB (UEFI or Legacy BIOS).
-2. Press `Super` and launch **Installer SootheOS 5.1 sur ce PC** (or open it from Settings).
-3. Choose **Dual-Boot (existing partition)** — with built-in GParted + automatic Windows/Linux detection via `os-prober` — or **Full Disk (automatic GPT/EFI or BIOS)**. Your Live USB drive is automatically excluded to prevent accidental wipes.
-4. Set your username, password, hostname, keyboard layout (AZERTY/QWERTY/etc.), and timezone.
-5. Reboot and remove the USB stick — the installer automatically deletes the passwordless `live` user, removes live-only `sudoers`/PAM relaxations, and installs GRUB.
-
-## Flash to USB with Encrypted Persistence (LUKS — Recommended)
-
-If you store AI tokens (Claude Code, Antigravity, SSH keys) or Wi-Fi credentials on your USB drive, encrypt the persistence partition with LUKS so a lost stick stays protected:
+## Flash to USB with LUKS Encrypted Persistence (Recommended)
 
 ```bash
-# 1. Verify your USB device name with lsblk, then replace /dev/sdX
-sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+# 1. Verify your USB device with lsblk, then replace /dev/sdX
+sudo dd if=out/quickos-ai-6.0-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
 sudo sgdisk -e /dev/sdX
-sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/sdX
+sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:QUICKOS_PERSIST /dev/sdX
 sudo partprobe /dev/sdX
 
-# 2. Encrypt partition 5 with LUKS and configure live-boot persistence
-sudo cryptsetup luksFormat --label persistence /dev/sdX5
-sudo cryptsetup open /dev/sdX5 soothe-persist
-sudo mkfs.ext4 -F -L persistence /dev/mapper/soothe-persist
-sudo mount /dev/mapper/soothe-persist /mnt
-echo '/ union' | sudo tee /mnt/persistence.conf
-sudo umount /mnt
-sudo cryptsetup close soothe-persist
+# 2. Encrypt the new persistence partition (check its number with lsblk, e.g. /dev/sdX3)
+sudo cryptsetup luksFormat --type luks2 --label QUICKOS_PERSIST /dev/sdX3
+sudo cryptsetup open /dev/sdX3 quickos_persist
+sudo mkfs.ext4 -F -L QUICKOS_PERSIST /dev/mapper/quickos_persist
+sudo cryptsetup close quickos_persist
 ```
 
-Then boot from USB and choose **Mode Persistant Chiffré (LUKS)** in GRUB.
-
-*(For unencrypted persistence, skip `cryptsetup` and run `mkfs.ext4 -F -L persistence /dev/sdX5` directly, then choose **Mode Persistant (Non chiffré)** in GRUB.)*
+Boot from USB and select **Mode Persistant Chiffre (LUKS)** — Plymouth will prompt for your passphrase inside the Neural Obsidian lock screen.
 
 ## Testing in QEMU (UEFI & Legacy BIOS)
 
 ```bash
 # UEFI mode
-qemu-system-x86_64 -enable-kvm -cpu host -m 4G -smp 4 \
-  -bios /usr/share/ovmf/OVMF.fd \
+qemu-system-x86_64 -enable-kvm -cpu host -m 6G -smp 4 \
+  -bios /usr/share/edk2/x64/OVMF.4m.fd \
   -device virtio-vga-gl -display gtk,gl=on \
-  -cdrom out/sootheos-5.1-hyprland-ultimate-amd64.iso
+  -cdrom out/quickos-ai-6.0-x86_64.iso
 
 # Legacy BIOS mode
-qemu-system-x86_64 -enable-kvm -cpu host -m 4G -smp 4 \
+qemu-system-x86_64 -enable-kvm -cpu host -m 6G -smp 4 \
   -device virtio-vga-gl -display gtk,gl=on \
-  -cdrom out/sootheos-5.1-hyprland-ultimate-amd64.iso
+  -cdrom out/quickos-ai-6.0-x86_64.iso
 ```
-
-## Security Notes
-
-- The Live session boots passwordless (`live` user + `NOPASSWD` sudo) for quick testing and recovery.
-- Running the guided installer (`soothe-install`) deletes the `live` user, removes `/etc/sudoers.d/soothe-live` and `/etc/pam.d/hyprlock` `nullok`, tightens Polkit to `netdev` Wi-Fi management only, and configures a standard password-protected user account.
-- For portable USB daily use with AI logins, always use the **LUKS encrypted persistence** mode above.
 
 ## License
 

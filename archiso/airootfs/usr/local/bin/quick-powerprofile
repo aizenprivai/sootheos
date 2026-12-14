@@ -1,0 +1,23 @@
+#!/bin/sh
+# QuickOS AI 6.0 — Power Profile Switcher
+MY_UID="$(id -u)"
+CURRENT="$(powerprofilesctl get 2>/dev/null || echo balanced)"
+
+case "${1:-cycle}" in
+    cycle)
+        case "$CURRENT" in
+            power-saver) NEXT="balanced" ;;
+            balanced)    NEXT="performance" ;;
+            *)           NEXT="power-saver" ;;
+        esac
+        if ! powerprofilesctl set "$NEXT" 2>/dev/null; then
+            NEXT="balanced"
+            powerprofilesctl set "$NEXT" 2>/dev/null || true
+        fi
+        pkill -u "$MY_UID" -RTMIN+9 waybar 2>/dev/null || true
+        notify-send -t 2000 "Profil d'energie" "Actif : ${NEXT}" 2>/dev/null || true
+        ;;
+    status)
+        printf '%s\n' "$CURRENT"
+        ;;
+esac

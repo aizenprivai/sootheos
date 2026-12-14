@@ -1,0 +1,14 @@
+#!/bin/sh
+# QuickOS AI 6.0 — Waybar Neural AI Status Pill (JSON output)
+
+if systemctl is-active --quiet ollama.service 2>/dev/null; then
+    ACTIVE="$(ollama ps 2>/dev/null | awk 'NR==2 {print $1; exit}' || true)"
+    if [ -n "$ACTIVE" ]; then
+        MODEL_SHORT="$(printf '%s' "$ACTIVE" | cut -c1-16)"
+        printf '{"text": "✦ %s", "tooltip": "QuickOS Neural actif — Modele charge : %s\\nClic gauche : AI Hub | Clic droit : Stop Ollama", "class": "active"}\n' "$MODEL_SHORT" "$ACTIVE"
+    else
+        printf '{"text": "✦ AI", "tooltip": "QuickOS Neural pret (Ollama actif)\\nClic gauche : AI Hub | Clic droit : Stop Ollama", "class": "ready"}\n'
+    fi
+else
+    printf '{"text": "✦ AI", "tooltip": "QuickOS AI Hub (Ollama en veille)\\nClic gauche : AI Hub | Clic droit : Demarrer Ollama", "class": "idle"}\n'
+fi

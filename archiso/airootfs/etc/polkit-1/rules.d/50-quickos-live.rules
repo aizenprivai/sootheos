@@ -1,0 +1,14 @@
+// QuickOS AI 6.0 — Live Polkit rules (strictly tightened on PC install)
+// Enforces subject.active && subject.local so remote SSH sessions cannot bypass auth.
+polkit.addRule(function(action, subject) {
+    if (!subject.active || !subject.local) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (subject.user === "live") {
+        return polkit.Result.YES;
+    }
+    if (subject.isInGroup("network") &&
+        action.id.indexOf("org.freedesktop.NetworkManager.") === 0) {
+        return polkit.Result.YES;
+    }
+});

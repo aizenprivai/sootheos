@@ -1,0 +1,95 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin-top": 6,
+  "margin-left": 10,
+  "margin-right": 10,
+  "spacing": 6,
+  "modules-left": [
+    "custom/launcher",
+    "hyprland/workspaces",
+    "hyprland/window",
+    "mpris"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "custom/ai",
+    "custom/gamemode",
+    "network",
+    "pulseaudio",
+    "battery",
+    "custom/notifications",
+    "custom/power"
+  ],
+  "custom/launcher": {
+    "format": "✦",
+    "tooltip-format": "QuickOS AI Launcher (Super)",
+    "on-click": "/usr/local/bin/quick-launcher"
+  },
+  "hyprland/workspaces": {
+    "format": "{id}",
+    "on-click": "activate",
+    "persistent-workspaces": { "*": 4 }
+  },
+  "hyprland/window": {
+    "max-length": 36,
+    "separate-outputs": true
+  },
+  "mpris": {
+    "format": "{player_icon} {title}",
+    "max-length": 28,
+    "player-icons": { "default": "" }
+  },
+  "clock": {
+    "format": "{:%a %d %b  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  "custom/ai": {
+    "exec": "/usr/local/bin/quick-waybar-ai",
+    "return-type": "json",
+    "interval": 10,
+    "signal": 11,
+    "on-click": "/usr/local/bin/quick-ai-scratchpad",
+    "on-click-right": "/usr/local/bin/quick-llm toggle"
+  },
+  "custom/gamemode": {
+    "exec": "/usr/local/bin/quick-gamemode status-quiet",
+    "return-type": "json",
+    "hide-empty-text": true,
+    "interval": 15,
+    "signal": 10,
+    "on-click": "/usr/local/bin/quick-gamemode toggle"
+  },
+  "network": {
+    "format-wifi": "󰖩 {essid}",
+    "format-ethernet": "󰈀 Eth",
+    "format-disconnected": "󰖪 Hors ligne",
+    "max-length": 18,
+    "on-click": "/usr/local/bin/quick-wifi"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 Muet",
+    "format-icons": { "default": ["", "", ""] },
+    "on-click": "pavucontrol"
+  },
+  "battery": {
+    "states": { "warning": 25, "critical": 15 },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
+  },
+  "custom/notifications": {
+    "format": "󰂚",
+    "tooltip-format": "Centre de controle (Super+Space)",
+    "on-click": "swaync-client -t -sw"
+  },
+  "custom/power": {
+    "format": "⏻",
+    "tooltip-format": "Alimentation (Super+Escape)",
+    "on-click": "/usr/local/bin/quick-powermenu"
+  }
+}

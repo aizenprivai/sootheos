@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Boutique QuickOS AI
+Comment=Applications Pacman, AUR (paru), Flathub & Outils IA
+Exec=/usr/local/bin/quick-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;

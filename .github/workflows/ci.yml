@@ -1,61 +1,93 @@
-name: CI — Lint & Validate SootheOS
+name: QuickOS AI 6.0 CI
 
 on:
   push:
-    branches: ["main"]
+    branches: [main, arch-v6]
   pull_request:
 
-permissions:
-  contents: read
-
 jobs:
-  lint:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Run ShellCheck on build.sh and all shell scripts
+      - name: Install validators
         run: |
-          shellcheck -x build.sh
-          for f in overlay-hypr/usr/local/bin/soothe-* overlay-hypr/etc/skel/.config/labwc/autostart; do
+          sudo apt-get update
+          sudo apt-get install -y shellcheck lua5.4 desktop-file-utils libxml2-utils
+
+      - name: ShellCheck all shell scripts (including customize_airootfs & profiledef)
+        run: |
+          shellcheck -x build.sh archiso/profiledef.sh archiso/airootfs/root/customize_airootfs.sh archiso/airootfs/etc/skel/.config/labwc/autostart
+          for f in archiso/airootfs/usr/local/bin/*; do
             [ -f "$f" ] || continue
-            head_line="$(head -n 1 "$f")"
-            case "$head_line" in
-              *bash*|*/sh|*" sh")
-                echo "Checking $f"
-                shellcheck "$f"
-                ;;
-            esac
+            head -n1 "$f" | grep -qE '^#!.*(bash|sh)$' && shellcheck "$f"
           done
 
-      - name: Validate Python scripts (without polluting overlay with __pycache__)
+      - name: Python syntax check
         run: |
-          python3 - <<'PY'
-          import glob, py_compile, tempfile, os
-          with tempfile.TemporaryDirectory() as td:
-              for path in sorted(glob.glob("overlay-hypr/usr/local/bin/soothe-*")):
-                  with open(path, encoding="utf-8") as f:
-                      first = f.readline()
-                  if "python" in first:
-                      out = os.path.join(td, os.path.basename(path) + ".pyc")
-                      py_compile.compile(path, cfile=out, doraise=True)
-                      print("OK:", path)
-          PY
+          for f in archiso/airootfs/usr/local/bin/*; do
+            [ -f "$f" ] || continue
+            head -n1 "$f" | grep -q 'python3' && python3 -c "import sys; compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec')" "$f"
+          done
 
-      - name: Validate JSON / JSONC configs
+      - name: Lua syntax check (Hyprland 0.57+ config)
+        run: luac5.4 -p archiso/airootfs/etc/skel/.config/hypr/hyprland.lua
+
+      - name: Validate .desktop entries
+        run: desktop-file-validate archiso/airootfs/usr/share/applications/*.desktop
+
+      - name: Validate JSON, JSONC, XML, Plymouth & archiso integrity
         run: |
           python3 - <<'PY'
-          import json, re
-          for p in [
-              "overlay-hypr/etc/skel/.config/waybar/config.jsonc",
-              "overlay-hypr/etc/skel/.config/swaync/config.json",
-              "overlay-hypr/etc/skel/.config/fastfetch/config.jsonc",
-          ]:
-              txt = open(p, encoding="utf-8").read()
-              # Strip /* */ and full-line // comments for JSONC compatibility
-              txt = re.sub(r"/\*.*?\*/", "", txt, flags=re.S)
-              txt = re.sub(r"(?m)^\s*//.*$", "", txt)
-              json.loads(txt)
-              print("OK:", p)
+          import json, os, re, xml.etree.ElementTree as ET
+
+          def strip_jsonc(s):
+              # Strip // and /* */ comments only outside JSON string literals
+              pattern = r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/'
+              return re.sub(pattern, lambda m: m.group(1) or "", s, flags=re.S)
+
+          for path in (
+              "archiso/airootfs/etc/skel/.config/waybar/config.jsonc",
+              "archiso/airootfs/etc/skel/.config/waybar/config-labwc.jsonc",
+              "archiso/airootfs/etc/skel/.config/fastfetch/config.jsonc",
+              "archiso/airootfs/etc/skel/.config/swaync/config.json",
+          ):
+              json.loads(strip_jsonc(open(path, encoding="utf-8").read()))
+
+          for path in (
+              "archiso/airootfs/etc/skel/.config/labwc/rc.xml",
+              "archiso/airootfs/etc/skel/.config/labwc/menu.xml",
+          ):
+              ET.parse(path)
+
+          # Verify every /usr/local/bin entry in profiledef.sh exists
+          pdef = open("archiso/profiledef.sh", encoding="utf-8").read()
+          for m in re.finditer(r'\["(/usr/local/bin/[^"]+)"\]', pdef):
+              rel = "archiso/airootfs" + m.group(1)
+              assert os.path.isfile(rel), f"Missing binary declared in profiledef.sh: {rel}"
+
+          # Verify zero legacy hyprctl keyword / plain-text hyprctl dispatch calls
+          for root, _, files in os.walk("archiso/airootfs"):
+              for fn in files:
+                  fp = os.path.join(root, fn)
+                  if fn.endswith((".png", ".jpg")):
+                      continue
+                  txt = open(fp, encoding="utf-8", errors="ignore").read()
+                  assert "hyprctl keyword" not in txt, f"Legacy hyprctl keyword found in {fp}"
+                  assert "hyprctl --batch" not in txt, f"Legacy hyprctl --batch keyword found in {fp}"
+                  for line in txt.splitlines():
+                      s = line.strip()
+                      if s.startswith(("#", "--", "//")):
+                          continue
+                      if "hyprctl dispatch" in s and "hl.dsp." not in s:
+                          raise AssertionError(f"Legacy non-Lua hyprctl dispatch in {fp}: {line}")
+
+          # Verify Plymouth Neural sprites exist
+          pdir = "archiso/airootfs/usr/share/plymouth/themes/quickos-neural"
+          for asset in ("quickos-neural.plymouth", "quickos-neural.script", "bg-glow.png", "ring-outer.png", "ring-inner.png", "core-logo.png", "bar-track.png", "bar-fill.png", "lock-box.png", "bullet.png"):
+              assert os.path.isfile(os.path.join(pdir, asset)), f"Missing Plymouth asset: {asset}"
+
+          print("All QuickOS AI 6.0 config, archiso, Plymouth, and Hyprland 0.57 checks passed!")
           PY

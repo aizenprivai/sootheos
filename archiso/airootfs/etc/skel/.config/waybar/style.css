@@ -1,0 +1,78 @@
+/* QuickOS AI 6.0 — Neural Obsidian Floating Waybar */
+* {
+  font-family: "Inter", "JetBrainsMono Nerd Font", "Font Awesome 6 Free", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(9, 10, 15, 0.78);
+  color: #e2e8f0;
+  border: 1px solid rgba(158, 192, 230, 0.22);
+  border-radius: 12px;
+}
+
+#custom-launcher {
+  color: #a78bfa;
+  font-weight: 700;
+  padding: 0 12px;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  margin: 4px 2px;
+  color: #94a3b8;
+  border-radius: 7px;
+  background: transparent;
+}
+
+#workspaces button.active {
+  color: #090a0f;
+  background: #9ec0e6;
+  font-weight: 700;
+}
+
+#window, #mpris, #clock, #network, #pulseaudio, #battery, #custom-notifications, #custom-power, #custom-gamemode, #custom-ai {
+  padding: 0 9px;
+  margin: 4px 1px;
+  border-radius: 7px;
+}
+
+#clock {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+#custom-ai {
+  color: #c4b5fd;
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  font-weight: 600;
+}
+
+#custom-ai.active {
+  color: #ffffff;
+  background: rgba(124, 58, 237, 0.48);
+  border: 1px solid #a78bfa;
+}
+
+#custom-gamemode.active {
+  color: #090a0f;
+  background: #9ec0e6;
+  font-weight: 700;
+}
+
+#custom-gamemode.inactive {
+  padding: 0;
+  margin: 0;
+}
+
+#custom-power {
+  color: #fca5a5;
+  padding-right: 12px;
+}
+
+#battery.critical {
+  color: #f87171;
+}

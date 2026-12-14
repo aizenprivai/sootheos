@@ -1,15 +1,9 @@
-# Built ISO images & large artifacts
 out/
+work/
+build-work/
 *.iso
 *.sha256
-*.squashfs
-
-# Legacy overlays from earlier experiments
-overlay/
-overlay-plasma/
-
-# Editor / Python / OS clutter
+*.log
 __pycache__/
 *.pyc
 .DS_Store
-*~

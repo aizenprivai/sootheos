@@ -1,6 +1,0 @@
-# SootheOS - Clavier AZERTY français par défaut (console + X11/Wayland)
-XKBMODEL="pc105"
-XKBLAYOUT="fr"
-XKBVARIANT=""
-XKBOPTIONS=""
-BACKSPACE="guess"

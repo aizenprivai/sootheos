@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Installer QuickOS AI 6.0 sur ce PC
+Comment=Installateur offline Btrfs+Snapper, LUKS2 et Dual-Boot
+Exec=/usr/local/bin/quick-install-gui
+Icon=drive-harddisk
+Terminal=false
+Categories=System;

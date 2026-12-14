@@ -1,4 +1,4 @@
-/* SootheOS 5.1 — Full-Bleed Photographic Showcase */
+/* QuickOS AI 6.0 — Full-Bleed Photographic Showcase */
 
 /* Self-hosted fonts (SIL OFL 1.1, see assets/fonts/LICENSE-*.txt): no third-party requests */
 @font-face {
@@ -42,9 +42,9 @@
   --surface: #0a0a0c;
   --ink: #f5f5f7;
   --ink-muted: #a1a1aa;
-  --ink-dim: #6e6e77;
+  --ink-dim: #9494a0;
   --rule: rgba(255, 255, 255, 0.12);
-  --font: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", sans-serif;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -80,6 +80,10 @@ img {
 :focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 72px;
 }
 
 /* Minimal translucent top bar (floats directly over photography) */

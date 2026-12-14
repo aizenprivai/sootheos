@@ -1,0 +1,473 @@
+#!/usr/bin/env python3
+"""QuickOS AI 6.0 — 5-Step Offline Arch PC Installer GUI (GTK3)
+Features:
+  - Protects Live USB disks even under copytoram
+  - Excludes MBR extended partition containers (<= 2 MiB)
+  - Full Disk (Btrfs + Snapper + grub-btrfs + optional LUKS2) or Dual-Boot + GParted
+  - Supports sudo -n with automatic pkexec fallback & clean BrokenPipeError handling
+"""
+import json
+import os
+import re
+import subprocess
+import threading
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib  # noqa: E402
+
+CSS = b"""
+window, .background { background-color: #0d0f17; color: #e2e8f0; }
+headerbar { background: #111420; border-bottom: 1px solid rgba(158, 192, 230, 0.24); }
+.card { background-color: #141826; border: 1px solid rgba(158, 192, 230, 0.16); border-radius: 12px; padding: 14px; }
+.title { font-weight: 700; font-size: 16px; color: #9ec0e6; }
+.warn { color: #fca5a5; font-weight: 600; }
+button { background-image: none; background-color: #1c2235; color: #e2e8f0; border: 1px solid rgba(158, 192, 230, 0.25); border-radius: 8px; padding: 8px 16px; }
+button.accent { background-color: #6d28d9; border-color: #a78bfa; color: #ffffff; font-weight: 700; }
+button.danger { background-color: #991b1b; border-color: #f87171; color: #ffffff; font-weight: 700; }
+"""
+
+KEYBOARDS = [
+    ("fr", "", "Francais (AZERTY)"),
+    ("us", "", "English (US QWERTY)"),
+    ("be", "", "Francais Belgique (AZERTY)"),
+    ("ch", "fr", "Francais Suisse (QWERTZ)"),
+    ("ca", "fr", "Francais Canada (QWERTY)"),
+    ("de", "", "Deutsch (QWERTZ)"),
+    ("es", "", "Espanol (QWERTY)"),
+    ("gb", "", "English UK (QWERTY)"),
+]
+
+
+def ancestor_disk(dev: str) -> str:
+    if not dev or not dev.startswith("/dev/"):
+        return ""
+    cur = os.path.realpath(dev)
+    for _ in range(8):
+        p = subprocess.run(["lsblk", "-no", "TYPE,PKNAME", cur], text=True, capture_output=True)
+        if p.returncode != 0 or not p.stdout.strip():
+            break
+        parts = p.stdout.strip().splitlines()[0].split()
+        if parts[0] == "disk":
+            return cur
+        if len(parts) < 2:
+            break
+        cur = f"/dev/{parts[1]}"
+    return cur
+
+
+def detect_live_disks() -> set:
+    live = set()
+    if os.path.isfile("/run/quickos-live-disk"):
+        val = open("/run/quickos-live-disk", encoding="utf-8").read().strip()
+        if val:
+            live.add(ancestor_disk(val) or val)
+    for mp in ("/run/archiso/bootmnt", "/run/archiso/cowspace"):
+        p = subprocess.run(["findmnt", "-n", "-f", "-o", "SOURCE", mp], text=True, capture_output=True)
+        src = p.stdout.strip().split("[")[0]
+        if src.startswith("/dev/"):
+            d = ancestor_disk(src)
+            if d:
+                live.add(d)
+    p = subprocess.run(["blkid", "-L", "QUICKOS_AI_60"], text=True, capture_output=True)
+    if p.returncode == 0 and p.stdout.strip():
+        d = ancestor_disk(p.stdout.strip())
+        if d:
+            live.add(d)
+    return live
+
+
+def list_disks(live_disks: set):
+    out = []
+    p = subprocess.run(["lsblk", "-dnpo", "NAME,SIZE,MODEL,TYPE"], text=True, capture_output=True)
+    for line in p.stdout.splitlines():
+        cols = line.split(None, 3)
+        if len(cols) >= 3 and cols[-1] == "disk":
+            dev, size = cols[0], cols[1]
+            model = cols[2] if len(cols) == 4 else ""
+            if dev in live_disks or dev.startswith("/dev/zram") or dev.startswith("/dev/loop"):
+                continue
+            out.append((dev, f"{dev}  ({size})  {model}".strip()))
+    return out
+
+
+def list_partitions(live_disks: set):
+    roots, efis = [], []
+    p = subprocess.run(["lsblk", "-rnpo", "NAME,SIZE,FSTYPE,PARTTYPE,PTTYPE,TYPE", "-b"], text=True, capture_output=True)
+    for line in p.stdout.splitlines():
+        cols = line.split()
+        if len(cols) < 6 or cols[-1] != "part":
+            continue
+        dev, size_b_s, fstype, parttype, pttype = cols[0], cols[1], cols[2], cols[3].lower(), cols[4]
+        if ancestor_disk(dev) in live_disks:
+            continue
+        size_b = int(size_b_s) if size_b_s.isdigit() else 0
+        # Exclude MBR extended containers (<= 2 MiB or DOS extended type)
+        if pttype == "dos" and parttype in ("0x5", "0xf", "0x85"):
+            continue
+        if size_b <= 2 * 1024 * 1024:
+            continue
+        gb = f"{size_b / (1024**3):.1f} Go"
+        label = f"{dev}  ({gb}, {fstype or 'non formate'})"
+        if fstype == "vfat" and size_b <= 2 * 1024**3:
+            efis.append((dev, label))
+        elif size_b >= 8 * 1024**3:
+            roots.append((dev, label))
+    return roots, efis
+
+
+def run_privileged_gui(cmd):
+    if subprocess.run(["sudo", "-n", "true"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+        subprocess.Popen(["sudo", "-E", *cmd], start_new_session=True)
+    else:
+        env_args = [
+            f"{k}={os.environ[k]}"
+            for k in ("DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "XAUTHORITY")
+            if k in os.environ
+        ]
+        subprocess.Popen(["pkexec", "env", *env_args, *cmd], start_new_session=True)
+
+
+class InstallerWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Installer QuickOS AI 6.0 sur ce PC")
+        self.set_default_size(800, 580)
+        self.set_position(Gtk.WindowPosition.CENTER)
+
+        hb = Gtk.HeaderBar()
+        hb.set_show_close_button(True)
+        hb.set_title("Installer QuickOS AI 6.0")
+        hb.set_subtitle("Arch Linux · Btrfs + Snapper + grub-btrfs · Hors-ligne")
+        self.set_titlebar(hb)
+
+        self.live_disks = detect_live_disks()
+        self.is_efi = os.path.isdir("/sys/firmware/efi")
+        self.disks = []
+        self.root_parts = []
+        self.efi_parts = []
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        outer.set_margin_top(16)
+        outer.set_margin_bottom(16)
+        outer.set_margin_start(20)
+        outer.set_margin_end(20)
+        self.add(outer)
+
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        outer.pack_start(self.stack, True, True, 0)
+
+        self.build_page_mode()
+        self.build_page_target()
+        self.build_page_user()
+        self.build_page_confirm()
+        self.build_page_progress()
+
+        nav = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.btn_back = Gtk.Button(label="← Precedent")
+        self.btn_back.connect("clicked", self.on_back)
+        self.btn_next = Gtk.Button(label="Suivant →")
+        self.btn_next.get_style_context().add_class("accent")
+        self.btn_next.connect("clicked", self.on_next)
+        nav.pack_start(self.btn_back, False, False, 0)
+        nav.pack_end(self.btn_next, False, False, 0)
+        outer.pack_end(nav, False, False, 0)
+
+        self.step = 0
+        self.pages = ["mode", "target", "user", "confirm", "progress"]
+        self.refresh_storage()
+        self.sync_nav()
+
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+    def build_page_mode(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        lbl = Gtk.Label(label="Etape 1/5 — Choisir le mode d'installation")
+        lbl.get_style_context().add_class("title")
+        lbl.set_halign(Gtk.Align.START)
+        box.pack_start(lbl, False, False, 0)
+
+        boot_mode = "UEFI" if self.is_efi else "Legacy BIOS"
+        info = Gtk.Label(label=f"Mode de demarrage detecte : {boot_mode}  |  Cle USB Live automatiquement protegee.")
+        info.set_halign(Gtk.Align.START)
+        box.pack_start(info, False, False, 0)
+
+        self.rb_full = Gtk.RadioButton.new_with_label(None, "Disque complet (Recommande) — Btrfs + Snapper (snapshots rollback GRUB) + LUKS2 optionnel")
+        self.rb_dual = Gtk.RadioButton.new_with_label_from_widget(self.rb_full, "Dual-Boot (partition existante) — Conserve Windows / autres OS via os-prober")
+        box.pack_start(self.rb_full, False, False, 4)
+        box.pack_start(self.rb_dual, False, False, 4)
+
+        fs_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        fs_row.pack_start(Gtk.Label(label="Systeme de fichiers :"), False, False, 0)
+        self.fs_combo = Gtk.ComboBoxText()
+        self.fs_combo.append_text("btrfs — Recommande (Snapshots Snapper automatiques)")
+        self.fs_combo.append_text("ext4 — Classique (sans snapshots)")
+        self.fs_combo.set_active(0)
+        fs_row.pack_start(self.fs_combo, True, True, 0)
+        box.pack_start(fs_row, False, False, 6)
+
+        self.chk_luks = Gtk.CheckButton(label="Activer le chiffrement complet LUKS2 (Disque complet uniquement)")
+        box.pack_start(self.chk_luks, False, False, 4)
+        self.ent_luks = Gtk.Entry()
+        self.ent_luks.set_visibility(False)
+        self.ent_luks.set_placeholder_text("Mot de passe de chiffrement LUKS2 (si active)...")
+        box.pack_start(self.ent_luks, False, False, 2)
+
+        self.stack.add_named(box, "mode")
+
+    def build_page_target(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        lbl = Gtk.Label(label="Etape 2/5 — Disque ou partition cible")
+        lbl.get_style_context().add_class("title")
+        lbl.set_halign(Gtk.Align.START)
+        box.pack_start(lbl, False, False, 0)
+
+        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        btn_ref = Gtk.Button(label="Actualiser les disques")
+        btn_ref.connect("clicked", lambda _w: self.refresh_storage())
+        btn_gp = Gtk.Button(label="Ouvrir GParted")
+        btn_gp.connect("clicked", lambda _w: run_privileged_gui(["gparted"]))
+        bar.pack_start(btn_ref, False, False, 0)
+        bar.pack_start(btn_gp, False, False, 0)
+        box.pack_start(bar, False, False, 0)
+
+        box.pack_start(Gtk.Label(label="Disque cible (Mode Disque complet) :", xalign=0), False, False, 0)
+        self.disk_combo = Gtk.ComboBoxText()
+        box.pack_start(self.disk_combo, False, False, 0)
+
+        box.pack_start(Gtk.Label(label="Partition racine (Mode Dual-Boot, >= 8 Go) :", xalign=0), False, False, 0)
+        self.part_combo = Gtk.ComboBoxText()
+        box.pack_start(self.part_combo, False, False, 0)
+
+        box.pack_start(Gtk.Label(label="Partition EFI existante (Mode Dual-Boot UEFI) :", xalign=0), False, False, 0)
+        self.efi_combo = Gtk.ComboBoxText()
+        box.pack_start(self.efi_combo, False, False, 0)
+
+        self.stack.add_named(box, "target")
+
+    def build_page_user(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        lbl = Gtk.Label(label="Etape 3/5 — Compte utilisateur & regionalisation")
+        lbl.get_style_context().add_class("title")
+        lbl.set_halign(Gtk.Align.START)
+        box.pack_start(lbl, False, False, 0)
+
+        self.ent_user = Gtk.Entry()
+        self.ent_user.set_placeholder_text("Nom d'utilisateur (ex: alex)")
+        self.ent_pass = Gtk.Entry()
+        self.ent_pass.set_visibility(False)
+        self.ent_pass.set_placeholder_text("Mot de passe")
+        self.ent_pass2 = Gtk.Entry()
+        self.ent_pass2.set_visibility(False)
+        self.ent_pass2.set_placeholder_text("Confirmer le mot de passe")
+        self.ent_host = Gtk.Entry()
+        self.ent_host.set_text("quickos")
+        self.ent_tz = Gtk.Entry()
+        self.ent_tz.set_text("Europe/Paris")
+
+        self.kb_combo = Gtk.ComboBoxText()
+        for _, _, label in KEYBOARDS:
+            self.kb_combo.append_text(label)
+        self.kb_combo.set_active(0)
+
+        self.chk_autologin = Gtk.CheckButton(label="Connexion automatique au demarrage (deconseille sur PC portable)")
+
+        for title, w in [
+            ("Utilisateur :", self.ent_user),
+            ("Mot de passe :", self.ent_pass),
+            ("Confirmation :", self.ent_pass2),
+            ("Nom d'hote :", self.ent_host),
+            ("Clavier :", self.kb_combo),
+            ("Fuseau horaire :", self.ent_tz),
+        ]:
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            l = Gtk.Label(label=title, xalign=0)
+            l.set_size_request(140, -1)
+            row.pack_start(l, False, False, 0)
+            row.pack_start(w, True, True, 0)
+            box.pack_start(row, False, False, 0)
+
+        box.pack_start(self.chk_autologin, False, False, 4)
+        self.stack.add_named(box, "user")
+
+    def build_page_confirm(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        lbl = Gtk.Label(label="Etape 4/5 — Verification avant installation")
+        lbl.get_style_context().add_class("title")
+        lbl.set_halign(Gtk.Align.START)
+        box.pack_start(lbl, False, False, 0)
+
+        self.summary_lbl = Gtk.Label(xalign=0, yalign=0)
+        self.summary_lbl.set_line_wrap(True)
+        box.pack_start(self.summary_lbl, True, True, 0)
+
+        w = Gtk.Label(label="ATTENTION : la cible selectionnee sera formatee definitivement.", xalign=0)
+        w.get_style_context().add_class("warn")
+        box.pack_end(w, False, False, 0)
+        self.stack.add_named(box, "confirm")
+
+    def build_page_progress(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        lbl = Gtk.Label(label="Etape 5/5 — Installation de QuickOS AI 6.0")
+        lbl.get_style_context().add_class("title")
+        lbl.set_halign(Gtk.Align.START)
+        box.pack_start(lbl, False, False, 0)
+
+        self.prog_bar = Gtk.ProgressBar()
+        self.prog_bar.set_show_text(True)
+        box.pack_start(self.prog_bar, False, False, 0)
+
+        self.status_lbl = Gtk.Label(label="Preparation...", xalign=0)
+        box.pack_start(self.status_lbl, False, False, 0)
+
+        sw = Gtk.ScrolledWindow()
+        self.log_view = Gtk.TextView()
+        self.log_view.set_editable(False)
+        sw.add(self.log_view)
+        box.pack_start(sw, True, True, 0)
+        self.stack.add_named(box, "progress")
+
+    def refresh_storage(self):
+        self.disks = list_disks(self.live_disks)
+        self.root_parts, self.efi_parts = list_partitions(self.live_disks)
+        for combo, items in (
+            (self.disk_combo, self.disks),
+            (self.part_combo, self.root_parts),
+            (self.efi_combo, self.efi_parts),
+        ):
+            combo.remove_all()
+            for _, label in items:
+                combo.append_text(label)
+            if items:
+                combo.set_active(0)
+
+    def show_err(self, msg: str):
+        d = Gtk.MessageDialog(transient_for=self, flags=0, message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.OK, text=msg)
+        d.run()
+        d.destroy()
+
+    def build_payload(self) -> dict:
+        mode = "full" if self.rb_full.get_active() else "dual"
+        fs = "btrfs" if self.fs_combo.get_active() == 0 else "ext4"
+        kb_idx = max(0, self.kb_combo.get_active())
+        kb_layout, kb_variant, _ = KEYBOARDS[kb_idx]
+        payload = {
+            "mode": mode,
+            "filesystem": fs,
+            "use_luks": bool(self.chk_luks.get_active()) and mode == "full",
+            "luks_password": self.ent_luks.get_text(),
+            "username": self.ent_user.get_text().strip(),
+            "password": self.ent_pass.get_text(),
+            "hostname": self.ent_host.get_text().strip() or "quickos",
+            "kb_layout": kb_layout,
+            "kb_variant": kb_variant,
+            "timezone": self.ent_tz.get_text().strip() or "Europe/Paris",
+            "autologin": bool(self.chk_autologin.get_active()),
+            "enable_os_prober": True,
+        }
+        if mode == "full":
+            idx = self.disk_combo.get_active()
+            payload["disk"] = self.disks[idx][0] if 0 <= idx < len(self.disks) else ""
+        else:
+            ridx = self.part_combo.get_active()
+            eidx = self.efi_combo.get_active()
+            payload["root_part"] = self.root_parts[ridx][0] if 0 <= ridx < len(self.root_parts) else ""
+            payload["efi_part"] = self.efi_parts[eidx][0] if 0 <= eidx < len(self.efi_parts) else ""
+        return payload
+
+    def sync_nav(self):
+        self.stack.set_visible_child_name(self.pages[self.step])
+        self.btn_back.set_sensitive(0 < self.step < 4)
+        self.btn_next.set_sensitive(self.step < 4)
+        self.btn_next.set_label("Installer maintenant" if self.step == 3 else "Suivant →")
+
+    def on_back(self, _btn):
+        if self.step > 0:
+            self.step -= 1
+            self.sync_nav()
+
+    def on_next(self, _btn):
+        if self.step == 0 and self.chk_luks.get_active() and self.rb_full.get_active() and len(self.ent_luks.get_text()) < 6:
+            self.show_err("Le mot de passe LUKS2 doit contenir au moins 6 caracteres.")
+            return
+        if self.step == 2:
+            u = self.ent_user.get_text().strip()
+            if not re.match(r"^[a-z_][a-z0-9_-]{0,30}$", u) or u in ("root", "live", "greeter"):
+                self.show_err("Nom d'utilisateur invalide (minuscules/chiffres, pas 'root' ou 'live').")
+                return
+            if not self.ent_pass.get_text() or self.ent_pass.get_text() != self.ent_pass2.get_text():
+                self.show_err("Les mots de passe ne correspondent pas.")
+                return
+            p = self.build_payload()
+            target_desc = p.get("disk") if p["mode"] == "full" else f"{p.get('root_part')} (EFI: {p.get('efi_part') or 'BIOS'})"
+            self.summary_lbl.set_text(
+                f"Mode           : {'Disque complet' if p['mode'] == 'full' else 'Dual-Boot'}\n"
+                f"Cible          : {target_desc}\n"
+                f"Fichiers       : {p['filesystem'].upper()}{' + Snapper + grub-btrfs' if p['filesystem'] == 'btrfs' else ''}\n"
+                f"Chiffrement    : {'LUKS2 active' if p['use_luks'] else 'Non'}\n"
+                f"Utilisateur    : {p['username']} (Zsh + wheel + docker)\n"
+                f"Nom d'hote     : {p['hostname']}\n"
+                f"Clavier        : {p['kb_layout']} {p['kb_variant']}\n"
+                f"Fuseau horaire : {p['timezone']}"
+            )
+        if self.step == 3:
+            payload = self.build_payload()
+            self.step = 4
+            self.sync_nav()
+            threading.Thread(target=self.run_install_thread, args=(payload,), daemon=True).start()
+            return
+        self.step += 1
+        self.sync_nav()
+
+    def append_log(self, line: str):
+        buf = self.log_view.get_buffer()
+        buf.insert(buf.get_end_iter(), line + "\n")
+
+    def run_install_thread(self, payload: dict):
+        if subprocess.run(["sudo", "-n", "true"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+            cmd = ["sudo", "-n", "/usr/local/bin/quick-install-engine"]
+        else:
+            cmd = ["pkexec", "/usr/local/bin/quick-install-engine"]
+
+        proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        try:
+            proc.stdin.write(json.dumps(payload))
+            proc.stdin.close()
+        except BrokenPipeError:
+            pass
+
+        last_err = ""
+        for raw in proc.stdout:
+            line = raw.rstrip("\r\n")
+            if line.startswith("PROGRESS:"):
+                parts = line.split(":", 2)
+                if len(parts) == 3 and parts[1].isdigit():
+                    pct = int(parts[1]) / 100.0
+                    GLib.idle_add(self.prog_bar.set_fraction, pct)
+                    GLib.idle_add(self.status_lbl.set_text, parts[2])
+            elif line.startswith("ERROR:"):
+                last_err = line[6:]
+            GLib.idle_add(self.append_log, line)
+
+        rc = proc.wait()
+        if rc == 0:
+            GLib.idle_add(self.prog_bar.set_fraction, 1.0)
+            GLib.idle_add(self.status_lbl.set_text, "✓ Installation terminee ! Redemarre et retire la cle USB.")
+        else:
+            GLib.idle_add(self.status_lbl.set_text, f"✗ Echec : {last_err or f'code {rc}'}")
+
+
+if __name__ == "__main__":
+    p = Gtk.CssProvider()
+    p.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    InstallerWindow()
+    Gtk.main()

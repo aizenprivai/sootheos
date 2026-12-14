@@ -1,0 +1,67 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin-top": 6,
+  "margin-left": 10,
+  "margin-right": 10,
+  "spacing": 6,
+  "modules-left": [
+    "custom/launcher",
+    "wlr/taskbar"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "custom/ai",
+    "network",
+    "pulseaudio",
+    "battery",
+    "custom/notifications",
+    "custom/power"
+  ],
+  "custom/launcher": {
+    "format": "✦ QuickOS",
+    "on-click": "/usr/local/bin/quick-launcher"
+  },
+  "wlr/taskbar": {
+    "format": "{icon} {title:.20}",
+    "on-click": "activate"
+  },
+  "clock": {
+    "format": "{:%a %d %b  %H:%M}"
+  },
+  "custom/ai": {
+    "exec": "/usr/local/bin/quick-waybar-ai",
+    "return-type": "json",
+    "interval": 10,
+    "on-click": "kitty -e /usr/local/bin/quick-ai",
+    "on-click-right": "/usr/local/bin/quick-llm toggle"
+  },
+  "network": {
+    "format-wifi": "󰖩 {essid}",
+    "format-ethernet": "󰈀 Eth",
+    "format-disconnected": "󰖪 Hors ligne",
+    "on-click": "/usr/local/bin/quick-wifi"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 Muet",
+    "format-icons": { "default": ["", "", ""] },
+    "on-click": "pavucontrol"
+  },
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
+  },
+  "custom/notifications": {
+    "format": "󰂚",
+    "on-click": "swaync-client -t -sw"
+  },
+  "custom/power": {
+    "format": "⏻",
+    "on-click": "/usr/local/bin/quick-powermenu"
+  }
+}

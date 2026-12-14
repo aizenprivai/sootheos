@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SootheOS 5.1</title>
-  <meta name="description" content="SootheOS 5.1 — Debian Forky + Hyprland 0.57. Live USB persistence, AI scratchpad, gaming tools, and a quiet Nordic desktop.">
+  <title>QuickOS AI 6.0 — AI-First Arch Linux</title>
+  <meta name="description" content="QuickOS AI 6.0 — AI-First Arch Linux + Hyprland 0.57+ (Lua). Neural Plymouth boot animation, Btrfs + Snapper rollbacks, unified quick CLI, Antigravity, VS Code, Claude Code & Ollama.">
   <link rel="canonical" href="https://aizenprivai.github.io/sootheos/">
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="SootheOS">
-  <meta property="og:title" content="SootheOS 5.1 — Debian Forky + Hyprland 0.57">
-  <meta property="og:description" content="A quiet Nordic Hyprland desktop on Debian Forky. Build the live ISO from source, carry it on a USB stick with persistence.">
+  <meta property="og:site_name" content="QuickOS AI">
+  <meta property="og:title" content="QuickOS AI 6.0 — AI-First Arch Linux + Hyprland 0.57+">
+  <meta property="og:description" content="Crash-proof Arch Linux daily driver with Btrfs Snapper rollbacks, custom Neural Plymouth boot animation, unified quick CLI, and an AI-first Hyprland desktop.">
   <meta property="og:url" content="https://aizenprivai.github.io/sootheos/">
   <meta property="og:image" content="https://aizenprivai.github.io/sootheos/assets/desktop.png">
-  <meta property="og:image:alt" content="SootheOS 5.1 desktop running Hyprland 0.57 over the Nordic Mist fjord wallpaper">
+  <meta property="og:image:alt" content="QuickOS AI 6.0 desktop running Hyprland 0.57+ over the Nordic Mist fjord wallpaper">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SootheOS 5.1 — Debian Forky + Hyprland 0.57">
-  <meta name="twitter:description" content="A quiet Nordic Hyprland desktop on Debian Forky. Build the live ISO from source, carry it on a USB stick with persistence.">
+  <meta name="twitter:title" content="QuickOS AI 6.0 — AI-First Arch Linux + Hyprland 0.57+">
+  <meta name="twitter:description" content="AI-first Arch Linux daily driver with Btrfs Snapper rollbacks, custom Neural boot splash, unified quick CLI, and LUKS USB persistence.">
   <meta name="twitter:image" content="https://aizenprivai.github.io/sootheos/assets/desktop.png">
 
   <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,10 +26,10 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="wordmark" href="#">SootheOS</a>
+    <a class="wordmark" href="#">QuickOS AI</a>
     <nav class="topbar-nav" aria-label="Primary">
       <a href="#tour">Tour</a>
-      <a href="#shortcuts">Shortcuts</a>
+      <a href="#shortcuts">Shortcuts &amp; CLI</a>
       <a href="#install">Install</a>
       <a href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">GitHub</a>
     </nav>
@@ -38,9 +38,9 @@
   <main>
     <section class="hero">
       <div class="hero-copy">
-        <h1>SootheOS</h1>
+        <h1>QuickOS AI</h1>
         <p class="hero-sub">
-          Debian Forky and Hyprland 0.57, stripped of clutter and built to live permanently on your USB stick or SSD.
+          An AI-first Arch Linux daily driver with Hyprland 0.57+ Lua, a 60 FPS Neural Plymouth boot animation, Btrfs + Snapper rollbacks, and the unified <code>quick</code> command suite.
         </p>
         <div class="hero-links">
           <a class="cta-solid" href="#install">Build from source</a>
@@ -49,27 +49,27 @@
       </div>
 
       <div class="hero-screen">
-        <img src="assets/desktop.png" alt="SootheOS 5.1 desktop running Hyprland 0.57 over the Nordic Mist fjord wallpaper">
+        <img src="assets/desktop.png" alt="QuickOS AI 6.0 desktop running Hyprland 0.57+ over the Nordic Mist fjord wallpaper">
       </div>
     </section>
 
     <section class="chapter" id="tour">
       <div class="chapter-inner">
         <div class="chapter-intro">
-          <h2>Tap Super. Get out of your own way.</h2>
+          <h2>Neural Obsidian from power-on to terminal.</h2>
           <p>
-            A single-column app launcher, a live wallpaper gallery with 4 bundled dark wallpapers, and a Control Center that never lets window text bleed through.
+            Boots through a custom 60 FPS Plymouth orbital ring animation into Hyprland 0.57+ (pure Lua), with a live AI status pill in Waybar, single-column Rofi launcher, 2x2 wallpaper gallery, and SwayNC Control Center.
           </p>
         </div>
 
         <div class="shot-pair">
           <figure>
-            <img src="assets/wallpapers.png" alt="SootheOS 5.1 2x2 live wallpaper gallery">
-            <figcaption><strong>Super + W</strong> — Live wallpaper switcher with cached previews.</figcaption>
+            <img src="assets/wallpapers.png" alt="QuickOS AI 2x2 live wallpaper gallery">
+            <figcaption><strong>Super + W</strong> — Live wallpaper switcher with index-safe previews.</figcaption>
           </figure>
           <figure>
-            <img src="assets/launcher.png" alt="SootheOS 5.1 single-column Rofi application launcher">
-            <figcaption><strong>Super</strong> — Tap alone to search apps, windows, or commands.</figcaption>
+            <img src="assets/launcher.png" alt="QuickOS AI single-column Rofi application launcher">
+            <figcaption><strong>Super</strong> — Tap alone to launch apps, AI Hub, or commands.</figcaption>
           </figure>
         </div>
       </div>
@@ -78,39 +78,39 @@
     <section class="chapter" style="padding-top: 0;">
       <div class="chapter-inner">
         <div class="chapter-intro">
-          <h2>A terminal that feels right from boot one.</h2>
+          <h2>Zsh + unified <code>quick</code> CLI out of the box.</h2>
           <p>
-            Frosted Kitty with select-to-copy, right-click paste, smart Ctrl+C/V, Starship, fzf, zoxide, eza, Neovim, and a custom two-tone SootheOS Fastfetch emblem.
+            Kitty with Zsh, Starship, autosuggestions, syntax highlighting, Neovim, VS Code, Firefox, Docker, <code>uv</code>, Ollama, and your own extensible <code>quick</code> commands (<code>quick new-cmd</code>).
           </p>
         </div>
 
         <figure class="shot-wide">
-          <img src="assets/tiled.png" alt="Tiled Kitty terminals showing custom SootheOS Fastfetch logo and eza output">
-          <figcaption><strong>Super + Return</strong> — Tiled Kitty windows with Hyprland 0.57 native Lua spring physics.</figcaption>
+          <img src="assets/tiled.png" alt="Tiled Kitty terminals showing custom Fastfetch logo and eza output">
+          <figcaption><strong>Super + Return</strong> — Tiled Kitty with Hyprland 0.57+ Lua spring physics.</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="photo-band">
       <div class="pillars">
-        <h2>Built to carry in your pocket and use every day.</h2>
+        <h2>Crash-proof Arch daily driver. AI-first by design.</h2>
         <div class="pillar-columns">
           <div class="pillar">
-            <h3>USB Persistence</h3>
+            <h3>Btrfs + Snapper Rollbacks</h3>
             <p>
-              Boots via UEFI or Legacy BIOS on almost any PC. The persistence partition takes all the space left on the stick after the ISO. Pick <em lang="fr">Mode Persistant</em> in GRUB and your files, Wi-Fi passwords, apps, and AI logins stay saved on the USB stick.
+              Full-disk install sets up Btrfs subvolumes (<code>@</code>, <code>@home</code>, <code>@snapshots</code>), <code>snap-pac</code>, <code>grub-btrfs</code>, and dual <code>linux</code> + <code>linux-lts</code> kernels — every <code>quick update</code> creates a bootable snapshot.
             </p>
           </div>
           <div class="pillar">
-            <h3>Drop-Down AI Scratchpad</h3>
+            <h3>AI Hub &amp; Scratchpad</h3>
             <p>
-              Press Super + Shift + A anywhere to summon a floating AI workspace for Antigravity, Claude Code, or local Ollama models without leaving your current window.
+              Press <strong>Super + Shift + A</strong> anywhere for a floating AI workspace (Antigravity, Claude Code, Gemini CLI, Codex CLI, Ollama + Open WebUI), or run <code>quick ask "..."</code> straight in your terminal.
             </p>
           </div>
           <div class="pillar">
-            <h3>Gaming &amp; Battery Mode</h3>
+            <h3>LUKS USB &amp; Offline Installer</h3>
             <p>
-              Super + G (or reaching 20% battery or less while unplugged) cuts blur and animations automatically. Ships with MangoHud, Gamescope, GameMode, controller rules, and UFW enabled by default.
+              Boots UEFI or BIOS with encrypted LUKS2 USB persistence unlocked inside the Neural Plymouth splash, or installs permanently offline with optional full-disk LUKS2 and Windows Dual-Boot detection.
             </p>
           </div>
         </div>
@@ -122,17 +122,17 @@
         <div class="chapter-intro">
           <h2>Quick controls, zero hunting.</h2>
           <p>
-            Volume, Do Not Disturb, Night Light, Game Mode, Wallpapers, and AI Agents sit one tap away in SwayNC, while Super + H opens the full searchable cheatsheet.
+            AI Scratchpad, Wi-Fi, Bluetooth, Boost Mode, Night Light, and Settings sit one tap away in SwayNC, while Super + H opens the full searchable cheatsheet.
           </p>
         </div>
 
         <div class="shot-pair">
           <figure>
-            <img src="assets/control-center.png" alt="SootheOS 5.1 SwayNC Control Center">
+            <img src="assets/control-center.png" alt="QuickOS AI SwayNC Control Center">
             <figcaption><strong>Super + Space</strong> — Matte obsidian Control Center and notifications.</figcaption>
           </figure>
           <figure>
-            <img src="assets/cheatsheet.png" alt="SootheOS 5.1 searchable keyboard shortcut cheatsheet">
+            <img src="assets/cheatsheet.png" alt="QuickOS AI searchable keyboard shortcut cheatsheet">
             <figcaption><strong>Super + H</strong> — Searchable shortcut list, always a keypress away.</figcaption>
           </figure>
         </div>
@@ -142,22 +142,22 @@
     <section class="chapter" id="shortcuts" style="padding-top: 0;">
       <div class="split-section">
         <div>
-          <h2>AZERTY &amp; QWERTY native.</h2>
+          <h2>AZERTY, QWERTY &amp; <code>quick</code> CLI native.</h2>
           <p>
-            Workspaces bind directly to physical hardware scancodes, so French AZERTY and US QWERTY keyboards switch workspaces identically out of the box.
+            Workspaces bind directly to physical hardware scancodes, and every OS, AI, and snapshot task is one short <code>quick</code> command away.
           </p>
         </div>
 
         <ul class="key-list">
-          <li><span class="k">Super</span><span class="v">Application launcher</span></li>
-          <li><span class="k">Super + Return</span><span class="v">Kitty terminal</span></li>
-          <li><span class="k">Super + W</span><span class="v">Wallpaper switcher</span></li>
-          <li><span class="k">Super + Shift + A</span><span class="v">Drop-down AI scratchpad</span></li>
-          <li><span class="k">Super + A</span><span class="v">AI Agents center (Antigravity, Claude, Ollama)</span></li>
-          <li><span class="k">Super + G</span><span class="v">Game / Eco mode</span></li>
-          <li><span class="k">Super + Space</span><span class="v">Control Center</span></li>
-          <li><span class="k">Super + H</span><span class="v">Shortcut cheatsheet</span></li>
-          <li><span class="k">Super + V</span><span class="v">Clipboard history</span></li>
+          <li><span class="k">quick update</span><span class="v">Pre-snapshot + pacman + paru + Flatpak safe upgrade</span></li>
+          <li><span class="k">quick ask &quot;...&quot;</span><span class="v">Instant streaming local Ollama answer in terminal</span></li>
+          <li><span class="k">quick llm webui</span><span class="v">Start Ollama + Docker Open WebUI on port 8080</span></li>
+          <li><span class="k">quick doctor</span><span class="v">Full systemd, GPU, Ollama, DNS &amp; firewall check</span></li>
+          <li><span class="k">quick rollback</span><span class="v">Restore a previous Btrfs Snapper snapshot</span></li>
+          <li><span class="k">quick new-cmd</span><span class="v">Scaffold your own custom <code>quick</code> subcommand</span></li>
+          <li><span class="k">Super + A / Shift+A</span><span class="v">QuickOS AI Hub / Floating AI Scratchpad</span></li>
+          <li><span class="k">Super + G</span><span class="v">Boost / Eco mode (native Hyprland 0.57+ Lua IPC)</span></li>
+          <li><span class="k">Super + W / Shift+W</span><span class="v">Wallpaper Gallery / 1-click Wi-Fi picker</span></li>
           <li><span class="k">Super + 1..9</span><span class="v">Switch workspace (Shift to move window)</span></li>
         </ul>
       </div>
@@ -167,38 +167,40 @@
       <div class="install-inner">
         <h2>Build it yourself.</h2>
         <p class="install-lead">
-          One script builds a hybrid UEFI + BIOS ISO straight from Debian Forky using mmdebstrap, zstd SquashFS, and grub-mkrescue. There is no prebuilt ISO to download yet: you build it yourself, and the script writes a <code>.sha256</code> file next to the ISO.
+          Build the hybrid UEFI + BIOS Arch ISO natively on Arch Linux (<code>mkarchiso</code>) or from any Linux/WSL2 host using Docker or Podman. A <code>.sha256</code> checksum is generated automatically next to the ISO.
         </p>
 
         <h3 class="install-step">Host requirements</h3>
         <ul class="req-list">
-          <li>A Debian Forky (testing) host, amd64, with root access</li>
-          <li>About 12 GB of RAM: the build runs in a 10 GB tmpfs</li>
-          <li>Build packages: <code>mmdebstrap</code>, <code>squashfs-tools</code>, <code>grub-pc-bin</code>, <code>grub-efi-amd64-bin</code>, <code>xorriso</code>, <code>mtools</code></li>
-          <li>For flashing with persistence: <code>gdisk</code> (sgdisk) and <code>parted</code> (partprobe)</li>
+          <li><strong>Option A (Arch Linux):</strong> <code>archiso</code>, <code>grub</code>, <code>libisoburn</code>, <code>dosfstools</code>, <code>squashfs-tools</code>, <code>git</code></li>
+          <li><strong>Option B (Any Linux / WSL2):</strong> Docker or Podman (runs an isolated <code>archlinux:latest</code> build container)</li>
+          <li>For encrypted USB persistence: <code>gptfdisk</code> (sgdisk), <code>parted</code> (partprobe), and <code>cryptsetup</code></li>
         </ul>
 
         <div class="cmd-group">
           <div class="cmd-head">
-            <span>Install build dependencies</span>
-            <button type="button" class="copy-link" data-copy="sudo apt install mmdebstrap squashfs-tools grub-pc-bin grub-efi-amd64-bin xorriso mtools gdisk parted git">Copy</button>
+            <span>Build on native Arch Linux</span>
+            <button type="button" class="copy-link" data-copy="sudo pacman -S --needed archiso grub libisoburn dosfstools squashfs-tools git&#10;git clone -b arch-v6 https://github.com/aizenprivai/sootheos.git&#10;cd sootheos&#10;sudo ./build.sh">Copy</button>
           </div>
-<pre>sudo apt install mmdebstrap squashfs-tools grub-pc-bin grub-efi-amd64-bin xorriso mtools gdisk parted git</pre>
-        </div>
-
-        <div class="cmd-group">
-          <div class="cmd-head">
-            <span>Build the ISO</span>
-            <button type="button" class="copy-link" data-copy="git clone https://github.com/aizenprivai/sootheos.git&#10;cd sootheos&#10;sudo ./build.sh">Copy</button>
-          </div>
-<pre>git clone https://github.com/aizenprivai/sootheos.git
+<pre>sudo pacman -S --needed archiso grub libisoburn dosfstools squashfs-tools git
+git clone -b arch-v6 https://github.com/aizenprivai/sootheos.git
 cd sootheos
 sudo ./build.sh</pre>
         </div>
 
-        <h3 class="install-step">Flash to USB with persistence</h3>
+        <div class="cmd-group">
+          <div class="cmd-head">
+            <span>Or build from any Linux / WSL2 host via Docker</span>
+            <button type="button" class="copy-link" data-copy="git clone -b arch-v6 https://github.com/aizenprivai/sootheos.git&#10;cd sootheos&#10;./build.sh --docker">Copy</button>
+          </div>
+<pre>git clone -b arch-v6 https://github.com/aizenprivai/sootheos.git
+cd sootheos
+./build.sh --docker</pre>
+        </div>
+
+        <h3 class="install-step">Flash to USB with LUKS encrypted persistence</h3>
         <p class="install-warn">
-          <strong>This erases the target disk.</strong> First find your USB stick with <code>lsblk</code> (check the size and model), then replace every <code>&lt;YOUR_USB&gt;</code> below with its name, for example <code>sdb</code>. The placeholder is deliberately invalid, so an unedited paste fails instead of writing to a disk.
+          <strong>This erases the target disk.</strong> First identify your USB stick with <code>lsblk</code>, then replace <code>&lt;YOUR_USB&gt;</code> (e.g. <code>sdb</code>) and the new partition number (e.g. <code>sdb3</code>) below.
         </p>
 
         <div class="cmd-group">
@@ -211,26 +213,25 @@ sudo ./build.sh</pre>
 
         <div class="cmd-group">
           <div class="cmd-head">
-            <span>2. Write the ISO and add a persistence partition (uses all remaining space)</span>
-            <button type="button" class="copy-link" data-copy="sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync&#10;sudo sgdisk -e /dev/&lt;YOUR_USB&gt;&#10;sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/&lt;YOUR_USB&gt;&#10;sudo partprobe /dev/&lt;YOUR_USB&gt;&#10;sudo mkfs.ext4 -F -L persistence /dev/&lt;YOUR_USB&gt;5&#10;sudo mount /dev/&lt;YOUR_USB&gt;5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt">Copy</button>
+            <span>2. Flash ISO &amp; create LUKS2 encrypted persistence partition (QUICKOS_PERSIST)</span>
+            <button type="button" class="copy-link" data-copy="sudo dd if=out/quickos-ai-6.0-x86_64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync&#10;sudo sgdisk -e /dev/&lt;YOUR_USB&gt;&#10;sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:QUICKOS_PERSIST /dev/&lt;YOUR_USB&gt;&#10;sudo partprobe /dev/&lt;YOUR_USB&gt;&#10;sudo cryptsetup luksFormat --type luks2 --label QUICKOS_PERSIST /dev/&lt;YOUR_USB_PART&gt;&#10;sudo cryptsetup open /dev/&lt;YOUR_USB_PART&gt; quickos_persist&#10;sudo mkfs.ext4 -F -L QUICKOS_PERSIST /dev/mapper/quickos_persist&#10;sudo cryptsetup close quickos_persist">Copy</button>
           </div>
-<pre>sudo dd if=out/sootheos-5.1-hyprland-ultimate-amd64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync
+<pre>sudo dd if=out/quickos-ai-6.0-x86_64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync
 sudo sgdisk -e /dev/&lt;YOUR_USB&gt;
-sudo sgdisk -n 5:0:0 -t 5:8300 -c 5:persistence /dev/&lt;YOUR_USB&gt;
+sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:QUICKOS_PERSIST /dev/&lt;YOUR_USB&gt;
 sudo partprobe /dev/&lt;YOUR_USB&gt;
-sudo mkfs.ext4 -F -L persistence /dev/&lt;YOUR_USB&gt;5
-sudo mount /dev/&lt;YOUR_USB&gt;5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt/persistence.conf &amp;&amp; sudo umount /mnt</pre>
+sudo cryptsetup luksFormat --type luks2 --label QUICKOS_PERSIST /dev/&lt;YOUR_USB_PART&gt;
+sudo cryptsetup open /dev/&lt;YOUR_USB_PART&gt; quickos_persist
+sudo mkfs.ext4 -F -L QUICKOS_PERSIST /dev/mapper/quickos_persist
+sudo cryptsetup close quickos_persist</pre>
         </div>
         <p class="install-note">
-          On NVMe or SD card readers the partition is named with a <code>p</code>, for example <code>/dev/mmcblk0p5</code> instead of <code>/dev/sdb5</code>.
+          Boot from USB and select <strong>Mode Persistant Chiffre (LUKS)</strong> in GRUB — the Neural Plymouth lock screen will prompt for your passphrase before mounting your persistent overlay.
         </p>
 
-        <h3 class="install-step">Before you rely on it</h3>
+        <h3 class="install-step">Permanent PC Install (Daily Driver)</h3>
         <p class="install-note">
-          <strong>The live session is not locked.</strong> It logs in as user <code>live</code> with no password, and <code>live</code> has sudo without a password. That is convenient for a demo stick, but anyone with the stick in hand gets root. If you keep files on a persistent stick, run <code>passwd</code> and remove <code>/etc/sudoers.d/soothe-live</code>, or use the encrypted (LUKS) persistence entry in GRUB. UFW only blocks incoming network connections.
-        </p>
-        <p class="install-note">
-          The live system defaults to a French locale and AZERTY keyboard, so some menu labels are in French. To install permanently on your PC (full SSD/NVMe or Windows dual-boot), press <code>Super</code> and launch <strong lang="fr">Installer SootheOS 5.1 sur ce PC</strong> (“Install SootheOS 5.1 on this PC”, <code>soothe-install-gui</code>). It refuses to touch the live USB, configures GRUB + <code>os-prober</code>, deletes the passwordless <code>live</code> account and its sudo rule, and sets a password for your own user.
+          Press <code>Super</code> and launch <strong>Installer QuickOS AI 6.0 sur ce PC</strong> (<code>quick install</code>). It protects your Live USB drive (even in Copy-to-RAM mode), sets up <strong>Btrfs + Snapper + grub-btrfs</strong> with optional LUKS2 full-disk encryption or Dual-Boot, deletes the passwordless <code>live</code> account and live sudoers/PAM rules, and installs GRUB for both <code>linux</code> and <code>linux-lts</code>.
         </p>
         <p class="copy-status" role="status" aria-live="polite"></p>
       </div>
@@ -239,7 +240,7 @@ sudo mount /dev/&lt;YOUR_USB&gt;5 /mnt &amp;&amp; echo '/ union' | sudo tee /mnt
 
   <footer>
     <div class="footer-inner">
-      <span>SootheOS 5.1 · Debian Forky + Hyprland 0.57</span>
+      <span>QuickOS AI 6.0 · Arch Linux + Hyprland 0.57+</span>
       <a href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">github.com/aizenprivai/sootheos</a>
     </div>
   </footer>

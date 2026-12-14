@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=QuickOS AI Hub
+Comment=Antigravity, Claude Code, Gemini CLI, Codex & Ollama
+Exec=kitty -e /usr/local/bin/quick-ai
+Icon=utilities-terminal
+Terminal=false
+Categories=Development;System;

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu" label="QuickOS AI 6.0">
+    <item label="Launcher (Rofi)">
+      <action name="Execute" command="/usr/local/bin/quick-launcher"/>
+    </item>
+    <item label="QuickOS AI Hub">
+      <action name="Execute" command="kitty -e /usr/local/bin/quick-ai"/>
+    </item>
+    <item label="Terminal (Kitty)">
+      <action name="Execute" command="kitty"/>
+    </item>
+    <item label="Firefox">
+      <action name="Execute" command="firefox"/>
+    </item>
+    <item label="VS Code">
+      <action name="Execute" command="code"/>
+    </item>
+    <item label="Fichiers (Thunar)">
+      <action name="Execute" command="thunar"/>
+    </item>
+    <separator/>
+    <item label="Parametres QuickOS AI">
+      <action name="Execute" command="/usr/local/bin/quick-settings"/>
+    </item>
+    <item label="Boutique QuickOS AI">
+      <action name="Execute" command="/usr/local/bin/quick-store"/>
+    </item>
+    <item label="Wi-Fi">
+      <action name="Execute" command="/usr/local/bin/quick-wifi"/>
+    </item>
+    <separator/>
+    <item label="Menu Alimentation">
+      <action name="Execute" command="/usr/local/bin/quick-powermenu"/>
+    </item>
+  </menu>
+</openbox_menu>

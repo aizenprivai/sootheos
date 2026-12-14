@@ -1,0 +1,27 @@
+/* QuickOS AI 6.0 — SwayNC Neural Obsidian Theme */
+* { font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif; }
+.control-center {
+  background: rgba(11, 13, 20, 0.90);
+  border: 1px solid rgba(158, 192, 230, 0.24);
+  border-radius: 14px;
+  color: #e2e8f0;
+  padding: 12px;
+}
+.notification {
+  background: rgba(15, 18, 28, 0.94);
+  border: 1px solid rgba(158, 192, 230, 0.25);
+  border-radius: 12px;
+  color: #e2e8f0;
+}
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  background: rgba(24, 29, 46, 0.85);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 10px;
+  color: #e2e8f0;
+  padding: 8px 10px;
+  margin: 4px;
+}
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: rgba(167, 139, 250, 0.25);
+  border-color: #a78bfa;
+}

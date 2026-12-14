@@ -1,0 +1,14 @@
+window { background-color: rgba(9, 10, 15, 0.84); }
+button {
+  color: #e2e8f0;
+  background-color: rgba(20, 24, 38, 0.90);
+  border: 1px solid rgba(158, 192, 230, 0.26);
+  border-radius: 14px;
+  margin: 10px;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+}
+button:hover, button:focus {
+  background-color: rgba(167, 139, 250, 0.28);
+  border-color: #a78bfa;
+}
