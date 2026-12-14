@@ -1,37 +1,41 @@
 * {
-    bg:        rgba(11, 13, 20, 0.92);
-    bg-alt:    rgba(22, 26, 40, 0.85);
-    fg:        #e2e8f0;
-    fg-dim:    #94a3b8;
-    accent:    #9ec0e6;
-    violet:    #a78bfa;
-    border-c:  rgba(158, 192, 230, 0.32);
+    bg:          rgba(16, 20, 28, 0.94);
+    bg-alt:      #171d28;
+    fg:          #edf2f7;
+    fg-dim:      #6b7788;
+    accent:      #9ec0e6;
+    border-c:    rgba(226, 234, 244, 0.11);
+    border-act:  rgba(158, 192, 230, 0.42);
     background-color: transparent;
     text-color: @fg;
 }
 
 window {
-    width: 620px;
+    width: 600px;
     background-color: @bg;
     border: 1px solid;
     border-color: @border-c;
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 14px;
 }
 
 inputbar {
     background-color: @bg-alt;
     border: 1px solid;
-    border-color: rgba(167, 139, 250, 0.35);
-    border-radius: 10px;
+    border-color: @border-act;
+    border-radius: 8px;
     padding: 10px 14px;
     margin: 0 0 10px 0;
     children: [ prompt, entry ];
 }
 
 prompt {
-    text-color: @violet;
+    text-color: @accent;
     margin: 0 10px 0 0;
+}
+
+entry {
+    placeholder-color: @fg-dim;
 }
 
 listview {
@@ -47,7 +51,9 @@ element {
 }
 
 element selected {
-    background-color: rgba(158, 192, 230, 0.18);
+    background-color: rgba(158, 192, 230, 0.14);
+    border: 0px 0px 0px 2px solid;
+    border-color: @accent;
     text-color: #ffffff;
 }
 

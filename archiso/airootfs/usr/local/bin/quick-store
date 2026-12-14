@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """QuickOS AI 6.0 — Hardened App, AI & Gaming Store (`quick store`)
-Zero shell interpolation: custom package names are validated strictly and passed via argv.
+Zero shell interpolation, shared Nordic Obsidian CSS, source badges & installed-state detection.
 """
+import os
 import re
 import subprocess
 import gi
@@ -9,34 +10,50 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk  # noqa: E402
 
+SHARED_CSS = "/usr/share/quickos/gtk-apps.css"
 PKG_RE = re.compile(r"^[a-z0-9@._+-]{1,80}$")
-
-CSS = b"""
-window, .background { background-color: #0d0f17; color: #e2e8f0; }
-headerbar { background: #111420; border-bottom: 1px solid rgba(158, 192, 230, 0.22); }
-.card { background-color: #141826; border: 1px solid rgba(158, 192, 230, 0.16); border-radius: 12px; padding: 12px 14px; }
-.app-title { font-weight: 700; font-size: 14px; color: #f8fafc; }
-.app-desc { font-size: 12px; color: #94a3b8; }
-button.install-btn { background-image: none; background-color: #6d28d9; border: 1px solid #a78bfa; color: #ffffff; border-radius: 8px; padding: 6px 14px; font-weight: 700; }
-button.install-btn:hover { background-color: #7c3aed; }
-entry { background-color: #141826; color: #f8fafc; border: 1px solid rgba(158, 192, 230, 0.25); border-radius: 8px; padding: 8px 12px; }
-"""
 
 CATALOG = [
     ("QuickOS AI Hub", "Antigravity, Claude Code, Gemini CLI, Codex & Ollama", "cmd", "/usr/local/bin/quick-ai"),
-    ("Microsoft VS Code (AUR)", "Version officielle Microsoft via paru (visual-studio-code-bin)", "aur", "visual-studio-code-bin"),
-    ("Open WebUI (Docker)", "Interface web locale pour Ollama sur http://127.0.0.1:8080", "cmd", "/usr/local/bin/quick-llm webui start"),
-    ("Steam", "Plateforme gaming + Proton (multilib pret)", "pacman", "steam"),
-    ("Obsidian", "Base de connaissances Markdown locale (Flathub)", "flatpak", "md.obsidian.Obsidian"),
-    ("Discord", "Chat vocal & communautes (pacman)", "pacman", "discord"),
-    ("Chromium", "Navigateur open-source rapide (pacman)", "pacman", "chromium"),
-    ("Zen Browser", "Navigateur moderne axe productivite (Flathub)", "flatpak", "app.zen_browser.zen"),
-    ("GIMP", "Edition d'images avancee (pacman)", "pacman", "gimp"),
-    ("OBS Studio", "Enregistrement & streaming Wayland (pacman)", "pacman", "obs-studio"),
-    ("LibreOffice Fresh", "Suite bureautique complete (pacman)", "pacman", "libreoffice-fresh"),
-    ("Spotify", "Streaming musical (Flathub)", "flatpak", "com.spotify.Client"),
+    ("Microsoft VS Code", "Édition officielle Microsoft via paru (visual-studio-code-bin)", "aur", "visual-studio-code-bin"),
+    ("Open WebUI", "Interface web locale pour Ollama sur http://127.0.0.1:8080", "cmd", "/usr/local/bin/quick-llm webui start"),
+    ("Steam", "Plateforme gaming & Proton (multilib prêt)", "pacman", "steam"),
+    ("Obsidian", "Base de connaissances Markdown locale", "flatpak", "md.obsidian.Obsidian"),
+    ("Discord", "Chat vocal & communautés", "pacman", "discord"),
+    ("Chromium", "Navigateur open-source rapide", "pacman", "chromium"),
+    ("Zen Browser", "Navigateur moderne axé productivité", "flatpak", "app.zen_browser.zen"),
+    ("GIMP", "Édition d'images avancée", "pacman", "gimp"),
+    ("OBS Studio", "Enregistrement & streaming Wayland", "pacman", "obs-studio"),
+    ("LibreOffice Fresh", "Suite bureautique complète", "pacman", "libreoffice-fresh"),
+    ("Spotify", "Streaming musical", "flatpak", "com.spotify.Client"),
     ("NVIDIA Container Toolkit", "GPU passthrough CUDA dans Docker pour l'IA", "pacman", "nvidia-container-toolkit"),
 ]
+
+SOURCE_LABELS = {
+    "cmd": "QuickOS",
+    "pacman": "pacman",
+    "aur": "AUR",
+    "flatpak": "Flathub",
+}
+
+
+def load_theme():
+    p = Gtk.CssProvider()
+    if os.path.isfile(SHARED_CSS):
+        p.load_from_path(SHARED_CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+
+def get_installed_sets():
+    pac = set()
+    p = subprocess.run(["pacman", "-Qq"], capture_output=True, text=True)
+    if p.returncode == 0:
+        pac = set(p.stdout.splitlines())
+    fp = set()
+    p2 = subprocess.run(["flatpak", "list", "--app", "--columns=application"], capture_output=True, text=True)
+    if p2.returncode == 0:
+        fp = set(line.strip() for line in p2.stdout.splitlines() if line.strip())
+    return pac, fp
 
 
 class StoreWindow(Gtk.Window):
@@ -47,9 +64,11 @@ class StoreWindow(Gtk.Window):
 
         hb = Gtk.HeaderBar()
         hb.set_show_close_button(True)
-        hb.set_title("Boutique QuickOS AI 6.0")
-        hb.set_subtitle("Pacman · AUR (paru) · Flathub · AI Tools")
+        hb.set_title("Boutique QuickOS AI")
+        hb.set_subtitle("Pacman · AUR (paru) · Flathub · Outils IA")
         self.set_titlebar(hb)
+
+        self.installed_pac, self.installed_fp = get_installed_sets()
 
         main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         main.set_margin_top(14)
@@ -59,7 +78,7 @@ class StoreWindow(Gtk.Window):
         self.add(main)
 
         self.search = Gtk.Entry()
-        self.search.set_placeholder_text("Rechercher une app ou saisir un paquet pacman (ex: blender, rust, go)...")
+        self.search.set_placeholder_text("Rechercher une application ou un paquet pacman (ex : blender, rust, go)…")
         self.search.connect("changed", self.refresh)
         main.pack_start(self.search, False, False, 0)
 
@@ -75,6 +94,13 @@ class StoreWindow(Gtk.Window):
         self.connect("destroy", Gtk.main_quit)
         self.show_all()
 
+    def is_installed(self, kind: str, pkg: str) -> bool:
+        if kind in ("pacman", "aur"):
+            return pkg in self.installed_pac
+        if kind == "flatpak":
+            return pkg in self.installed_fp
+        return False
+
     def refresh(self, *_):
         for c in self.list_box.get_children():
             self.list_box.remove(c)
@@ -82,26 +108,48 @@ class StoreWindow(Gtk.Window):
         matches = [item for item in CATALOG if not q or q in item[0].lower() or q in item[1].lower() or q in item[3].lower()]
         for name, desc, kind, pkg in matches:
             self.add_card(name, desc, kind, pkg)
-        if q and not matches and PKG_RE.match(q):
-            self.add_card(f"Installer {q} (pacman)", f"sudo pacman -S --needed {q}", "pacman", q)
+        if q and not matches:
+            if PKG_RE.match(q):
+                self.add_card(f"Installer {q}", f"sudo pacman -S --needed {q}", "pacman", q)
+            else:
+                empty = Gtk.Label(label="Aucun résultat. Saisissez un nom de paquet pacman valide (lettres, chiffres, -, _, .).")
+                empty.get_style_context().add_class("muted")
+                empty.set_margin_top(24)
+                self.list_box.pack_start(empty, False, False, 0)
         self.list_box.show_all()
 
     def add_card(self, name, desc, kind, pkg):
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         row.get_style_context().add_class("card")
-        txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+
+        txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         l1 = Gtk.Label(label=name)
         l1.get_style_context().add_class("app-title")
         l1.set_halign(Gtk.Align.START)
+        top.pack_start(l1, False, False, 0)
+
+        badge = Gtk.Label(label=SOURCE_LABELS.get(kind, kind))
+        badge.get_style_context().add_class("source-badge")
+        top.pack_start(badge, False, False, 0)
+
+        installed = self.is_installed(kind, pkg)
+        if installed:
+            inst_b = Gtk.Label(label="Installé")
+            inst_b.get_style_context().add_class("installed-badge")
+            top.pack_start(inst_b, False, False, 0)
+
         l2 = Gtk.Label(label=desc)
         l2.get_style_context().add_class("app-desc")
         l2.set_halign(Gtk.Align.START)
-        txt.pack_start(l1, False, False, 0)
+        txt.pack_start(top, False, False, 0)
         txt.pack_start(l2, False, False, 0)
         row.pack_start(txt, True, True, 0)
 
-        btn = Gtk.Button(label="Ouvrir" if kind == "cmd" else "Installer")
-        btn.get_style_context().add_class("install-btn")
+        btn_lbl = "Ouvrir" if kind == "cmd" else ("Réinstaller" if installed else "Installer")
+        btn = Gtk.Button(label=btn_lbl)
+        if kind == "cmd":
+            btn.get_style_context().add_class("accent")
         btn.set_valign(Gtk.Align.CENTER)
         btn.connect("clicked", lambda _b, k=kind, p=pkg, n=name: self.install(k, p, n))
         row.pack_end(btn, False, False, 0)
@@ -113,13 +161,13 @@ class StoreWindow(Gtk.Window):
         elif kind == "flatpak":
             cmd = [
                 "kitty", "--hold", "-e", "bash", "-c",
-                'printf "=== Installation de %s (Flathub) ===\\n" "$1"; flatpak install -y flathub -- "$2" && echo "Termine ! Tu peux fermer cette fenetre."',
+                'printf "=== Installation de %s (Flathub) ===\\n" "$1"; flatpak install -y flathub -- "$2" && echo "Terminé ! Tu peux fermer cette fenêtre."',
                 "_", name, pkg,
             ]
         elif kind == "aur":
             cmd = [
                 "kitty", "--hold", "-e", "bash", "-c",
-                'printf "=== Installation de %s (AUR) ===\\n" "$1"; if ! command -v paru >/dev/null 2>&1; then /usr/local/bin/quick-ai install-paru || exit 1; fi; paru -S --needed -- "$2" && echo "Termine !"',
+                'printf "=== Installation de %s (AUR) ===\\n" "$1"; if ! command -v paru >/dev/null 2>&1; then /usr/local/bin/quick-ai install-paru || exit 1; fi; paru -S --needed -- "$2" && echo "Terminé !"',
                 "_", name, pkg,
             ]
         else:
@@ -127,15 +175,13 @@ class StoreWindow(Gtk.Window):
                 return
             cmd = [
                 "kitty", "--hold", "-e", "bash", "-c",
-                'printf "=== Installation de %s (pacman) ===\\n" "$1"; sudo pacman -Sy --needed -- "$2" && echo "Termine ! Tu peux fermer cette fenetre."',
+                'printf "=== Installation de %s (pacman) ===\\n" "$1"; sudo pacman -Sy --needed -- "$2" && echo "Terminé ! Tu peux fermer cette fenêtre."',
                 "_", name, pkg,
             ]
         subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 if __name__ == "__main__":
-    p = Gtk.CssProvider()
-    p.load_from_data(CSS)
-    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    load_theme()
     StoreWindow()
     Gtk.main()

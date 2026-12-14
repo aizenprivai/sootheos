@@ -13,18 +13,18 @@
 {
     "label" : "logout",
     "action" : "loginctl terminate-user $USER",
-    "text" : "Deconnexion",
+    "text" : "Déconnexion",
     "keybind" : "e"
 }
 {
     "label" : "reboot",
     "action" : "systemctl reboot",
-    "text" : "Redemarrer",
+    "text" : "Redémarrer",
     "keybind" : "r"
 }
 {
     "label" : "shutdown",
     "action" : "systemctl poweroff",
-    "text" : "Eteindre",
+    "text" : "Éteindre",
     "keybind" : "s"
 }

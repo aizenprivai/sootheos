@@ -1,27 +1,126 @@
-/* QuickOS AI 6.0 — SwayNC Neural Obsidian Theme */
-* { font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif; }
+/* QuickOS AI 6.0 — Complete Nordic Obsidian SwayNC Theme */
+* {
+  font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
+  color: #edf2f7;
+}
+
 .control-center {
-  background: rgba(11, 13, 20, 0.90);
-  border: 1px solid rgba(158, 192, 230, 0.24);
-  border-radius: 14px;
-  color: #e2e8f0;
-  padding: 12px;
-}
-.notification {
-  background: rgba(15, 18, 28, 0.94);
-  border: 1px solid rgba(158, 192, 230, 0.25);
+  background: rgba(16, 20, 28, 0.92);
+  border: 1px solid rgba(226, 234, 244, 0.10);
   border-radius: 12px;
-  color: #e2e8f0;
+  padding: 14px;
 }
+
+.widget-title {
+  margin-bottom: 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.widget-title > button {
+  background: #171d28;
+  border: 1px solid rgba(226, 234, 244, 0.10);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #9aa7b8;
+}
+
+.widget-title > button:hover {
+  background: #1f2736;
+  color: #edf2f7;
+}
+
+.widget-dnd {
+  margin: 6px 0 10px 0;
+  font-size: 13px;
+  color: #9aa7b8;
+}
+
+.widget-dnd > switch {
+  background: #171d28;
+  border: 1px solid rgba(226, 234, 244, 0.14);
+  border-radius: 999px;
+}
+
+.widget-dnd > switch:checked {
+  background: #9ec0e6;
+  border-color: #9ec0e6;
+}
+
+.widget-dnd > switch slider {
+  background: #edf2f7;
+  border-radius: 999px;
+}
+
+.widget-dnd > switch:checked slider {
+  background: #090b0f;
+}
+
+.widget-volume {
+  background: #171d28;
+  border: 1px solid rgba(226, 234, 244, 0.08);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.widget-volume scale trough {
+  background: rgba(226, 234, 244, 0.12);
+  border-radius: 999px;
+  min-height: 5px;
+}
+
+.widget-volume scale highlight {
+  background: #9ec0e6;
+  border-radius: 999px;
+}
+
+.widget-volume scale slider {
+  background: #edf2f7;
+  border-radius: 999px;
+  min-width: 14px;
+  min-height: 14px;
+}
+
+.widget-buttons-grid {
+  margin: 4px 0 10px 0;
+}
+
 .widget-buttons-grid > flowbox > flowboxchild > button {
-  background: rgba(24, 29, 46, 0.85);
-  border: 1px solid rgba(167, 139, 250, 0.25);
-  border-radius: 10px;
-  color: #e2e8f0;
-  padding: 8px 10px;
+  background: #171d28;
+  border: 1px solid rgba(226, 234, 244, 0.10);
+  border-radius: 8px;
+  color: #edf2f7;
+  padding: 9px 10px;
   margin: 4px;
+  font-size: 12.5px;
 }
+
 .widget-buttons-grid > flowbox > flowboxchild > button:hover {
-  background: rgba(167, 139, 250, 0.25);
-  border-color: #a78bfa;
+  background: #1f2736;
+  border-color: rgba(158, 192, 230, 0.42);
+}
+
+.notification {
+  background: #171d28;
+  border: 1px solid rgba(226, 234, 244, 0.11);
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.notification.critical {
+  border-color: rgba(239, 107, 107, 0.65);
+}
+
+.close-button {
+  background: #1f2736;
+  color: #9aa7b8;
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.close-button:hover {
+  background: rgba(239, 107, 107, 0.22);
+  color: #ef6b6b;
 }

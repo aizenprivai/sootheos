@@ -3,12 +3,12 @@
   "logo": {
     "type": "file",
     "source": "/usr/share/quickos/fastfetch-logo.txt",
-    "color": { "1": "cyan", "2": "magenta" },
+    "color": { "1": "blue" },
     "padding": { "top": 1, "left": 2, "right": 3 }
   },
   "display": {
     "separator": "  ",
-    "color": { "keys": "cyan", "title": "magenta" }
+    "color": { "keys": "blue", "title": "white" }
   },
   "modules": [
     "title",

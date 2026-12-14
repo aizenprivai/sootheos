@@ -5,7 +5,7 @@
   "margin-top": 6,
   "margin-left": 10,
   "margin-right": 10,
-  "spacing": 6,
+  "spacing": 4,
   "modules-left": [
     "custom/launcher",
     "wlr/taskbar"
@@ -22,11 +22,12 @@
     "custom/power"
   ],
   "custom/launcher": {
-    "format": "✦ QuickOS",
+    "format": "󰀻",
+    "tooltip-format": "QuickOS AI Launcher (Super)",
     "on-click": "/usr/local/bin/quick-launcher"
   },
   "wlr/taskbar": {
-    "format": "{icon} {title:.20}",
+    "format": "{icon} {title:.18}",
     "on-click": "activate"
   },
   "clock": {
@@ -43,12 +44,13 @@
     "format-wifi": "󰖩 {essid}",
     "format-ethernet": "󰈀 Eth",
     "format-disconnected": "󰖪 Hors ligne",
+    "max-length": 16,
     "on-click": "/usr/local/bin/quick-wifi"
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "󰝟 Muet",
-    "format-icons": { "default": ["", "", ""] },
+    "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
     "on-click": "pavucontrol"
   },
   "battery": {
@@ -58,10 +60,12 @@
   },
   "custom/notifications": {
     "format": "󰂚",
+    "tooltip-format": "Centre de contrôle (Super+Space)",
     "on-click": "swaync-client -t -sw"
   },
   "custom/power": {
-    "format": "⏻",
+    "format": "󰐥",
+    "tooltip-format": "Alimentation (Super+Escape)",
     "on-click": "/usr/local/bin/quick-powermenu"
   }
 }

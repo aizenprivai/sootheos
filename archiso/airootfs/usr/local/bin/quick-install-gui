@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """QuickOS AI 6.0 — 5-Step Offline Arch PC Installer GUI (GTK3)
-Features:
-  - Protects Live USB disks even under copytoram
-  - Excludes MBR extended partition containers (<= 2 MiB)
-  - Full Disk (Btrfs + Snapper + grub-btrfs + optional LUKS2) or Dual-Boot + GParted
-  - Supports sudo -n with automatic pkexec fallback & clean BrokenPipeError handling
+Shared Nordic Obsidian CSS, 5-step header stepper, conditional Full-Disk/Dual-Boot/LUKS fields,
+2-column Gtk.Grid summary, pkexec fallback, and proper French diacritics.
 """
 import json
 import os
@@ -16,27 +13,27 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib  # noqa: E402
 
-CSS = b"""
-window, .background { background-color: #0d0f17; color: #e2e8f0; }
-headerbar { background: #111420; border-bottom: 1px solid rgba(158, 192, 230, 0.24); }
-.card { background-color: #141826; border: 1px solid rgba(158, 192, 230, 0.16); border-radius: 12px; padding: 14px; }
-.title { font-weight: 700; font-size: 16px; color: #9ec0e6; }
-.warn { color: #fca5a5; font-weight: 600; }
-button { background-image: none; background-color: #1c2235; color: #e2e8f0; border: 1px solid rgba(158, 192, 230, 0.25); border-radius: 8px; padding: 8px 16px; }
-button.accent { background-color: #6d28d9; border-color: #a78bfa; color: #ffffff; font-weight: 700; }
-button.danger { background-color: #991b1b; border-color: #f87171; color: #ffffff; font-weight: 700; }
-"""
+SHARED_CSS = "/usr/share/quickos/gtk-apps.css"
 
 KEYBOARDS = [
-    ("fr", "", "Francais (AZERTY)"),
+    ("fr", "", "Français (AZERTY)"),
     ("us", "", "English (US QWERTY)"),
-    ("be", "", "Francais Belgique (AZERTY)"),
-    ("ch", "fr", "Francais Suisse (QWERTZ)"),
-    ("ca", "fr", "Francais Canada (QWERTY)"),
+    ("be", "", "Français Belgique (AZERTY)"),
+    ("ch", "fr", "Français Suisse (QWERTZ)"),
+    ("ca", "fr", "Français Canada (QWERTY)"),
     ("de", "", "Deutsch (QWERTZ)"),
-    ("es", "", "Espanol (QWERTY)"),
+    ("es", "", "Español (QWERTY)"),
     ("gb", "", "English UK (QWERTY)"),
 ]
+
+STEP_TITLES = ["1 · Mode", "2 · Cible", "3 · Compte", "4 · Résumé", "5 · Installation"]
+
+
+def load_theme():
+    p = Gtk.CssProvider()
+    if os.path.isfile(SHARED_CSS):
+        p.load_from_path(SHARED_CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
 
 def ancestor_disk(dev: str) -> str:
@@ -102,13 +99,12 @@ def list_partitions(live_disks: set):
         if ancestor_disk(dev) in live_disks:
             continue
         size_b = int(size_b_s) if size_b_s.isdigit() else 0
-        # Exclude MBR extended containers (<= 2 MiB or DOS extended type)
         if pttype == "dos" and parttype in ("0x5", "0xf", "0x85"):
             continue
         if size_b <= 2 * 1024 * 1024:
             continue
         gb = f"{size_b / (1024**3):.1f} Go"
-        label = f"{dev}  ({gb}, {fstype or 'non formate'})"
+        label = f"{dev}  ({gb}, {fstype or 'non formaté'})"
         if fstype == "vfat" and size_b <= 2 * 1024**3:
             efis.append((dev, label))
         elif size_b >= 8 * 1024**3:
@@ -131,13 +127,13 @@ def run_privileged_gui(cmd):
 class InstallerWindow(Gtk.Window):
     def __init__(self):
         super().__init__(title="Installer QuickOS AI 6.0 sur ce PC")
-        self.set_default_size(800, 580)
+        self.set_default_size(800, 590)
         self.set_position(Gtk.WindowPosition.CENTER)
 
         hb = Gtk.HeaderBar()
         hb.set_show_close_button(True)
         hb.set_title("Installer QuickOS AI 6.0")
-        hb.set_subtitle("Arch Linux · Btrfs + Snapper + grub-btrfs · Hors-ligne")
+        hb.set_subtitle("Arch Linux · Btrfs + Snapper · Hors-ligne")
         self.set_titlebar(hb)
 
         self.live_disks = detect_live_disks()
@@ -146,12 +142,22 @@ class InstallerWindow(Gtk.Window):
         self.root_parts = []
         self.efi_parts = []
 
-        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        outer.set_margin_top(16)
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        outer.set_margin_top(14)
         outer.set_margin_bottom(16)
         outer.set_margin_start(20)
         outer.set_margin_end(20)
         self.add(outer)
+
+        # Visual 5-step pill indicator
+        stepper = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.step_pills = []
+        for title in STEP_TITLES:
+            pill = Gtk.Label(label=title)
+            pill.get_style_context().add_class("step-pill")
+            stepper.pack_start(pill, True, True, 0)
+            self.step_pills.append(pill)
+        outer.pack_start(stepper, False, False, 0)
 
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
@@ -164,7 +170,7 @@ class InstallerWindow(Gtk.Window):
         self.build_page_progress()
 
         nav = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        self.btn_back = Gtk.Button(label="← Precedent")
+        self.btn_back = Gtk.Button(label="← Précédent")
         self.btn_back.connect("clicked", self.on_back)
         self.btn_next = Gtk.Button(label="Suivant →")
         self.btn_next.get_style_context().add_class("accent")
@@ -176,51 +182,58 @@ class InstallerWindow(Gtk.Window):
         self.step = 0
         self.pages = ["mode", "target", "user", "confirm", "progress"]
         self.refresh_storage()
+        self.sync_mode_visibility()
         self.sync_nav()
 
         self.connect("destroy", Gtk.main_quit)
         self.show_all()
+        self.sync_mode_visibility()
 
     def build_page_mode(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        lbl = Gtk.Label(label="Etape 1/5 — Choisir le mode d'installation")
-        lbl.get_style_context().add_class("title")
-        lbl.set_halign(Gtk.Align.START)
+        box.get_style_context().add_class("card")
+
+        lbl = Gtk.Label(label="Choisir le mode d'installation", xalign=0)
+        lbl.get_style_context().add_class("section-title")
         box.pack_start(lbl, False, False, 0)
 
         boot_mode = "UEFI" if self.is_efi else "Legacy BIOS"
-        info = Gtk.Label(label=f"Mode de demarrage detecte : {boot_mode}  |  Cle USB Live automatiquement protegee.")
-        info.set_halign(Gtk.Align.START)
-        box.pack_start(info, False, False, 0)
+        info = Gtk.Label(label=f"Démarrage détecté : {boot_mode}  ·  Clé USB Live automatiquement protégée.", xalign=0)
+        info.get_style_context().add_class("muted")
+        box.pack_start(info, False, False, 4)
 
-        self.rb_full = Gtk.RadioButton.new_with_label(None, "Disque complet (Recommande) — Btrfs + Snapper (snapshots rollback GRUB) + LUKS2 optionnel")
+        self.rb_full = Gtk.RadioButton.new_with_label(None, "Disque complet (Recommandé) — Btrfs + Snapper + snapshots GRUB + LUKS2 optionnel")
         self.rb_dual = Gtk.RadioButton.new_with_label_from_widget(self.rb_full, "Dual-Boot (partition existante) — Conserve Windows / autres OS via os-prober")
+        self.rb_full.connect("toggled", lambda _w: self.sync_mode_visibility())
         box.pack_start(self.rb_full, False, False, 4)
         box.pack_start(self.rb_dual, False, False, 4)
 
         fs_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        fs_row.pack_start(Gtk.Label(label="Systeme de fichiers :"), False, False, 0)
+        fs_row.pack_start(Gtk.Label(label="Système de fichiers :"), False, False, 0)
         self.fs_combo = Gtk.ComboBoxText()
-        self.fs_combo.append_text("btrfs — Recommande (Snapshots Snapper automatiques)")
+        self.fs_combo.append_text("Btrfs — Recommandé (snapshots Snapper automatiques)")
         self.fs_combo.append_text("ext4 — Classique (sans snapshots)")
         self.fs_combo.set_active(0)
         fs_row.pack_start(self.fs_combo, True, True, 0)
         box.pack_start(fs_row, False, False, 6)
 
-        self.chk_luks = Gtk.CheckButton(label="Activer le chiffrement complet LUKS2 (Disque complet uniquement)")
+        self.chk_luks = Gtk.CheckButton(label="Activer le chiffrement complet LUKS2 (Disque complet)")
+        self.chk_luks.connect("toggled", lambda _w: self.sync_mode_visibility())
         box.pack_start(self.chk_luks, False, False, 4)
+
         self.ent_luks = Gtk.Entry()
         self.ent_luks.set_visibility(False)
-        self.ent_luks.set_placeholder_text("Mot de passe de chiffrement LUKS2 (si active)...")
+        self.ent_luks.set_placeholder_text("Mot de passe de chiffrement LUKS2 (6 caractères min.)…")
         box.pack_start(self.ent_luks, False, False, 2)
 
         self.stack.add_named(box, "mode")
 
     def build_page_target(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        lbl = Gtk.Label(label="Etape 2/5 — Disque ou partition cible")
-        lbl.get_style_context().add_class("title")
-        lbl.set_halign(Gtk.Align.START)
+        box.get_style_context().add_class("card")
+
+        lbl = Gtk.Label(label="Sélectionner le disque ou la partition cible", xalign=0)
+        lbl.get_style_context().add_class("section-title")
         box.pack_start(lbl, False, False, 0)
 
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -230,31 +243,36 @@ class InstallerWindow(Gtk.Window):
         btn_gp.connect("clicked", lambda _w: run_privileged_gui(["gparted"]))
         bar.pack_start(btn_ref, False, False, 0)
         bar.pack_start(btn_gp, False, False, 0)
-        box.pack_start(bar, False, False, 0)
+        box.pack_start(bar, False, False, 4)
 
-        box.pack_start(Gtk.Label(label="Disque cible (Mode Disque complet) :", xalign=0), False, False, 0)
+        self.full_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        self.full_box.pack_start(Gtk.Label(label="Disque cible (entièrement formaté) :", xalign=0), False, False, 0)
         self.disk_combo = Gtk.ComboBoxText()
-        box.pack_start(self.disk_combo, False, False, 0)
+        self.full_box.pack_start(self.disk_combo, False, False, 0)
+        box.pack_start(self.full_box, False, False, 4)
 
-        box.pack_start(Gtk.Label(label="Partition racine (Mode Dual-Boot, >= 8 Go) :", xalign=0), False, False, 0)
+        self.dual_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.dual_box.pack_start(Gtk.Label(label="Partition racine existante (>= 8 Go) :", xalign=0), False, False, 0)
         self.part_combo = Gtk.ComboBoxText()
-        box.pack_start(self.part_combo, False, False, 0)
-
-        box.pack_start(Gtk.Label(label="Partition EFI existante (Mode Dual-Boot UEFI) :", xalign=0), False, False, 0)
+        self.dual_box.pack_start(self.part_combo, False, False, 0)
+        self.efi_lbl = Gtk.Label(label="Partition EFI existante (FAT32 ESP) :", xalign=0)
         self.efi_combo = Gtk.ComboBoxText()
-        box.pack_start(self.efi_combo, False, False, 0)
+        self.dual_box.pack_start(self.efi_lbl, False, False, 0)
+        self.dual_box.pack_start(self.efi_combo, False, False, 0)
+        box.pack_start(self.dual_box, False, False, 4)
 
         self.stack.add_named(box, "target")
 
     def build_page_user(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        lbl = Gtk.Label(label="Etape 3/5 — Compte utilisateur & regionalisation")
-        lbl.get_style_context().add_class("title")
-        lbl.set_halign(Gtk.Align.START)
+        box.get_style_context().add_class("card")
+
+        lbl = Gtk.Label(label="Compte utilisateur & régionalisation", xalign=0)
+        lbl.get_style_context().add_class("section-title")
         box.pack_start(lbl, False, False, 0)
 
         self.ent_user = Gtk.Entry()
-        self.ent_user.set_placeholder_text("Nom d'utilisateur (ex: alex)")
+        self.ent_user.set_placeholder_text("Nom d'utilisateur (ex : alex)")
         self.ent_pass = Gtk.Entry()
         self.ent_pass.set_visibility(False)
         self.ent_pass.set_placeholder_text("Mot de passe")
@@ -271,54 +289,57 @@ class InstallerWindow(Gtk.Window):
             self.kb_combo.append_text(label)
         self.kb_combo.set_active(0)
 
-        self.chk_autologin = Gtk.CheckButton(label="Connexion automatique au demarrage (deconseille sur PC portable)")
+        self.chk_autologin = Gtk.CheckButton(label="Connexion automatique au démarrage (déconseillé sur PC portable)")
 
-        for title, w in [
-            ("Utilisateur :", self.ent_user),
-            ("Mot de passe :", self.ent_pass),
-            ("Confirmation :", self.ent_pass2),
-            ("Nom d'hote :", self.ent_host),
-            ("Clavier :", self.kb_combo),
-            ("Fuseau horaire :", self.ent_tz),
-        ]:
-            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        grid = Gtk.Grid(column_spacing=12, row_spacing=10)
+        for r, (title, w) in enumerate([
+            ("Utilisateur", self.ent_user),
+            ("Mot de passe", self.ent_pass),
+            ("Confirmation", self.ent_pass2),
+            ("Nom d'hôte", self.ent_host),
+            ("Clavier", self.kb_combo),
+            ("Fuseau horaire", self.ent_tz),
+        ]):
             l = Gtk.Label(label=title, xalign=0)
-            l.set_size_request(140, -1)
-            row.pack_start(l, False, False, 0)
-            row.pack_start(w, True, True, 0)
-            box.pack_start(row, False, False, 0)
+            l.get_style_context().add_class("summary-key")
+            l.set_size_request(130, -1)
+            w.set_hexpand(True)
+            grid.attach(l, 0, r, 1, 1)
+            grid.attach(w, 1, r, 1, 1)
 
+        box.pack_start(grid, False, False, 4)
         box.pack_start(self.chk_autologin, False, False, 4)
         self.stack.add_named(box, "user")
 
     def build_page_confirm(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        lbl = Gtk.Label(label="Etape 4/5 — Verification avant installation")
-        lbl.get_style_context().add_class("title")
-        lbl.set_halign(Gtk.Align.START)
+        box.get_style_context().add_class("card")
+
+        lbl = Gtk.Label(label="Vérification avant installation", xalign=0)
+        lbl.get_style_context().add_class("section-title")
         box.pack_start(lbl, False, False, 0)
 
-        self.summary_lbl = Gtk.Label(xalign=0, yalign=0)
-        self.summary_lbl.set_line_wrap(True)
-        box.pack_start(self.summary_lbl, True, True, 0)
+        self.summary_grid = Gtk.Grid(column_spacing=18, row_spacing=8)
+        box.pack_start(self.summary_grid, True, True, 4)
 
-        w = Gtk.Label(label="ATTENTION : la cible selectionnee sera formatee definitivement.", xalign=0)
+        w = Gtk.Label(label="Attention : la cible sélectionnée sera formatée définitivement.", xalign=0)
         w.get_style_context().add_class("warn")
         box.pack_end(w, False, False, 0)
         self.stack.add_named(box, "confirm")
 
     def build_page_progress(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        lbl = Gtk.Label(label="Etape 5/5 — Installation de QuickOS AI 6.0")
-        lbl.get_style_context().add_class("title")
-        lbl.set_halign(Gtk.Align.START)
+        box.get_style_context().add_class("card")
+
+        lbl = Gtk.Label(label="Installation de QuickOS AI 6.0", xalign=0)
+        lbl.get_style_context().add_class("section-title")
         box.pack_start(lbl, False, False, 0)
 
         self.prog_bar = Gtk.ProgressBar()
         self.prog_bar.set_show_text(True)
         box.pack_start(self.prog_bar, False, False, 0)
 
-        self.status_lbl = Gtk.Label(label="Preparation...", xalign=0)
+        self.status_lbl = Gtk.Label(label="Préparation…", xalign=0)
         box.pack_start(self.status_lbl, False, False, 0)
 
         sw = Gtk.ScrolledWindow()
@@ -327,6 +348,17 @@ class InstallerWindow(Gtk.Window):
         sw.add(self.log_view)
         box.pack_start(sw, True, True, 0)
         self.stack.add_named(box, "progress")
+
+    def sync_mode_visibility(self):
+        is_full = self.rb_full.get_active()
+        self.chk_luks.set_sensitive(is_full)
+        if not is_full:
+            self.chk_luks.set_active(False)
+        self.ent_luks.set_visible(is_full and self.chk_luks.get_active())
+        self.full_box.set_visible(is_full)
+        self.dual_box.set_visible(not is_full)
+        self.efi_lbl.set_visible((not is_full) and self.is_efi)
+        self.efi_combo.set_visible((not is_full) and self.is_efi)
 
     def refresh_storage(self):
         self.disks = list_disks(self.live_disks)
@@ -341,6 +373,30 @@ class InstallerWindow(Gtk.Window):
                 combo.append_text(label)
             if items:
                 combo.set_active(0)
+
+    def populate_summary(self, p: dict):
+        for child in self.summary_grid.get_children():
+            self.summary_grid.remove(child)
+        target_desc = p.get("disk") if p["mode"] == "full" else f"{p.get('root_part')} (EFI : {p.get('efi_part') or 'BIOS'})"
+        rows = [
+            ("Mode", "Disque complet" if p["mode"] == "full" else "Dual-Boot"),
+            ("Cible", target_desc or "Non sélectionnée"),
+            ("Fichiers", f"{p['filesystem'].upper()}{' + Snapper + grub-btrfs' if p['filesystem'] == 'btrfs' else ''}"),
+            ("Chiffrement", "LUKS2 activé" if p["use_luks"] else "Non"),
+            ("Utilisateur", f"{p['username']} (Zsh, wheel, docker)"),
+            ("Nom d'hôte", p["hostname"]),
+            ("Clavier", f"{p['kb_layout']} {p['kb_variant']}".strip()),
+            ("Fuseau horaire", p["timezone"]),
+        ]
+        for r, (k, v) in enumerate(rows):
+            lk = Gtk.Label(label=k, xalign=0)
+            lk.get_style_context().add_class("summary-key")
+            lk.set_size_request(140, -1)
+            lv = Gtk.Label(label=v, xalign=0)
+            lv.get_style_context().add_class("summary-val")
+            self.summary_grid.attach(lk, 0, r, 1, 1)
+            self.summary_grid.attach(lv, 1, r, 1, 1)
+        self.summary_grid.show_all()
 
     def show_err(self, msg: str):
         d = Gtk.MessageDialog(transient_for=self, flags=0, message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.OK, text=msg)
@@ -381,6 +437,14 @@ class InstallerWindow(Gtk.Window):
         self.btn_back.set_sensitive(0 < self.step < 4)
         self.btn_next.set_sensitive(self.step < 4)
         self.btn_next.set_label("Installer maintenant" if self.step == 3 else "Suivant →")
+        for idx, pill in enumerate(self.step_pills):
+            ctx = pill.get_style_context()
+            ctx.remove_class("current")
+            ctx.remove_class("done")
+            if idx == self.step:
+                ctx.add_class("current")
+            elif idx < self.step:
+                ctx.add_class("done")
 
     def on_back(self, _btn):
         if self.step > 0:
@@ -389,28 +453,17 @@ class InstallerWindow(Gtk.Window):
 
     def on_next(self, _btn):
         if self.step == 0 and self.chk_luks.get_active() and self.rb_full.get_active() and len(self.ent_luks.get_text()) < 6:
-            self.show_err("Le mot de passe LUKS2 doit contenir au moins 6 caracteres.")
+            self.show_err("Le mot de passe LUKS2 doit contenir au moins 6 caractères.")
             return
         if self.step == 2:
             u = self.ent_user.get_text().strip()
             if not re.match(r"^[a-z_][a-z0-9_-]{0,30}$", u) or u in ("root", "live", "greeter"):
-                self.show_err("Nom d'utilisateur invalide (minuscules/chiffres, pas 'root' ou 'live').")
+                self.show_err("Nom d'utilisateur invalide (minuscules/chiffres, pas 'root' ni 'live').")
                 return
             if not self.ent_pass.get_text() or self.ent_pass.get_text() != self.ent_pass2.get_text():
                 self.show_err("Les mots de passe ne correspondent pas.")
                 return
-            p = self.build_payload()
-            target_desc = p.get("disk") if p["mode"] == "full" else f"{p.get('root_part')} (EFI: {p.get('efi_part') or 'BIOS'})"
-            self.summary_lbl.set_text(
-                f"Mode           : {'Disque complet' if p['mode'] == 'full' else 'Dual-Boot'}\n"
-                f"Cible          : {target_desc}\n"
-                f"Fichiers       : {p['filesystem'].upper()}{' + Snapper + grub-btrfs' if p['filesystem'] == 'btrfs' else ''}\n"
-                f"Chiffrement    : {'LUKS2 active' if p['use_luks'] else 'Non'}\n"
-                f"Utilisateur    : {p['username']} (Zsh + wheel + docker)\n"
-                f"Nom d'hote     : {p['hostname']}\n"
-                f"Clavier        : {p['kb_layout']} {p['kb_variant']}\n"
-                f"Fuseau horaire : {p['timezone']}"
-            )
+            self.populate_summary(self.build_payload())
         if self.step == 3:
             payload = self.build_payload()
             self.step = 4
@@ -460,14 +513,12 @@ class InstallerWindow(Gtk.Window):
         rc = proc.wait()
         if rc == 0:
             GLib.idle_add(self.prog_bar.set_fraction, 1.0)
-            GLib.idle_add(self.status_lbl.set_text, "✓ Installation terminee ! Redemarre et retire la cle USB.")
+            GLib.idle_add(self.status_lbl.set_text, "Installation terminée ! Redémarrez et retirez la clé USB.")
         else:
-            GLib.idle_add(self.status_lbl.set_text, f"✗ Echec : {last_err or f'code {rc}'}")
+            GLib.idle_add(self.status_lbl.set_text, f"Échec : {last_err or f'code {rc}'}")
 
 
 if __name__ == "__main__":
-    p = Gtk.CssProvider()
-    p.load_from_data(CSS)
-    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    load_theme()
     InstallerWindow()
     Gtk.main()

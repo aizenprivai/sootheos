@@ -49,5 +49,5 @@ fi
 # Subtle first-boot welcome notification
 (
     sleep 1.4
-    notify-send -t 3600 "QuickOS AI 6.0" "Pret — Super (Launcher) · Super+A (AI Hub) · Super+H (Raccourcis)" 2>/dev/null || true
+    notify-send -t 3600 "QuickOS AI 6.0" "Prêt — Super (Launcher) · Super+A (AI Hub) · Super+H (Raccourcis)" 2>/dev/null || true
 ) &

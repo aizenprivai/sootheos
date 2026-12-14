@@ -10,15 +10,15 @@ export PATH="$HOME/.local/bin:$HOME/.local/opt/antigravity:$HOME/.npm-global/bin
 C_RESET='\033[0m'
 C_BOLD='\033[1m'
 C_ICE='\033[38;2;158;192;230m'
-C_VIOLET='\033[38;2;167;139;250m'
-C_GREEN='\033[38;2;134;239;172m'
-C_YELLOW='\033[38;2;253;224;71m'
-C_RED='\033[38;2;248;113;113m'
+C_MUTED='\033[38;2;154;167;184m'
+C_GREEN='\033[38;2;110;231;183m'
+C_YELLOW='\033[38;2;245;194;107m'
+C_RED='\033[38;2;239;107;107m'
 
 check_host() {
     local url="${1:-https://archlinux.org}"
     if ! curl -fsSL --max-time 6 -o /dev/null "$url" 2>/dev/null; then
-        echo -e "${C_RED}Connexion impossible vers ${url}. Verifie ton Wi-Fi (Super+Shift+W).${C_RESET}"
+        echo -e "${C_RED}Connexion impossible vers ${url}. Vérifiez votre Wi-Fi (Super+Shift+W).${C_RESET}"
         return 1
     fi
     return 0
@@ -196,12 +196,12 @@ esac
 # Interactive QuickOS AI Hub loop
 while true; do
     clear
-    AGY_ST="$(find_agy >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
-    CLD_ST="$(command -v claude >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
-    GEM_ST="$(command -v gemini >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
-    CDX_ST="$(command -v codex >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
-    OLL_ST="$(systemctl is-active --quiet ollama.service 2>/dev/null && echo "${C_GREEN}ACTIF${C_RESET}" || echo "${C_YELLOW}Arrete${C_RESET}")"
-    PAR_ST="$(command -v paru >/dev/null 2>&1 && echo "${C_GREEN}INSTALLE${C_RESET}" || echo "${C_YELLOW}A installer${C_RESET}")"
+    AGY_ST="$(find_agy >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
+    CLD_ST="$(command -v claude >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
+    GEM_ST="$(command -v gemini >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
+    CDX_ST="$(command -v codex >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
+    OLL_ST="$(systemctl is-active --quiet ollama.service 2>/dev/null && echo "${C_GREEN}ACTIF${C_RESET}" || echo "${C_YELLOW}Arrêté${C_RESET}")"
+    PAR_ST="$(command -v paru >/dev/null 2>&1 && echo "${C_GREEN}INSTALLÉ${C_RESET}" || echo "${C_YELLOW}À installer${C_RESET}")"
 
     if sudo -n test -f /etc/sudoers.d/quick-live 2>/dev/null; then
         SUDO_ST="${C_GREEN}ACTIF (Live)${C_RESET}"
@@ -211,9 +211,8 @@ while true; do
         SUDO_ST="Normal"
     fi
 
-    echo -e "${C_BOLD}${C_ICE}╔══════════════════════════════════════════════════════════════╗${C_RESET}"
-    echo -e "${C_BOLD}${C_ICE}║${C_RESET}   ${C_BOLD}${C_VIOLET}QuickOS AI 6.0${C_RESET} — Neural Hub & Agent Control Center         ${C_BOLD}${C_ICE}║${C_RESET}"
-    echo -e "${C_BOLD}${C_ICE}╚══════════════════════════════════════════════════════════════╝${C_RESET}"
+    echo -e "${C_BOLD}${C_ICE}QuickOS AI 6.0${C_RESET} ${C_MUTED}— AI Hub & Agents${C_RESET}"
+    echo -e "${C_MUTED}──────────────────────────────────────────────────────────────${C_RESET}"
     echo -e "  Antigravity : ${AGY_ST}   |   Claude Code : ${CLD_ST}"
     echo -e "  Gemini CLI  : ${GEM_ST}   |   Codex CLI   : ${CDX_ST}"
     echo -e "  Ollama LLM  : ${OLL_ST}   |   paru (AUR)  : ${PAR_ST}   |   sudo : ${SUDO_ST}"
@@ -221,25 +220,25 @@ while true; do
     echo -e "  ${C_BOLD}1)${C_RESET} Lancer / Installer Google Antigravity"
     echo -e "  ${C_BOLD}2)${C_RESET} Lancer / Installer Claude Code"
     echo -e "  ${C_BOLD}3)${C_RESET} Ouvrir VS Code (code)"
-    echo -e "  ${C_BOLD}4)${C_RESET} Demarrer / Gerer Ollama LLM + Open WebUI"
+    echo -e "  ${C_BOLD}4)${C_RESET} Démarrer / Gérer Ollama LLM & Open WebUI"
     echo -e "  ${C_BOLD}5)${C_RESET} Installer Gemini CLI (@google/gemini-cli)"
     echo -e "  ${C_BOLD}6)${C_RESET} Installer Codex CLI (@openai/codex)"
     echo -e "  ${C_BOLD}7)${C_RESET} Installer paru (assistant AUR)"
     echo -e "  ${C_BOLD}8)${C_RESET} Basculer sudo sans mot de passe (agents autonomes)"
-    echo -e "  ${C_BOLD}9)${C_RESET} Lancer quick doctor (diagnostics GPU / IA / reseau)"
+    echo -e "  ${C_BOLD}9)${C_RESET} Lancer quick doctor (diagnostics GPU / IA / réseau)"
     echo -e "  ${C_BOLD}q)${C_RESET} Quitter"
     echo ""
     read -rp "Choix > " CHOICE || break
 
     case "$CHOICE" in
-        1) launch_agy_full || true; read -rp "Appuie sur Entree pour continuer..." _ ;;
-        2) launch_claude_full || true; read -rp "Appuie sur Entree pour continuer..." _ ;;
-        3) nohup code --ozone-platform-hint=auto >/dev/null 2>&1 & echo "✓ VS Code lance."; sleep 1 ;;
+        1) launch_agy_full || true; read -rp "Appuyez sur Entrée pour continuer…" _ ;;
+        2) launch_claude_full || true; read -rp "Appuyez sur Entrée pour continuer…" _ ;;
+        3) nohup code --ozone-platform-hint=auto >/dev/null 2>&1 & echo "✓ VS Code lancé."; sleep 1 ;;
         4)
             echo ""
             /usr/local/bin/quick-llm status || true
             echo ""
-            echo "  a) Demarrer Ollama   b) Arreter Ollama   c) Pull qwen2.5-coder:7b   d) Lancer Open WebUI"
+            echo "  a) Démarrer Ollama   b) Arrêter Ollama   c) Pull qwen2.5-coder:7b   d) Lancer Open WebUI"
             read -rp "Action LLM > " LACT || true
             case "${LACT:-}" in
                 a) /usr/local/bin/quick-llm start || true ;;
@@ -247,13 +246,13 @@ while true; do
                 c) /usr/local/bin/quick-llm pull qwen2.5-coder:7b || true ;;
                 d) /usr/local/bin/quick-llm webui start || true ;;
             esac
-            read -rp "Appuie sur Entree pour continuer..." _
+            read -rp "Appuyez sur Entrée pour continuer…" _
             ;;
-        5) install_npm_cli "@google/gemini-cli" "Gemini CLI" || true; read -rp "Appuie sur Entree..." _ ;;
-        6) install_npm_cli "@openai/codex" "Codex CLI" || true; read -rp "Appuie sur Entree..." _ ;;
-        7) install_paru || true; read -rp "Appuie sur Entree..." _ ;;
-        8) toggle_ai_sudo || true; read -rp "Appuie sur Entree..." _ ;;
-        9) /usr/local/bin/quick-doctor || true; read -rp "Appuie sur Entree..." _ ;;
+        5) install_npm_cli "@google/gemini-cli" "Gemini CLI" || true; read -rp "Appuyez sur Entrée…" _ ;;
+        6) install_npm_cli "@openai/codex" "Codex CLI" || true; read -rp "Appuyez sur Entrée…" _ ;;
+        7) install_paru || true; read -rp "Appuyez sur Entrée…" _ ;;
+        8) toggle_ai_sudo || true; read -rp "Appuyez sur Entrée…" _ ;;
+        9) /usr/local/bin/quick-doctor || true; read -rp "Appuyez sur Entrée…" _ ;;
         q|Q) exit 0 ;;
     esac
 done

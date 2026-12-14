@@ -37,12 +37,12 @@ hl.config({
         hover_icon_on_border    = true,
         allow_tearing           = false,
         col = {
-            active_border   = "rgba(9ec0e670) rgba(a78bfa66) 45deg",
-            inactive_border = "rgba(ffffff0f)",
+            active_border   = "rgba(9ec0e66b)",
+            inactive_border = "rgba(e2eaf417)",
         },
     },
     decoration = {
-        rounding         = 11,
+        rounding         = 12,
         rounding_power   = 2.4,
         active_opacity   = 1.0,
         inactive_opacity = 0.96,
@@ -134,10 +134,10 @@ hl.window_rule({ name = "float-nm",          match = { class = "nm-connection-ed
 hl.window_rule({ name = "float-galculator",  match = { class = "galculator" },            float = true, center = true })
 hl.window_rule({ name = "float-wdisplays",   match = { class = "wdisplays" },             float = true, center = true, size = "820 520" })
 hl.window_rule({ name = "float-nwglook",     match = { class = "nwg-look" },              float = true, center = true, size = "760 540" })
-hl.window_rule({ name = "float-settings",    match = { title = "Parametres QuickOS.*" },  float = true, center = true, size = "780 600" })
-hl.window_rule({ name = "float-store",       match = { title = "Boutique QuickOS.*" },    float = true, center = true, size = "780 600" })
-hl.window_rule({ name = "float-installer",   match = { title = "Installer QuickOS.*" },   float = true, center = true, size = "800 580" })
-hl.window_rule({ name = "float-ai-pad",      match = { class = "quick-ai-scratchpad" },   float = true, center = true, size = "1080 680" })
+hl.window_rule({ name = "float-settings",    match = { title = "Param[eè]tres QuickOS.*" }, float = true, center = true, size = "780 600" })
+hl.window_rule({ name = "float-store",       match = { title = "Boutique QuickOS.*" },      float = true, center = true, size = "780 600" })
+hl.window_rule({ name = "float-installer",   match = { title = "Installer QuickOS.*" },     float = true, center = true, size = "800 580" })
+hl.window_rule({ name = "float-ai-pad",      match = { class = "quick-ai-scratchpad" },     float = true, center = true, size = "76% 74%" })
 
 -- 7. Autostart
 hl.on("hyprland.start", function()

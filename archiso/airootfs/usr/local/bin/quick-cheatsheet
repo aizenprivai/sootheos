@@ -1,6 +1,6 @@
 #!/bin/sh
 # QuickOS AI 6.0 — Keyboard Shortcuts Cheatsheet (Super+H)
-# Supports --from-menu so launching from Rofi drun replaces it instead of self-exiting.
+# Monospace aligned in cheatsheet.rasi, proper French diacritics, --from-menu safe.
 
 MY_UID="$(id -u)"
 if [ "${1:-}" = "--from-menu" ]; then
@@ -18,27 +18,27 @@ Super + A               QuickOS AI Hub (Antigravity, Claude, Ollama)
 Super + Shift + A       Scratchpad AI flottant (sur tous les bureaux)
 Super + B               Navigateur Firefox
 Super + E               Gestionnaire de fichiers Thunar
-Super + I               Parametres QuickOS AI
-Super + W               Galerie Fonds d'ecran (2x2)
-Super + Shift + W       Selecteur Wi-Fi 1-clic
-Super + G               Mode Boost / Eco Batterie
-Super + Space           Centre de controle SwayNC
+Super + I               Paramètres QuickOS AI
+Super + W               Galerie de fonds d'écran (2x2)
+Super + Shift + W       Sélecteur Wi-Fi 1-clic
+Super + G               Mode Boost / Éco Batterie
+Super + Space           Centre de contrôle SwayNC
 Super + V               Historique du presse-papiers
-Super + N               Filtre lumiere bleue (Night Light)
+Super + N               Filtre lumière bleue (Mode Nuit)
 Super + C               Calculatrice
 Super + P               Pipette couleur (hyprpicker)
-Super + H               Aide-memoire raccourcis
-Super + L               Verrouiller l'ecran (hyprlock)
+Super + H               Aide-mémoire des raccourcis
+Super + L               Verrouiller l'écran (hyprlock)
 Super + Escape          Menu Alimentation (wlogout)
-Print / Super+Shift+S   Capture ecran (Complet / Zone)
-Super + Q / Alt + F4    Fermer la fenetre active
-Super + F               Basculer Flottant / Tuile
-Super + M               Plein ecran
+Print / Super+Shift+S   Capture d'écran (Complet / Zone)
+Super + Q / Alt + F4    Fermer la fenêtre active
+Super + F               Basculer Flottant / Tuilé
+Super + M               Plein écran
 Super + J               Inverser le split (dwindle)
-Alt + Tab               Fenetre suivante
+Alt + Tab               Fenêtre suivante
 Super + 1..9            Changer d'espace de travail (AZERTY & QWERTY)
-Super + Shift + 1..9    Deplacer la fenetre vers l'espace 1..9
-Super + S               Scratchpad generique (special:magic)
-Super / Alt + Clic G/D  Deplacer / Redimensionner toute fenetre
-quick help              Commandes CLI QuickOS (update, snapshot, doctor, ask, llm, new-cmd)
+Super + Shift + 1..9    Déplacer la fenêtre vers l'espace 1..9
+Super + S               Scratchpad générique (special:magic)
+Super / Alt + Clic G/D  Déplacer / Redimensionner toute fenêtre
+quick help              Commandes CLI (update, snapshot, doctor, ask, llm)
 EOF

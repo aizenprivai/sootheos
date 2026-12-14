@@ -55,7 +55,7 @@ def apply_wallpaper(path: str):
     subprocess.run(["pkill", "-u", uid, "-x", "swaybg"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.Popen(["swaybg", "-m", "fill", "-i", path], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.Popen(
-        ["notify-send", "-t", "2200", "Fond d'ecran applique", os.path.basename(path)],
+        ["notify-send", "-t", "2200", "Fond d'écran appliqué", os.path.basename(path)],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -68,13 +68,13 @@ def main():
 
     items = collect_wallpapers()
     if not items:
-        subprocess.Popen(["notify-send", "Fonds d'ecran", "Aucune image trouvee."])
+        subprocess.Popen(["notify-send", "Fonds d'écran", "Aucune image trouvée."])
         return
 
     rofi_in = "\n".join(f"{label}\0icon\x1f{path}" for label, path in items)
     theme = os.path.expanduser("~/.config/rofi/wallpapers.rasi")
     proc = subprocess.run(
-        ["rofi", "-dmenu", "-i", "-show-icons", "-format", "i", "-p", "Fonds d'ecran QuickOS", "-theme", theme],
+        ["rofi", "-dmenu", "-i", "-show-icons", "-format", "i", "-p", "Fonds d'écran QuickOS", "-theme", theme],
         input=rofi_in,
         text=True,
         capture_output=True,

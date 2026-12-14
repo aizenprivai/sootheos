@@ -1,123 +1,126 @@
-// QuickOS AI — Neural Obsidian Plymouth Boot Animation
-// Layered orbital rings, breathing geometric Q core, progress sweep & LUKS unlock dialog.
+// QuickOS AI — Nordic Obsidian Plymouth Boot Splash
+// Canonical geometric Q monolith, single Glacier Ice orbital sweep,
+// resolution-proportional layout (480p -> 4K), and collision-free LUKS prompt.
 
-Window.SetBackgroundTopColor(0.035, 0.039, 0.059);    // #090a0f Matte Obsidian
-Window.SetBackgroundBottomColor(0.020, 0.024, 0.039); // Deep Slate Void
+Window.SetBackgroundTopColor(0.035, 0.043, 0.059);    // #090b0f
+Window.SetBackgroundBottomColor(0.035, 0.043, 0.059); // #090b0f
 
 screen_w = Window.GetWidth();
 screen_h = Window.GetHeight();
 cx = screen_w / 2;
-cy = screen_h * 0.44;
+
+// Adaptive vertical layout that never clips on 640x480 or piles up on 4K HiDPI
+compact = (screen_h < 620);
+cy = compact ? (screen_h * 0.38) : (screen_h * 0.44);
 
 // Load sprites
 img_glow  = Image("bg-glow.png");
-img_outer = Image("ring-outer.png");
-img_inner = Image("ring-inner.png");
+img_track_ring = Image("ring-inner.png");
+img_sweep = Image("ring-outer.png");
 img_core  = Image("core-logo.png");
-img_track = Image("bar-track.png");
-img_fill  = Image("bar-fill.png");
+img_bar_t = Image("bar-track.png");
+img_bar_f = Image("bar-fill.png");
 img_box   = Image("lock-box.png");
 img_dot   = Image("bullet.png");
 
-// Background neural aura
+// Scale emblem proportionally on small screens
+emblem_scale = compact ? 0.72 : 1.0;
+if (emblem_scale != 1.0) {
+    img_glow       = img_glow.Scale(img_glow.GetWidth() * emblem_scale, img_glow.GetHeight() * emblem_scale);
+    img_track_ring = img_track_ring.Scale(img_track_ring.GetWidth() * emblem_scale, img_track_ring.GetHeight() * emblem_scale);
+    img_sweep      = img_sweep.Scale(img_sweep.GetWidth() * emblem_scale, img_sweep.GetHeight() * emblem_scale);
+    img_core       = img_core.Scale(img_core.GetWidth() * emblem_scale, img_core.GetHeight() * emblem_scale);
+}
+
 spr_glow = Sprite(img_glow);
 spr_glow.SetPosition(cx - img_glow.GetWidth() / 2, cy - img_glow.GetHeight() / 2, 1);
 
-// Outer Glacier orbital ring (pre-centered)
-spr_outer = Sprite(img_outer);
-spr_outer.SetPosition(cx - img_outer.GetWidth() / 2, cy - img_outer.GetHeight() / 2, 10);
+spr_ring_track = Sprite(img_track_ring);
+spr_ring_track.SetPosition(cx - img_track_ring.GetWidth() / 2, cy - img_track_ring.GetHeight() / 2, 8);
 
-// Inner Neural Violet counter-rotating ring
-spr_inner = Sprite(img_inner);
-spr_inner.SetPosition(cx - img_inner.GetWidth() / 2, cy - img_inner.GetHeight() / 2, 15);
+spr_sweep = Sprite(img_sweep);
+spr_sweep.SetPosition(cx - img_sweep.GetWidth() / 2, cy - img_sweep.GetHeight() / 2, 12);
 
-// Core QuickOS Q emblem
 spr_core = Sprite(img_core);
 spr_core.SetPosition(cx - img_core.GetWidth() / 2, cy - img_core.GetHeight() / 2, 20);
 
-// Brand title & AI subtitle
-title_img = Image.Text("Q U I C K O S   A I", 0.90, 0.94, 0.99, 1.0, "Inter Bold 18");
+// Clean typographic wordmark (spaced generously below emblem)
+emblem_bottom = cy + img_track_ring.GetHeight() / 2;
+title_y = emblem_bottom + (compact ? 18 : 30);
+title_img = Image.Text("QuickOS AI", 0.929, 0.949, 0.969, 0.96, "Inter Bold 17");
 spr_title = Sprite(title_img);
-spr_title.SetPosition(cx - title_img.GetWidth() / 2, cy + 188, 25);
+spr_title.SetPosition(cx - title_img.GetWidth() / 2, title_y, 25);
 
-sub_img = Image.Text("NEURAL ARCH ENGINE", 0.65, 0.55, 0.98, 0.85, "JetBrains Mono 10");
-spr_sub = Sprite(sub_img);
-spr_sub.SetPosition(cx - sub_img.GetWidth() / 2, cy + 220, 25);
+// Hairline progress bar (no stretched rounded caps!)
+bar_w = img_bar_t.GetWidth();
+bar_h = img_bar_t.GetHeight();
+bar_y = title_y + title_img.GetHeight() + (compact ? 20 : 28);
 
-// Smooth boot progress bar
-bar_y = cy + 256;
-bar_w = img_track.GetWidth();
-bar_h = img_track.GetHeight();
-
-spr_track = Sprite(img_track);
+spr_track = Sprite(img_bar_t);
 spr_track.SetPosition(cx - bar_w / 2, bar_y, 20);
 
-spr_fill = Sprite(img_fill.Scale(1, bar_h));
+spr_fill = Sprite(img_bar_f.Scale(4, bar_h));
 spr_fill.SetPosition(cx - bar_w / 2, bar_y, 25);
 
 // Status message line
 spr_msg = Sprite();
 spr_msg.SetZ(30);
 
-// Animation state (Plymouth calls refresh ~50Hz)
+// Animation state
 tick = 0;
-angle_outer = 0.0;
-angle_inner = 0.0;
-target_progress = 0.12;
-display_progress = 0.04;
+angle = 0.0;
+real_progress = 0.0;
+display_progress = 0.0;
 mode_dialog = 0;
 
 fun refresh_callback() {
     tick++;
-    // Smooth angular velocities with subtle harmonic speed modulation
-    angle_outer = angle_outer + 0.038 + 0.010 * Math.Sin(tick * 0.04);
-    angle_inner = angle_inner - 0.056 - 0.012 * Math.Cos(tick * 0.035);
+    // Smooth single-arc orbital sweep
+    angle = angle + 0.052;
+    rot = img_sweep.Rotate(angle);
+    spr_sweep.SetImage(rot);
+    spr_sweep.SetPosition(cx - rot.GetWidth() / 2, cy - rot.GetHeight() / 2, 12);
 
-    rot_outer = img_outer.Rotate(angle_outer);
-    spr_outer.SetImage(rot_outer);
-    spr_outer.SetPosition(cx - rot_outer.GetWidth() / 2, cy - rot_outer.GetHeight() / 2, 10);
-
-    rot_inner = img_inner.Rotate(angle_inner);
-    spr_inner.SetImage(rot_inner);
-    spr_inner.SetPosition(cx - rot_inner.GetWidth() / 2, cy - rot_inner.GetHeight() / 2, 15);
-
-    // Breathing glow & core opacity pulse
-    pulse = 0.5 + 0.5 * Math.Sin(tick * 0.08);
+    // Subtle breathing glow
+    pulse = 0.5 + 0.5 * Math.Sin(tick * 0.06);
     spr_glow.SetOpacity(0.55 + 0.45 * pulse);
-    spr_core.SetOpacity(0.84 + 0.16 * pulse);
-
-    // Subtle synthetic creep so progress bar always feels alive during initramfs
-    if (target_progress < 0.92) {
-        target_progress = target_progress + 0.0012;
-    }
-    display_progress = display_progress + (target_progress - display_progress) * 0.12;
-    if (display_progress > 1.0) display_progress = 1.0;
 
     if (mode_dialog == 0) {
-        fill_w = Math.Int(bar_w * display_progress);
-        if (fill_w < 6) fill_w = 6;
-        spr_fill.SetImage(img_fill.Scale(fill_w, bar_h));
-        spr_fill.SetPosition(cx - bar_w / 2, bar_y, 25);
         spr_track.SetOpacity(1.0);
         spr_fill.SetOpacity(1.0);
+        if (real_progress > 0.02) {
+            display_progress = display_progress + (real_progress - display_progress) * 0.14;
+            if (display_progress > 1.0) display_progress = 1.0;
+            fw = Math.Int(bar_w * display_progress);
+            if (fw < 4) fw = 4;
+            spr_fill.SetImage(img_bar_f.Scale(fw, bar_h));
+            spr_fill.SetPosition(cx - bar_w / 2, bar_y, 25);
+        } else {
+            // Honest indeterminate sliding Glacier shimmer until real progress arrives
+            shimmer_w = Math.Int(bar_w * 0.28);
+            phase = (tick % 90) / 90.0;
+            pos_x = (cx - bar_w / 2) + Math.Int((bar_w - shimmer_w) * phase);
+            spr_fill.SetImage(img_bar_f.Scale(shimmer_w, bar_h));
+            spr_fill.SetPosition(pos_x, bar_y, 25);
+        }
     }
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 
 fun progress_callback(duration, progress) {
-    if (progress > target_progress) {
-        target_progress = progress;
+    if (progress > real_progress) {
+        real_progress = progress;
     }
 }
 Plymouth.SetBootProgressFunction(progress_callback);
 
-// --- LUKS / Disk Passphrase Dialog ---
+// --- Collision-Free LUKS Passphrase Dialog ---
 global.dialog;
 
 fun dialog_setup() {
     local.box_spr = Sprite(img_box);
     local.box_x = cx - img_box.GetWidth() / 2;
-    local.box_y = cy + 252;
+    local.box_y = bar_y + 18;
     box_spr.SetPosition(local.box_x, local.box_y, 40);
 
     local.prompt_spr = Sprite();
@@ -128,7 +131,6 @@ fun dialog_setup() {
     global.dialog.box_y = local.box_y;
     global.dialog.prompt = prompt_spr;
     global.dialog.bullets = [];
-    global.dialog.opacity = 1;
 }
 
 fun dialog_opacity(op) {
@@ -143,6 +145,7 @@ fun dialog_opacity(op) {
 fun display_normal_callback() {
     mode_dialog = 0;
     dialog_opacity(0);
+    spr_title.SetOpacity(1.0);
     spr_track.SetOpacity(1.0);
     spr_fill.SetOpacity(1.0);
 }
@@ -150,19 +153,20 @@ Plymouth.SetDisplayNormalFunction(display_normal_callback);
 
 fun display_password_callback(prompt, bullets) {
     mode_dialog = 1;
+    // Hide progress bar & status message cleanly so nothing ever collides
     spr_track.SetOpacity(0.0);
     spr_fill.SetOpacity(0.0);
+    spr_msg.SetOpacity(0.0);
 
     if (!global.dialog) {
         dialog_setup();
     }
     dialog_opacity(1);
 
-    p_img = Image.Text(prompt, 0.80, 0.86, 0.94, 0.95, "Inter 11");
+    p_img = Image.Text(prompt, 0.604, 0.655, 0.722, 1.0, "Inter 11");
     global.dialog.prompt.SetImage(p_img);
-    global.dialog.prompt.SetPosition(cx - p_img.GetWidth() / 2, global.dialog.box_y - 26, 45);
+    global.dialog.prompt.SetPosition(cx - p_img.GetWidth() / 2, global.dialog.box_y - p_img.GetHeight() - 10, 45);
 
-    // Clear old bullets
     for (i = 0; global.dialog.bullets[i]; i++) {
         global.dialog.bullets[i].SetOpacity(0);
     }
@@ -170,34 +174,40 @@ fun display_password_callback(prompt, bullets) {
 
     max_show = bullets;
     if (max_show > 20) max_show = 20;
-    spacing = 16;
-    start_x = cx - (max_show * spacing) / 2;
-    dot_y = global.dialog.box_y + (img_box.GetHeight() - img_dot.GetHeight()) / 2;
+    if (max_show > 0) {
+        spacing = 14;
+        dot_w = img_dot.GetWidth();
+        total_w = (max_show - 1) * spacing + dot_w;
+        start_x = cx - total_w / 2;
+        dot_y = global.dialog.box_y + (img_box.GetHeight() - img_dot.GetHeight()) / 2;
 
-    for (i = 0; i < max_show; i++) {
-        b = Sprite(img_dot);
-        b.SetPosition(start_x + i * spacing, dot_y, 50);
-        global.dialog.bullets[i] = b;
+        for (i = 0; i < max_show; i++) {
+            b = Sprite(img_dot);
+            b.SetPosition(start_x + i * spacing, dot_y, 50);
+            global.dialog.bullets[i] = b;
+        }
     }
 }
 Plymouth.SetDisplayPasswordFunction(display_password_callback);
 
 fun message_callback(text) {
-    if (!text) return;
-    m_img = Image.Text(text, 0.62, 0.72, 0.85, 0.90, "JetBrains Mono 10");
+    if (!text || mode_dialog == 1) return;
+    m_img = Image.Text(text, 0.604, 0.655, 0.722, 0.92, "JetBrainsMono Nerd Font 10");
     spr_msg.SetImage(m_img);
-    spr_msg.SetPosition(cx - m_img.GetWidth() / 2, bar_y + 26, 30);
+    spr_msg.SetPosition(cx - m_img.GetWidth() / 2, bar_y + bar_h + 18, 30);
+    spr_msg.SetOpacity(1.0);
 }
 Plymouth.SetMessageFunction(message_callback);
 
 fun quit_callback() {
     spr_glow.SetOpacity(0);
-    spr_outer.SetOpacity(0);
-    spr_inner.SetOpacity(0);
+    spr_ring_track.SetOpacity(0);
+    spr_sweep.SetOpacity(0);
     spr_core.SetOpacity(0);
     spr_title.SetOpacity(0);
-    spr_sub.SetOpacity(0);
     spr_track.SetOpacity(0);
     spr_fill.SetOpacity(0);
+    spr_msg.SetOpacity(0);
+    dialog_opacity(0);
 }
 Plymouth.SetQuitFunction(quit_callback);

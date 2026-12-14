@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Informations QuickOS AI
-Comment=Resume materiel, noyau, GPU et moteur neural
+Comment=Résumé matériel, noyau, GPU et Ollama
 Exec=kitty --hold -e /usr/local/bin/quick-info
 Icon=dialog-information
 Terminal=false

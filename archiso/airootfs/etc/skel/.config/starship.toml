@@ -1,33 +1,33 @@
-# QuickOS AI 6.0 — Neural Obsidian Starship Prompt
+# QuickOS AI 6.0 — Clean Nordic Obsidian Starship Prompt
 add_newline = false
 format = """
-[✦](#a78bfa) $directory$git_branch$git_status$python$nodejs$rust$cmd_duration
+$directory$git_branch$git_status$python$nodejs$cmd_duration
 $character"""
 
 [character]
 success_symbol = "[❯](#9ec0e6)"
-error_symbol = "[❯](#f87171)"
+error_symbol = "[❯](#ef6b6b)"
 
 [directory]
-style = "bold #e2e8f0"
+style = "bold #edf2f7"
 truncation_length = 3
 truncate_to_repo = true
 
 [git_branch]
-symbol = " "
-style = "bold #a78bfa"
+symbol = "󰘬 "
+style = "bold #9ec0e6"
 
 [git_status]
-style = "#9ec0e6"
+style = "#9aa7b8"
 
 [python]
-symbol = " "
+symbol = "󰌠 "
 style = "#9ec0e6"
 
 [nodejs]
-symbol = " "
-style = "#86efac"
+symbol = "󰎙 "
+style = "#6ee7b7"
 
 [cmd_duration]
 min_time = 2000
-style = "dimmed #94a3b8"
+style = "dimmed #6b7788"

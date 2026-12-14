@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Parametres QuickOS AI
-Comment=Clavier, Snapshots Btrfs, Mises a jour, Energie & Ecrans
+Name=Paramètres QuickOS AI
+Comment=Clavier, Snapshots Btrfs, Mises à jour, Énergie & Écrans
 Exec=/usr/local/bin/quick-settings
 Icon=preferences-system
 Terminal=false

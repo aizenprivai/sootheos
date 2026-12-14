@@ -26,13 +26,13 @@ case "${1:-}" in
     bright-up)
         if brightnessctl -c backlight -q set +5% 2>/dev/null; then
             PCT="$(brightnessctl -c backlight -m 2>/dev/null | awk -F, '{gsub(/%/, "", $4); print $4}')"
-            notify-send -t 1400 -h int:value:"${PCT:-50}" -h string:x-canonical-private-synchronous:bright "Luminosite" "${PCT:-50}%"
+            notify-send -t 1400 -h int:value:"${PCT:-50}" -h string:x-canonical-private-synchronous:bright "Luminosité" "${PCT:-50}%"
         fi
         ;;
     bright-down)
         if brightnessctl -c backlight -q set 5%- 2>/dev/null; then
             PCT="$(brightnessctl -c backlight -m 2>/dev/null | awk -F, '{gsub(/%/, "", $4); print $4}')"
-            notify-send -t 1400 -h int:value:"${PCT:-50}" -h string:x-canonical-private-synchronous:bright "Luminosite" "${PCT:-50}%"
+            notify-send -t 1400 -h int:value:"${PCT:-50}" -h string:x-canonical-private-synchronous:bright "Luminosité" "${PCT:-50}%"
         fi
         ;;
 esac

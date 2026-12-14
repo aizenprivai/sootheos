@@ -1,22 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="qgrad" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9ec0e6"/>
-      <stop offset="55%" stop-color="#7dd3fc"/>
-      <stop offset="100%" stop-color="#a78bfa"/>
-    </linearGradient>
-    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.28"/>
-      <stop offset="60%" stop-color="#9ec0e6" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#090a0f" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="128" height="128" rx="30" fill="#090a0f"/>
-  <circle cx="64" cy="64" r="58" fill="url(#aura)"/>
-  <circle cx="64" cy="64" r="49" fill="none" stroke="#9ec0e6" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="56 26 24 26" stroke-linecap="round"/>
-  <circle cx="64" cy="64" r="41" fill="none" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="44 38" stroke-linecap="round"/>
-  <circle cx="64" cy="62" r="27" fill="none" stroke="url(#qgrad)" stroke-width="8"/>
-  <line x1="74" y1="72" x2="96" y2="94" stroke="url(#qgrad)" stroke-width="8" stroke-linecap="round"/>
-  <path d="M64 49L68.2 62L64 75L59.8 62Z" fill="#f8fafc"/>
-  <path d="M51 62L64 57.8L77 62L64 66.2Z" fill="#f8fafc"/>
+  <rect width="128" height="128" rx="28" fill="#090b0f"/>
+  <path d="M 82.5 94.0 A 35 35 0 1 1 94.0 82.5" fill="none" stroke="#edf2f7" stroke-width="11" stroke-linecap="round"/>
+  <line x1="73" y1="73" x2="99" y2="99" stroke="#9ec0e6" stroke-width="11" stroke-linecap="round"/>
 </svg>

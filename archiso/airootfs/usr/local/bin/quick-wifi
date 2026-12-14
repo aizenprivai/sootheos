@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """QuickOS AI 6.0 — 1-Click Rofi Wi-Fi Picker (Super+Shift+W)
-Uses `nmcli -e no -g` so SSIDs containing ':' or '\\' match saved profiles reliably,
-and supports `--from-menu` to avoid Rofi drun self-kill race.
+100% unified Nerd Font glyphs, proper French diacritics, nmcli -e no -g, and --from-menu support.
 """
 import os
 import subprocess
@@ -98,14 +97,13 @@ def rofi_menu(prompt: str, entries, theme_name: str, password: bool = False):
 def connect_network(net, saved):
     ssid = net["ssid"]
     if ssid in saved:
-        notify("Wi-Fi", f"Connexion a {ssid}...")
+        notify("Wi-Fi", f"Connexion à {ssid}…")
         rc, _, err = run_nmcli(["connection", "up", "uuid", saved[ssid]], timeout=25)
         if rc == 0:
-            notify("Wi-Fi connecte", ssid)
+            notify("Wi-Fi connecté", ssid)
             return
-        # Saved credential may be stale; fall through if secured
         if not net["security"] or net["security"] == "--":
-            notify("Erreur Wi-Fi", err.strip() or f"Impossible de se connecter a {ssid}")
+            notify("Erreur Wi-Fi", err.strip() or f"Impossible de se connecter à {ssid}")
             return
 
     sec = net["security"]
@@ -113,16 +111,16 @@ def connect_network(net, saved):
         pw = rofi_menu(f"Mot de passe ({ssid})", [], "wifi-password.rasi", password=True)
         if not pw:
             return
-        notify("Wi-Fi", f"Connexion a {ssid}...")
+        notify("Wi-Fi", f"Connexion à {ssid}…")
         rc, _, err = run_nmcli(["device", "wifi", "connect", ssid, "password", pw], timeout=30)
     else:
-        notify("Wi-Fi", f"Connexion a {ssid}...")
+        notify("Wi-Fi", f"Connexion à {ssid}…")
         rc, _, err = run_nmcli(["device", "wifi", "connect", ssid], timeout=25)
 
     if rc == 0:
-        notify("Wi-Fi connecte", ssid)
+        notify("Wi-Fi connecté", ssid)
     else:
-        notify("Echec Wi-Fi", err.strip() or f"Impossible de se connecter a {ssid}")
+        notify("Échec Wi-Fi", err.strip() or f"Impossible de se connecter à {ssid}")
 
 
 def main():
@@ -150,25 +148,25 @@ def main():
             nets = scan_networks(rescan=rescan)
             rescan = False
 
-            entries.append("󰑐  Actualiser les reseaux")
+            entries.append("󰑐  Actualiser les réseaux")
             actions.append(("rescan", None))
 
             active = next((n for n in nets if n["in_use"]), None)
             if active and active["ssid"] in saved:
-                entries.append(f"󰖪  Deconnecter ({active['ssid']})")
+                entries.append(f"󰖪  Déconnecter ({active['ssid']})")
                 actions.append(("disconnect", saved[active["ssid"]]))
 
             for n in nets:
-                star = "✓ " if n["in_use"] else "  "
-                lock = "🔒" if n["security"] and n["security"] != "--" else "  "
-                tag = " [Enregistre]" if n["ssid"] in saved else ""
-                entries.append(f"{star}{n['ssid']}  ({n['signal']}%) {lock}{tag}")
+                star = "󰄬 " if n["in_use"] else "  "
+                lock = " 󰌾" if n["security"] and n["security"] != "--" else ""
+                tag = " · Enregistré" if n["ssid"] in saved else ""
+                entries.append(f"{star}{n['ssid']}  ({n['signal']}%){lock}{tag}")
                 actions.append(("connect", (n, saved)))
 
-            entries.append("󰖪  Desactiver le Wi-Fi")
+            entries.append("󰖪  Désactiver le Wi-Fi")
             actions.append(("toggle", False))
 
-        entries.append("⚙  Gestionnaire avance (nm-connection-editor)")
+        entries.append("󰒓  Gestionnaire avancé (nm-connection-editor)")
         actions.append(("editor", None))
 
         choice = rofi_menu("Wi-Fi QuickOS", entries, "wifi.rasi")
@@ -184,11 +182,11 @@ def main():
             continue
         if kind == "toggle":
             run_nmcli(["radio", "wifi", "on" if payload else "off"], timeout=8)
-            notify("Wi-Fi", "Active" if payload else "Desactive")
+            notify("Wi-Fi", "Activé" if payload else "Désactivé")
             return
         if kind == "disconnect":
             run_nmcli(["connection", "down", "uuid", payload], timeout=10)
-            notify("Wi-Fi", "Deconnecte")
+            notify("Wi-Fi", "Déconnecté")
             return
         if kind == "editor":
             subprocess.Popen(["nm-connection-editor"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

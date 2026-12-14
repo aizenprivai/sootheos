@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Raccourcis QuickOS AI
-Comment=Aide-memoire des raccourcis clavier Hyprland & CLI
+Comment=Aide-mémoire des raccourcis clavier Hyprland & CLI
 Exec=/usr/local/bin/quick-cheatsheet --from-menu
 Icon=preferences-desktop-keyboard-shortcuts
 Terminal=false

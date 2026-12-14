@@ -8,27 +8,25 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk  # noqa: E402
 
-CSS = b"""
-window, .background { background-color: #0d0f17; color: #e2e8f0; }
-headerbar { background: #111420; border-bottom: 1px solid rgba(158, 192, 230, 0.22); }
-.card { background-color: #141826; border: 1px solid rgba(158, 192, 230, 0.16); border-radius: 12px; padding: 14px; }
-.card-title { font-weight: 700; font-size: 13px; color: #9ec0e6; margin-bottom: 6px; }
-button { background-image: none; background-color: #1c2235; color: #e2e8f0; border: 1px solid rgba(158, 192, 230, 0.25); border-radius: 8px; padding: 8px 14px; }
-button:hover { background-color: #26304b; border-color: #9ec0e6; }
-button.accent { background-color: #6d28d9; border-color: #a78bfa; color: #ffffff; font-weight: 700; }
-button.accent:hover { background-color: #7c3aed; }
-"""
+SHARED_CSS = "/usr/share/quickos/gtk-apps.css"
 
 KEYBOARDS = [
-    ("fr", "", "Francais (AZERTY)"),
+    ("fr", "", "Français (AZERTY)"),
     ("us", "", "English (US QWERTY)"),
-    ("be", "", "Francais Belgique (AZERTY)"),
-    ("ch", "fr", "Francais Suisse (QWERTZ)"),
-    ("ca", "fr", "Francais Canada (QWERTY)"),
+    ("be", "", "Français Belgique (AZERTY)"),
+    ("ch", "fr", "Français Suisse (QWERTZ)"),
+    ("ca", "fr", "Français Canada (QWERTY)"),
     ("de", "", "Deutsch (QWERTZ)"),
-    ("es", "", "Espanol (QWERTY)"),
+    ("es", "", "Español (QWERTY)"),
     ("gb", "", "English UK (QWERTY)"),
 ]
+
+
+def load_theme():
+    p = Gtk.CssProvider()
+    if os.path.isfile(SHARED_CSS):
+        p.load_from_path(SHARED_CSS)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
 
 def run_bg(cmd):
@@ -50,16 +48,21 @@ def detect_current_keyboard_index():
     return 0
 
 
+def detect_power_profile():
+    res = subprocess.run(["powerprofilesctl", "get"], capture_output=True, text=True)
+    return res.stdout.strip() if res.returncode == 0 else ""
+
+
 class SettingsWindow(Gtk.Window):
     def __init__(self):
-        super().__init__(title="Parametres QuickOS AI 6.0")
+        super().__init__(title="Paramètres QuickOS AI 6.0")
         self.set_default_size(780, 600)
         self.set_position(Gtk.WindowPosition.CENTER)
 
         hb = Gtk.HeaderBar()
         hb.set_show_close_button(True)
-        hb.set_title("Parametres QuickOS AI 6.0")
-        hb.set_subtitle("Neural Arch Daily Driver")
+        hb.set_title("Paramètres QuickOS AI")
+        hb.set_subtitle("Arch Linux · Hyprland · Btrfs")
         self.set_titlebar(hb)
 
         scroll = Gtk.ScrolledWindow()
@@ -73,8 +76,8 @@ class SettingsWindow(Gtk.Window):
         main.set_margin_end(22)
         scroll.add(main)
 
-        # 1. Keyboard
-        kb_card = self.make_card("Clavier & Disposition (Hyprland + Labwc)")
+        # 1. Clavier
+        kb_card = self.make_card("Clavier & disposition")
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         self.kb_combo = Gtk.ComboBoxText()
         for _, _, label in KEYBOARDS:
@@ -88,52 +91,59 @@ class SettingsWindow(Gtk.Window):
         kb_card.pack_start(row, False, False, 0)
         main.pack_start(kb_card, False, False, 0)
 
-        # 2. AI & System Maintenance
-        ai_card = self.make_card("QuickOS AI & Maintenance Arch (Btrfs + Snapper)")
-        g_ai = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        for lbl, cmd in [
+        # 2. IA & Maintenance (2x2 Grid — balanced, never cramped)
+        ai_card = self.make_card("IA & maintenance Arch (Btrfs + Snapper)")
+        g_ai = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
+        ai_actions = [
             ("QuickOS AI Hub", ["kitty", "-e", "/usr/local/bin/quick-ai"]),
-            ("Mise a jour securisee", ["kitty", "--hold", "-e", "/usr/local/bin/quick-update"]),
+            ("Mise à jour sécurisée", ["kitty", "--hold", "-e", "/usr/local/bin/quick-update"]),
             ("Snapshots Btrfs", ["kitty", "--hold", "-e", "/usr/local/bin/quick-snapshot", "list"]),
             ("Diagnostics (doctor)", ["kitty", "--hold", "-e", "/usr/local/bin/quick-doctor"]),
-        ]:
+        ]
+        for idx, (lbl, cmd) in enumerate(ai_actions):
             b = Gtk.Button(label=lbl)
             b.connect("clicked", lambda _w, c=cmd: run_bg(c))
-            g_ai.pack_start(b, True, True, 0)
+            g_ai.attach(b, idx % 2, idx // 2, 1, 1)
         ai_card.pack_start(g_ai, False, False, 0)
         main.pack_start(ai_card, False, False, 0)
 
-        # 3. Power profiles
-        pwr_card = self.make_card("Profil d'energie & Performance")
-        p_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        for lbl, mode in [("Economie", "power-saver"), ("Equilibre", "balanced"), ("Performance max", "performance")]:
+        # 3. Profil d'énergie (highlights currently active profile)
+        pwr_card = self.make_card("Profil d'énergie")
+        p_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.pwr_buttons = {}
+        active_mode = detect_power_profile()
+        for lbl, mode in [("Économie", "power-saver"), ("Équilibré", "balanced"), ("Performance", "performance")]:
             b = Gtk.Button(label=lbl)
+            if mode == active_mode:
+                b.get_style_context().add_class("active-pill")
             b.connect("clicked", lambda _w, m=mode, l=lbl: self.set_power(m, l))
+            self.pwr_buttons[mode] = b
             p_row.pack_start(b, True, True, 0)
         pwr_card.pack_start(p_row, False, False, 0)
         main.pack_start(pwr_card, False, False, 0)
 
-        # 4. Desktop & Hardware
-        hw_card = self.make_card("Ecrans, Audio, Reseau & Apparence")
-        h_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        for lbl, cmd in [
+        # 4. Écrans, Audio, Réseau & Apparence (3x2 Grid)
+        hw_card = self.make_card("Écrans, audio, réseau & apparence")
+        g_hw = Gtk.Grid(column_spacing=10, row_spacing=10, column_homogeneous=True)
+        hw_actions = [
             ("Wi-Fi", ["/usr/local/bin/quick-wifi"]),
             ("Bluetooth", ["blueman-manager"]),
             ("Audio", ["pavucontrol"]),
-            ("Ecrans", ["wdisplays"]),
-            ("Fonds d'ecran", ["/usr/local/bin/quick-wallpaper"]),
-            ("Themes GTK", ["nwg-look"]),
-        ]:
+            ("Écrans", ["wdisplays"]),
+            ("Fonds d'écran", ["/usr/local/bin/quick-wallpaper"]),
+            ("Thèmes GTK", ["nwg-look"]),
+        ]
+        for idx, (lbl, cmd) in enumerate(hw_actions):
             b = Gtk.Button(label=lbl)
             b.connect("clicked", lambda _w, c=cmd: run_bg(c))
-            h_row.pack_start(b, True, True, 0)
-        hw_card.pack_start(h_row, False, False, 0)
+            g_hw.attach(b, idx % 3, idx // 3, 1, 1)
+        hw_card.pack_start(g_hw, False, False, 0)
         main.pack_start(hw_card, False, False, 0)
 
-        # 5. Live-only Installer Card (automatically hidden on installed PCs!)
+        # 5. Live-only Installer Card
         if os.path.exists("/run/archiso/bootmnt") or os.path.exists("/run/archiso/copytoram"):
-            inst_card = self.make_card("Installation Permanente sur ce PC (Btrfs + Snapper + Dual-Boot)")
-            btn_inst = Gtk.Button(label="Lancer l'Installateur QuickOS AI 6.0")
+            inst_card = self.make_card("Installation permanente sur ce PC")
+            btn_inst = Gtk.Button(label="Lancer l'installateur QuickOS AI 6.0")
             btn_inst.get_style_context().add_class("accent")
             btn_inst.connect("clicked", lambda _w: run_bg(["/usr/local/bin/quick-install-gui"]))
             inst_card.pack_start(btn_inst, False, False, 0)
@@ -163,15 +173,19 @@ class SettingsWindow(Gtk.Window):
     def set_power(self, mode: str, label: str):
         res = subprocess.run(["powerprofilesctl", "set", mode], capture_output=True, text=True)
         if res.returncode == 0:
+            for m, btn in self.pwr_buttons.items():
+                ctx = btn.get_style_context()
+                if m == mode:
+                    ctx.add_class("active-pill")
+                else:
+                    ctx.remove_class("active-pill")
             subprocess.run(["pkill", "-u", str(os.getuid()), "-RTMIN+9", "waybar"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            run_bg(["notify-send", "-t", "2200", "Profil d'energie", f"Active : {label}"])
+            run_bg(["notify-send", "-t", "2200", "Profil d'énergie", f"Activé : {label}"])
         else:
-            run_bg(["notify-send", "-t", "3000", "Profil indisponible", f"Ce materiel ne supporte pas '{label}'."])
+            run_bg(["notify-send", "-t", "3000", "Profil indisponible", f"Ce matériel ne supporte pas « {label} »."])
 
 
 if __name__ == "__main__":
-    p = Gtk.CssProvider()
-    p.load_from_data(CSS)
-    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    load_theme()
     SettingsWindow()
     Gtk.main()

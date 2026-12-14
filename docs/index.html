@@ -33,7 +33,7 @@
     </a>
     <nav class="topbar-nav" aria-label="Primary">
       <a href="#tour">Tour</a>
-      <a href="#shortcuts">Shortcuts &amp; CLI</a>
+      <a href="#shortcuts">CLI</a>
       <a href="#install">Install</a>
       <a href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">GitHub</a>
     </nav>
@@ -43,25 +43,16 @@
     <section class="hero">
       <div class="hero-copy">
         <div class="hero-emblem" aria-hidden="true">
-          <svg class="emblem-svg" viewBox="0 0 160 160" width="92" height="92">
-            <defs>
-              <linearGradient id="hero-q" x1="24" y1="24" x2="136" y2="136" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#9ec0e6"/>
-                <stop offset="55%" stop-color="#7dd3fc"/>
-                <stop offset="100%" stop-color="#a78bfa"/>
-              </linearGradient>
-            </defs>
-            <circle class="orbit-outer" cx="80" cy="80" r="68" fill="none" stroke="#9ec0e6" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="72 34 32 34" stroke-linecap="round"/>
-            <circle class="orbit-inner" cx="80" cy="80" r="54" fill="none" stroke="#a78bfa" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="60 48" stroke-linecap="round"/>
-            <circle cx="80" cy="78" r="30" fill="none" stroke="url(#hero-q)" stroke-width="8"/>
-            <line x1="91" y1="89" x2="115" y2="113" stroke="url(#hero-q)" stroke-width="8" stroke-linecap="round"/>
-            <path class="core-spark" d="M80 64L84.5 78L80 92L75.5 78Z" fill="#f8fafc"/>
-            <path class="core-spark" d="M66 78L80 73.5L94 78L80 82.5Z" fill="#f8fafc"/>
+          <svg class="emblem-svg" viewBox="0 0 128 128" width="76" height="76">
+            <circle cx="64" cy="64" r="56" fill="none" stroke="rgba(226, 234, 244, 0.14)" stroke-width="1.5"/>
+            <circle class="orbit-outer" cx="64" cy="64" r="56" fill="none" stroke="#9ec0e6" stroke-opacity="0.72" stroke-width="2" stroke-dasharray="88 264" stroke-linecap="round"/>
+            <path d="M 80.7 91.2 A 32 32 0 1 1 91.2 80.7" fill="none" stroke="#edf2f7" stroke-width="9.5" stroke-linecap="round"/>
+            <line x1="72" y1="72" x2="95" y2="95" stroke="#9ec0e6" stroke-width="9.5" stroke-linecap="round"/>
           </svg>
         </div>
         <h1>QuickOS <span class="title-ai">AI</span></h1>
         <p class="hero-sub">
-          An AI-first Arch Linux daily driver with Hyprland 0.57+ Lua, a 60 FPS Neural Plymouth boot animation, Btrfs + Snapper rollbacks, and the unified <code>quick</code> command suite.
+          An AI-first Arch Linux daily driver with Hyprland 0.57+ Lua, a custom Plymouth boot splash, Btrfs + Snapper rollbacks, and the unified <code>quick</code> command suite.
         </p>
         <div class="hero-links">
           <a class="cta-solid" href="#install">Build from source</a>
@@ -77,9 +68,9 @@
     <section class="chapter" id="tour">
       <div class="chapter-inner">
         <div class="chapter-intro">
-          <h2>Neural Obsidian from power-on to terminal.</h2>
+          <h2>Nordic Obsidian from power-on to terminal.</h2>
           <p>
-            Boots through a custom 60 FPS Plymouth orbital ring animation into Hyprland 0.57+ (pure Lua), with a live AI status pill in Waybar, single-column Rofi launcher, 2x2 wallpaper gallery, and SwayNC Control Center.
+            Boots through a custom Plymouth orbital sweep splash into Hyprland 0.57+ (pure Lua), with a live Ollama AI status pill in Waybar, single-column Rofi launcher, 2x2 wallpaper gallery, and SwayNC Control Center.
           </p>
         </div>
 
@@ -247,7 +238,7 @@ sudo mkfs.ext4 -F -L QUICKOS_PERSIST /dev/mapper/quickos_persist
 sudo cryptsetup close quickos_persist</pre>
         </div>
         <p class="install-note">
-          Boot from USB and select <strong>Mode Persistant Chiffre (LUKS)</strong> in GRUB — the Neural Plymouth lock screen will prompt for your passphrase before mounting your persistent overlay.
+          Boot from USB and select <strong>Mode Persistant Chiffré (LUKS)</strong> in GRUB — the custom Plymouth lock screen prompts for your passphrase before mounting your persistent overlay.
         </p>
 
         <h3 class="install-step">Permanent PC Install (Daily Driver)</h3>

@@ -16,24 +16,24 @@
   ],
   "widget-config": {
     "title": {
-      "text": "QuickOS AI · Controle",
+      "text": "QuickOS · Contrôle",
       "clear-all-button": true,
       "button-text": "Effacer"
     },
     "dnd": {
-      "text": "Ne pas deranger"
+      "text": "Ne pas déranger"
     },
     "volume": {
-      "label": ""
+      "label": "󰕾"
     },
     "buttons-grid": {
       "actions": [
-        { "label": "✦ AI", "command": "/usr/local/bin/quick-ai-scratchpad" },
+        { "label": "󰚩 AI", "command": "/usr/local/bin/quick-ai-scratchpad" },
         { "label": "󰖩 Wi-Fi", "command": "/usr/local/bin/quick-wifi" },
         { "label": "󰂯 BT", "command": "blueman-manager" },
-        { "label": " Boost", "command": "/usr/local/bin/quick-gamemode toggle" },
-        { "label": " Nuit", "command": "/usr/local/bin/quick-nightlight toggle" },
-        { "label": "⚙ Regl.", "command": "/usr/local/bin/quick-settings" }
+        { "label": "󰓅 Boost", "command": "/usr/local/bin/quick-gamemode toggle" },
+        { "label": "󰖔 Nuit", "command": "/usr/local/bin/quick-nightlight toggle" },
+        { "label": "󰒓 Réglages", "command": "/usr/local/bin/quick-settings" }
       ]
     }
   }

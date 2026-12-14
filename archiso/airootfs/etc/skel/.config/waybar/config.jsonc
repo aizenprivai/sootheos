@@ -5,7 +5,7 @@
   "margin-top": 6,
   "margin-left": 10,
   "margin-right": 10,
-  "spacing": 6,
+  "spacing": 4,
   "modules-left": [
     "custom/launcher",
     "hyprland/workspaces",
@@ -25,7 +25,7 @@
     "custom/power"
   ],
   "custom/launcher": {
-    "format": "✦",
+    "format": "󰀻",
     "tooltip-format": "QuickOS AI Launcher (Super)",
     "on-click": "/usr/local/bin/quick-launcher"
   },
@@ -35,13 +35,13 @@
     "persistent-workspaces": { "*": 4 }
   },
   "hyprland/window": {
-    "max-length": 36,
+    "max-length": 24,
     "separate-outputs": true
   },
   "mpris": {
     "format": "{player_icon} {title}",
-    "max-length": 28,
-    "player-icons": { "default": "" }
+    "max-length": 20,
+    "player-icons": { "default": "󰎆" }
   },
   "clock": {
     "format": "{:%a %d %b  %H:%M}",
@@ -67,13 +67,13 @@
     "format-wifi": "󰖩 {essid}",
     "format-ethernet": "󰈀 Eth",
     "format-disconnected": "󰖪 Hors ligne",
-    "max-length": 18,
+    "max-length": 16,
     "on-click": "/usr/local/bin/quick-wifi"
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "󰝟 Muet",
-    "format-icons": { "default": ["", "", ""] },
+    "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
     "on-click": "pavucontrol"
   },
   "battery": {
@@ -84,11 +84,11 @@
   },
   "custom/notifications": {
     "format": "󰂚",
-    "tooltip-format": "Centre de controle (Super+Space)",
+    "tooltip-format": "Centre de contrôle (Super+Space)",
     "on-click": "swaync-client -t -sw"
   },
   "custom/power": {
-    "format": "⏻",
+    "format": "󰐥",
     "tooltip-format": "Alimentation (Super+Escape)",
     "on-click": "/usr/local/bin/quick-powermenu"
   }

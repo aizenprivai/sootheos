@@ -1,34 +1,49 @@
-/* QuickOS AI 6.0 — Neural Obsidian Floating Waybar */
+/* QuickOS AI 6.0 — Nordic Obsidian Floating Waybar
+ * Unified tokens: #090b0f void, #10141c surface, #1f2736 hover, #9ec0e6 Glacier Ice, #6ee7b7 Mint
+ */
 * {
-  font-family: "Inter", "JetBrainsMono Nerd Font", "Font Awesome 6 Free", sans-serif;
+  font-family: "Inter", "JetBrainsMono Nerd Font", sans-serif;
   font-size: 12.5px;
   font-weight: 500;
   min-height: 0;
 }
 
 window#waybar {
-  background: rgba(9, 10, 15, 0.78);
-  color: #e2e8f0;
-  border: 1px solid rgba(158, 192, 230, 0.22);
+  background: rgba(16, 20, 28, 0.84);
+  color: #edf2f7;
+  border: 1px solid rgba(226, 234, 244, 0.10);
   border-radius: 12px;
 }
 
 #custom-launcher {
-  color: #a78bfa;
-  font-weight: 700;
-  padding: 0 12px;
+  color: #9ec0e6;
+  font-size: 14px;
+  padding: 0 11px;
+  margin: 4px 2px 4px 5px;
+  border-radius: 8px;
+}
+
+#custom-launcher:hover {
+  background: #1f2736;
+  color: #edf2f7;
 }
 
 #workspaces button {
   padding: 0 8px;
   margin: 4px 2px;
-  color: #94a3b8;
-  border-radius: 7px;
+  color: #6b7788;
+  border-radius: 8px;
   background: transparent;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+#workspaces button:hover {
+  background: #1f2736;
+  color: #edf2f7;
 }
 
 #workspaces button.active {
-  color: #090a0f;
+  color: #090b0f;
   background: #9ec0e6;
   font-weight: 700;
 }
@@ -36,29 +51,43 @@ window#waybar {
 #window, #mpris, #clock, #network, #pulseaudio, #battery, #custom-notifications, #custom-power, #custom-gamemode, #custom-ai {
   padding: 0 9px;
   margin: 4px 1px;
-  border-radius: 7px;
+  border-radius: 8px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+#network:hover, #pulseaudio:hover, #custom-notifications:hover, #custom-gamemode:hover {
+  background: #1f2736;
+  color: #edf2f7;
+}
+
+#window, #mpris {
+  color: #9aa7b8;
 }
 
 #clock {
-  color: #f8fafc;
+  color: #edf2f7;
   font-weight: 600;
 }
 
 #custom-ai {
-  color: #c4b5fd;
-  background: rgba(167, 139, 250, 0.14);
-  border: 1px solid rgba(167, 139, 250, 0.35);
+  color: #9ec0e6;
+  background: rgba(158, 192, 230, 0.12);
+  border: 1px solid rgba(158, 192, 230, 0.28);
   font-weight: 600;
 }
 
+#custom-ai:hover {
+  background: rgba(158, 192, 230, 0.22);
+}
+
 #custom-ai.active {
-  color: #ffffff;
-  background: rgba(124, 58, 237, 0.48);
-  border: 1px solid #a78bfa;
+  color: #6ee7b7;
+  background: rgba(110, 231, 183, 0.14);
+  border-color: rgba(110, 231, 183, 0.38);
 }
 
 #custom-gamemode.active {
-  color: #090a0f;
+  color: #090b0f;
   background: #9ec0e6;
   font-weight: 700;
 }
@@ -69,10 +98,20 @@ window#waybar {
 }
 
 #custom-power {
-  color: #fca5a5;
-  padding-right: 12px;
+  color: #9aa7b8;
+  padding: 0 11px;
+  margin-right: 5px;
+}
+
+#custom-power:hover {
+  background: rgba(239, 107, 107, 0.18);
+  color: #ef6b6b;
+}
+
+#battery.warning {
+  color: #f5c26b;
 }
 
 #battery.critical {
-  color: #f87171;
+  color: #ef6b6b;
 }
