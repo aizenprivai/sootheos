@@ -125,6 +125,7 @@ for svc in \
     power-profiles-daemon.service \
     systemd-timesyncd.service \
     docker.socket \
+    pacman-init.service \
     quickos-live-record.service \
     paccache.timer; do
     run_logged "enable ${svc}" systemctl enable "$svc"

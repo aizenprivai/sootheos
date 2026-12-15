@@ -400,20 +400,25 @@ def install(cfg: dict):
                 "});\n"
             )
 
-        # Real Arch mkinitcpio.conf + presets (includes plymouth, optional sd-encrypt, grub-btrfs-overlayfs)
+        # Real Arch mkinitcpio.conf + presets (includes vmd for Intel RST/VMD NVMe, plymouth, optional sd-encrypt, grub-btrfs-overlayfs)
         hooks = ["base", "systemd", "autodetect", "microcode", "modconf", "kms", "keyboard", "sd-vconsole", "block", "plymouth"]
         if use_luks:
             hooks.append("sd-encrypt")
         hooks.append("filesystems")
         if fs_type == "btrfs":
-            hooks.append("grub-btrfs-overlayfs")
+            if os.path.isfile(os.path.join(TARGET_MNT, "usr", "lib", "initcpio", "install", "grub-btrfs-overlayfs")):
+                hooks.append("grub-btrfs-overlayfs")
         else:
             hooks.append("fsck")
+
+        init_mods = ["vmd", "nvme"]
+        if fs_type == "btrfs":
+            init_mods.insert(0, "btrfs")
 
         with open(os.path.join(TARGET_MNT, "etc", "mkinitcpio.conf"), "w", encoding="utf-8") as f:
             f.write(
                 "# QuickOS AI 6.0 — Installed System mkinitcpio\n"
-                "MODULES=(btrfs)\n"
+                f"MODULES=({' '.join(init_mods)})\n"
                 "BINARIES=()\n"
                 "FILES=()\n"
                 f"HOOKS=({' '.join(hooks)})\n"

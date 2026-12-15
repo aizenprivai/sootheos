@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize Pacman Keyring (QuickOS AI)
+Before=multi-user.target
+ConditionPathExists=!/etc/pacman.d/gnupg/pubring.gpg
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/pacman-key --init
+ExecStart=/usr/bin/pacman-key --populate archlinux
+
+[Install]
+WantedBy=multi-user.target

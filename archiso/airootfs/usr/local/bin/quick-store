@@ -14,6 +14,7 @@ SHARED_CSS = "/usr/share/quickos/gtk-apps.css"
 PKG_RE = re.compile(r"^[a-z0-9@._+-]{1,80}$")
 
 CATALOG = [
+    ("Google Antigravity", "Plateforme multi-agents IA officielle Google (AUR binaire)", "cmd", "/usr/local/bin/quick-ai install-agy"),
     ("QuickOS AI Hub", "Antigravity, Claude Code, Gemini CLI, Codex & Ollama", "cmd", "/usr/local/bin/quick-ai"),
     ("Microsoft VS Code", "Édition officielle Microsoft via paru (visual-studio-code-bin)", "aur", "visual-studio-code-bin"),
     ("Open WebUI", "Interface web locale pour Ollama sur http://127.0.0.1:8080", "cmd", "/usr/local/bin/quick-llm webui start"),

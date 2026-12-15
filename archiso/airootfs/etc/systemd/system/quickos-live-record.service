@@ -6,7 +6,7 @@ ConditionPathExists=/run/archiso
 
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'blk="$(blkid -L QUICKOS_AI_60 2>/dev/null | head -n1 || true)"; if [ -n "$blk" ]; then parent="$(lsblk -no pkname "$blk" 2>/dev/null | head -n1 || true)"; [ -n "$parent" ] && printf "/dev/%s\n" "$parent" > /run/quickos-live-disk || printf "%s\n" "$blk" > /run/quickos-live-disk; fi'
+ExecStart=/bin/sh -c 'blk="$(blkid -L QUICKOS_AI_60 2>/dev/null | head -n1 || true)"; if [ -n "$blk" ]; then parent="$(lsblk -no pkname "$blk" 2>/dev/null | head -n1 || true)"; [ -n "$parent" ] && printf "/dev/%%s\n" "$parent" > /run/quickos-live-disk || printf "%%s\n" "$blk" > /run/quickos-live-disk; fi'
 
 [Install]
 WantedBy=multi-user.target

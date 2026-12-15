@@ -27,6 +27,8 @@ check_host() {
 find_agy() {
     if command -v antigravity >/dev/null 2>&1; then
         command -v antigravity
+    elif [ -x "/opt/Antigravity/antigravity" ]; then
+        echo "/opt/Antigravity/antigravity"
     elif [ -x "$HOME/.local/opt/antigravity/antigravity" ]; then
         echo "$HOME/.local/opt/antigravity/antigravity"
     elif [ -x "$HOME/.local/bin/antigravity" ]; then
@@ -37,50 +39,33 @@ find_agy() {
 }
 
 install_agy() {
-    echo -e "${C_ICE}==> Installation de Google Antigravity...${C_RESET}"
-    check_host "https://antigravity.google" || return 1
+    if [ "$(id -u)" -eq 0 ]; then
+        echo -e "${C_RED}Erreur : Antigravity (AUR) ne doit pas etre installe en root.${C_RESET}"
+        return 1
+    fi
+    echo -e "${C_ICE}==> Installation de Google Antigravity (paquet binaire AUR Arch Linux)...${C_RESET}"
+    check_host "https://aur.archlinux.org" || return 1
+
+    if command -v paru >/dev/null 2>&1; then
+        if paru -S --needed --noconfirm antigravity; then
+            echo -e "${C_GREEN}✓ Antigravity installe via paru (AUR).${C_RESET}"
+            return 0
+        fi
+    fi
+
+    sudo pacman -Sy --needed --noconfirm base-devel git || true
     local tmpdir
     tmpdir="$(mktemp -d /tmp/quick-agy.XXXXXX)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmpdir'" RETURN
 
-    if curl -fsSL https://antigravity.google/install.sh -o "$tmpdir/install.sh" 2>/dev/null; then
-        bash "$tmpdir/install.sh" && { echo -e "${C_GREEN}✓ Antigravity installe.${C_RESET}"; return 0; }
-    fi
-
-    echo "Telechargement direct de l'archive Linux x64..."
-    local tgz="$tmpdir/Antigravity-linux-x64.tar.gz"
-    if ! curl -fL "https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/latest/linux-x64/Antigravity.tar.gz" -o "$tgz"; then
-        echo -e "${C_RED}Echec du telechargement d'Antigravity.${C_RESET}"
-        return 1
-    fi
-
-    local stage="$tmpdir/extract"
-    mkdir -p "$stage" "$HOME/.local/opt/antigravity" "$HOME/.local/bin"
-    if ! tar -xzf "$tgz" -C "$stage"; then
-        echo -e "${C_RED}Archive corrompue ou format inattendu.${C_RESET}"
-        return 1
-    fi
-
-    # Flatten single top-level directory cleanly without corrupting partial extracts
-    local subcount first_dir
-    subcount="$(find "$stage" -mindepth 1 -maxdepth 1 | wc -l)"
-    first_dir="$(find "$stage" -mindepth 1 -maxdepth 1 -type d | head -n1 || true)"
-    rm -rf "$HOME/.local/opt/antigravity"
-    mkdir -p "$HOME/.local/opt/antigravity"
-    if [ "$subcount" -eq 1 ] && [ -n "$first_dir" ]; then
-        cp -a "$first_dir"/. "$HOME/.local/opt/antigravity/"
-    else
-        cp -a "$stage"/. "$HOME/.local/opt/antigravity/"
-    fi
-
-    if [ -x "$HOME/.local/opt/antigravity/antigravity" ]; then
-        ln -sf "$HOME/.local/opt/antigravity/antigravity" "$HOME/.local/bin/antigravity"
-        echo -e "${C_GREEN}✓ Antigravity installe dans ~/.local/opt/antigravity${C_RESET}"
+    if git clone --depth 1 https://aur.archlinux.org/antigravity.git "$tmpdir/antigravity" && \
+       (cd "$tmpdir/antigravity" && makepkg -si --noconfirm); then
+        echo -e "${C_GREEN}✓ Antigravity installe dans /opt/Antigravity (/usr/bin/antigravity).${C_RESET}"
         return 0
     fi
-    echo -e "${C_YELLOW}Archive extraite dans ~/.local/opt/antigravity (verifie le binaire).${C_RESET}"
-    return 0
+    echo -e "${C_RED}Echec de l'installation d'Antigravity depuis l'AUR.${C_RESET}"
+    return 1
 }
 
 install_claude() {
@@ -124,6 +109,7 @@ install_paru() {
     fi
     echo -e "${C_ICE}==> Installation de paru-bin (AUR helper)...${C_RESET}"
     check_host "https://aur.archlinux.org" || return 1
+    sudo pacman -Sy --needed --noconfirm base-devel git || true
     local tmpdir
     tmpdir="$(mktemp -d /tmp/quick-paru.XXXXXX)"
     # shellcheck disable=SC2064

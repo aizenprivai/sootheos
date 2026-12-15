@@ -16,8 +16,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE_DIR="${SCRIPT_DIR}/archiso"
-OUT_DIR="${SCRIPT_DIR}/out"
-WORK_DIR="${SCRIPT_DIR}/work"
+OUT_DIR="${QUICKOS_OUT_DIR:-${SCRIPT_DIR}/out}"
+WORK_DIR="${QUICKOS_WORK_DIR:-${SCRIPT_DIR}/work}"
 
 USE_CONTAINER=""
 WITH_AUR=0
@@ -58,6 +58,7 @@ if [ -n "$USE_CONTAINER" ]; then
     exec "$USE_CONTAINER" run --rm --privileged \
         -v "${SCRIPT_DIR}:/build" \
         "${CACHE_ARGS[@]}" \
+        -e "QUICKOS_WORK_DIR=/var/tmp/quickos-work" \
         -w /build \
         archlinux:latest \
         bash -euo pipefail -c '
