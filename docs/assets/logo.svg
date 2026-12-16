@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#090b0f"/>
-  <path d="M 82.5 94.0 A 35 35 0 1 1 94.0 82.5" fill="none" stroke="#edf2f7" stroke-width="11" stroke-linecap="round"/>
-  <line x1="73" y1="73" x2="99" y2="99" stroke="#9ec0e6" stroke-width="11" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <!-- VeloceOS — AETHER · Orbital Wing (Strict 3-Color Palette: Egyptian Blue, Stone Blue, Scarlet Red) -->
+  <path d="M 103 214 L 87 214 C 74 214 64 206 56 195 L 34 164 C 17 140 20 105 39 83 C 50 70 66 61 84 55 L 234 8 L 216 37 C 209 47 199 54 187 58 L 87 90 C 65 97 56 119 66 138 L 119 214 Z" fill="#1034A6"/>
+  <path d="M 162 214 L 134 214 L 85 144 C 74 128 80 108 99 102 L 142 88 C 122 97 112 115 114 134 L 170 214 Z" fill="#2D4363"/>
+  <path d="M 114 134 C 112 114 123 95 146 87 L 210 66 L 194 92 C 188 102 179 109 167 113 L 114 134 Z" fill="#5E7A99"/>
+  <path d="M 136 168 L 152 135 L 186 123 L 170 156 Z" fill="#E62E2D"/>
 </svg>

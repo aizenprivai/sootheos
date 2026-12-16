@@ -1,9 +1,9 @@
-# QuickOS AI 6.0 — Live ISO greetd configuration (auto-login live, fallback tuigreet)
+# VeloceOS 6.0 — AETHER · Live ISO greetd configuration (auto-login live, fallback tuigreet)
 [terminal]
 vt = 1
 
 [default_session]
-command = "tuigreet --time --remember --asterisks --greeting 'QuickOS AI 6.0' --cmd /usr/local/bin/quick-session"
+command = "tuigreet --time --remember --asterisks --greeting 'VeloceOS 6.0 — AETHER' --cmd /usr/local/bin/quick-session"
 user = "greeter"
 
 [initial_session]

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# QuickOS AI 6.0 — archiso profile definition
+# QuickOS -> VeloceOS 6.0 — AETHER archiso profile definition
 
-iso_name="quickos-ai"
-iso_label="QUICKOS_AI_60"
-iso_publisher="QuickOS AI <https://github.com/aizenprivai/sootheos>"
-iso_application="QuickOS AI 6.0 — AI-First Arch Linux Live & Install Media"
+iso_name="veloceos-aether"
+iso_label="VELOCEOS_60"
+iso_publisher="VeloceOS <https://github.com/aizenprivai/sootheos>"
+iso_application="VeloceOS 6.0 — AETHER (Arch Linux Live & Install Media)"
 iso_version="6.0"
 install_dir="arch"
 buildmodes=('iso')
@@ -25,6 +25,9 @@ file_permissions=(
     ["/etc/sudoers.d/quick-live"]="0:0:440"
     ["/root"]="0:0:750"
     ["/root/customize_airootfs.sh"]="0:0:755"
+    ["/usr/local/bin/veloce"]="0:0:755"
+    ["/usr/local/bin/veloce-terminal"]="0:0:755"
+    ["/usr/local/bin/veloce-about"]="0:0:755"
     ["/usr/local/bin/quick"]="0:0:755"
     ["/usr/local/bin/quick-ai"]="0:0:755"
     ["/usr/local/bin/quick-ai-scratchpad"]="0:0:755"

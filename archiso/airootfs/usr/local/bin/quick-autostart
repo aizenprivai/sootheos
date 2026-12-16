@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Wayland Autostart (Hyprland & Labwc aware)
+# VeloceOS 6.0 — AETHER Wayland Autostart (Hyprland & Labwc aware)
 # Only launches hypridle and Hyprland Waybar modules when running under Hyprland.
 
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE 2>/dev/null || true
@@ -12,11 +12,14 @@ elif command -v hyprpolkitagent >/dev/null 2>&1; then
     hyprpolkitagent >/dev/null 2>&1 &
 fi
 
-# Wallpaper (persisted choice or default QuickOS Nordic Mist)
-WALL_DEFAULT="/usr/share/backgrounds/quickos/quick-nordic-mist.jpg"
-WALL_FILE="$HOME/.config/quick/wallpaper"
+# Wallpaper (persisted choice or default VeloceOS AETHER Horizon)
+WALL_DEFAULT="/usr/share/backgrounds/veloceos/01-aether-horizon.png"
+WALL_FILE="$HOME/.config/veloce/wallpaper"
+LEGACY_WALL_FILE="$HOME/.config/quick/wallpaper"
 if [ -f "$WALL_FILE" ] && [ -f "$(cat "$WALL_FILE" 2>/dev/null)" ]; then
     WALL="$(cat "$WALL_FILE")"
+elif [ -f "$LEGACY_WALL_FILE" ] && [ -f "$(cat "$LEGACY_WALL_FILE" 2>/dev/null)" ]; then
+    WALL="$(cat "$LEGACY_WALL_FILE")"
 else
     WALL="$WALL_DEFAULT"
 fi
@@ -49,5 +52,5 @@ fi
 # Subtle first-boot welcome notification
 (
     sleep 1.4
-    notify-send -t 3600 "QuickOS AI 6.0" "Prêt — Super (Launcher) · Super+A (AI Hub) · Super+H (Raccourcis)" 2>/dev/null || true
+    notify-send -t 3600 "VeloceOS 6.0 — AETHER" "Prêt — Super (Launcher) · Super+W (Terminal) · Super+H (Raccourcis)" 2>/dev/null || true
 ) &

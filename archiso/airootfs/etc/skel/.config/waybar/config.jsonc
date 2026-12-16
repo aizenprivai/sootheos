@@ -1,19 +1,18 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 36,
-  "margin-top": 6,
-  "margin-left": 10,
-  "margin-right": 10,
-  "spacing": 4,
+  "height": 38,
+  "margin-top": 8,
+  "margin-left": 12,
+  "margin-right": 12,
+  "spacing": 0,
   "modules-left": [
-    "custom/launcher",
-    "hyprland/workspaces",
-    "hyprland/window",
-    "mpris"
+    "image#veloce-logo",
+    "hyprland/workspaces"
   ],
   "modules-center": [
-    "clock"
+    "hyprland/window",
+    "mpris"
   ],
   "modules-right": [
     "custom/ai",
@@ -21,31 +20,35 @@
     "network",
     "pulseaudio",
     "battery",
+    "clock",
     "custom/notifications",
     "custom/power"
   ],
-  "custom/launcher": {
-    "format": "󰀻",
-    "tooltip-format": "QuickOS AI Launcher (Super)",
-    "on-click": "/usr/local/bin/quick-launcher"
+  "image#veloce-logo": {
+    "path": "/usr/share/veloceos/logo-24.png",
+    "size": 20,
+    "tooltip-format": "VeloceOS — AETHER Launcher (Super)",
+    "on-click": "/usr/local/bin/quick-launcher",
+    "on-click-right": "/usr/local/bin/veloce-about"
   },
   "hyprland/workspaces": {
-    "format": "{id}",
+    "format": "0{id}",
     "on-click": "activate",
     "persistent-workspaces": { "*": 4 }
   },
   "hyprland/window": {
-    "max-length": 24,
-    "separate-outputs": true
+    "max-length": 34,
+    "separate-outputs": true,
+    "format": "{title}"
   },
   "mpris": {
     "format": "{player_icon} {title}",
-    "max-length": 20,
+    "max-length": 18,
     "player-icons": { "default": "󰎆" }
   },
   "clock": {
-    "format": "{:%a %d %b  %H:%M}",
-    "tooltip-format": "<tt>{calendar}</tt>"
+    "format": "{:%H:%M}",
+    "tooltip-format": "<tt>{:%A %d %B %Y}\n\n{calendar}</tt>"
   },
   "custom/ai": {
     "exec": "/usr/local/bin/quick-waybar-ai",
@@ -65,14 +68,14 @@
   },
   "network": {
     "format-wifi": "󰖩 {essid}",
-    "format-ethernet": "󰈀 Eth",
-    "format-disconnected": "󰖪 Hors ligne",
-    "max-length": 16,
+    "format-ethernet": "󰈀 ETH",
+    "format-disconnected": "󰖪 OFF",
+    "max-length": 14,
     "on-click": "/usr/local/bin/quick-wifi"
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
-    "format-muted": "󰝟 Muet",
+    "format-muted": "󰝟 0%",
     "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
     "on-click": "pavucontrol"
   },
@@ -83,13 +86,13 @@
     "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"]
   },
   "custom/notifications": {
-    "format": "󰂚",
-    "tooltip-format": "Centre de contrôle (Super+Space)",
+    "format": "◆",
+    "tooltip-format": "Centre de contrôle AETHER (Super+Space)",
     "on-click": "swaync-client -t -sw"
   },
   "custom/power": {
     "format": "󰐥",
-    "tooltip-format": "Alimentation (Super+Escape)",
+    "tooltip-format": "Alimentation VeloceOS (Super+Escape)",
     "on-click": "/usr/local/bin/quick-powermenu"
   }
 }

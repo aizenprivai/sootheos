@@ -75,11 +75,12 @@ def detect_live_disks() -> set:
                 live.add(d)
 
     # 3. Direct ISO volume label probe (catches copytoram even if service didn't run)
-    p = subprocess.run(["blkid", "-L", "QUICKOS_AI_60"], text=True, capture_output=True)
-    if p.returncode == 0 and p.stdout.strip():
-        d = ancestor_disk(p.stdout.strip())
-        if d:
-            live.add(d)
+    for lbl in ("VELOCEOS_60", "QUICKOS_AI_60"):
+        p = subprocess.run(["blkid", "-L", lbl], text=True, capture_output=True)
+        if p.returncode == 0 and p.stdout.strip():
+            d = ancestor_disk(p.stdout.strip())
+            if d:
+                live.add(d)
 
     return {d for d in live if d}
 
@@ -446,8 +447,8 @@ def install(cfg: dict):
         gtxt = (
             'GRUB_DEFAULT=0\n'
             'GRUB_TIMEOUT=5\n'
-            'GRUB_DISTRIBUTOR="QuickOS AI"\n'
-            'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0"\n'
+            'GRUB_DISTRIBUTOR="VeloceOS"\n'
+            'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash plymouth.use-simpledrm loglevel=3 vt.global_cursor_default=0"\n'
             f'GRUB_CMDLINE_LINUX="{" ".join(cmdline_extra)}"\n'
             'GRUB_GFXMODE=auto\n'
             'GRUB_GFXPAYLOAD_LINUX=keep\n'
@@ -519,9 +520,9 @@ def install(cfg: dict):
             run(["chroot", TARGET_MNT, "systemctl", "enable", "snapper-timeline.timer", "snapper-cleanup.timer", "grub-btrfsd.service"], check=False)
 
         run(["chroot", TARGET_MNT, "systemctl", "enable", "fstrim.timer", "paccache.timer"], check=False)
-        run(["chroot", TARGET_MNT, "plymouth-set-default-theme", "quickos-neural"], check=False)
+        run(["chroot", TARGET_MNT, "plymouth-set-default-theme", "veloce-aether"], check=False)
 
-        emit(82, "[5/6] Generation des images initramfs (linux + linux-lts + Plymouth Neural)...")
+        emit(82, "[5/6] Generation des images initramfs (linux + linux-lts + Plymouth AETHER)...")
         run(["chroot", TARGET_MNT, "mkinitcpio", "-P"])
 
         # [6/6] GRUB Bootloader
@@ -531,7 +532,7 @@ def install(cfg: dict):
                 "chroot", TARGET_MNT, "grub-install",
                 "--target=x86_64-efi",
                 "--efi-directory=/boot/efi",
-                "--bootloader-id=QuickOS",
+                "--bootloader-id=VeloceOS",
                 "--recheck",
             ])
             # Also install removable fallback path so picky UEFIs always boot

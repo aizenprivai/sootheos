@@ -1,19 +1,22 @@
 <?xml version="1.0"?>
-<!-- QuickOS AI 6.0 — Labwc Safe-Graphics Fallback (onRelease Super_L + matching keybinds) -->
+<!-- VeloceOS 6.0 — AETHER · Labwc Safe-Graphics Fallback (matching Hyprland keybinds) -->
 <labwc_config>
   <core>
     <decoration>server</decoration>
     <gap>6</gap>
   </core>
   <theme>
-    <cornerRadius>10</cornerRadius>
+    <cornerRadius>4</cornerRadius>
     <font name="Inter" size="10"/>
   </theme>
   <desktops number="9"/>
   <keyboard>
     <default/>
-    <!-- Tap Super_L on release so W-* combos never get hijacked -->
+    <!-- Tap Super_L / Super_R on release so W-* combos never get hijacked -->
     <keybind key="Super_L" onRelease="yes">
+      <action name="Execute" command="/usr/local/bin/quick-launcher"/>
+    </keybind>
+    <keybind key="Super_R" onRelease="yes">
       <action name="Execute" command="/usr/local/bin/quick-launcher"/>
     </keybind>
     <keybind key="A-space">
@@ -22,14 +25,21 @@
     <keybind key="W-d">
       <action name="Execute" command="/usr/local/bin/quick-launcher"/>
     </keybind>
+    <!-- Terminal: Super+W AND Super+Return -->
+    <keybind key="W-w">
+      <action name="Execute" command="/usr/local/bin/veloce-terminal"/>
+    </keybind>
     <keybind key="W-Return">
-      <action name="Execute" command="kitty"/>
+      <action name="Execute" command="/usr/local/bin/veloce-terminal"/>
     </keybind>
     <keybind key="W-a">
-      <action name="Execute" command="kitty -e /usr/local/bin/quick-ai"/>
+      <action name="Execute" command="/usr/local/bin/veloce-terminal -e /usr/local/bin/quick-ai"/>
     </keybind>
     <keybind key="W-b">
       <action name="Execute" command="firefox"/>
+    </keybind>
+    <keybind key="W-S-b">
+      <action name="Execute" command="/usr/local/bin/quick-wallpaper"/>
     </keybind>
     <keybind key="W-e">
       <action name="Execute" command="thunar"/>
@@ -37,8 +47,8 @@
     <keybind key="W-i">
       <action name="Execute" command="/usr/local/bin/quick-settings"/>
     </keybind>
-    <keybind key="W-w">
-      <action name="Execute" command="/usr/local/bin/quick-wallpaper"/>
+    <keybind key="W-S-i">
+      <action name="Execute" command="/usr/local/bin/veloce-about"/>
     </keybind>
     <keybind key="W-S-w">
       <action name="Execute" command="/usr/local/bin/quick-wifi"/>

@@ -13,7 +13,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib  # noqa: E402
 
-SHARED_CSS = "/usr/share/quickos/gtk-apps.css"
+SHARED_CSS = "/usr/share/veloceos/gtk-apps.css"
 
 KEYBOARDS = [
     ("fr", "", "Français (AZERTY)"),
@@ -66,11 +66,12 @@ def detect_live_disks() -> set:
             d = ancestor_disk(src)
             if d:
                 live.add(d)
-    p = subprocess.run(["blkid", "-L", "QUICKOS_AI_60"], text=True, capture_output=True)
-    if p.returncode == 0 and p.stdout.strip():
-        d = ancestor_disk(p.stdout.strip())
-        if d:
-            live.add(d)
+    for lbl in ("VELOCEOS_60", "QUICKOS_AI_60"):
+        p = subprocess.run(["blkid", "-L", lbl], text=True, capture_output=True)
+        if p.returncode == 0 and p.stdout.strip():
+            d = ancestor_disk(p.stdout.strip())
+            if d:
+                live.add(d)
     return live
 
 
@@ -155,13 +156,13 @@ def run_privileged_gui(cmd):
 
 class InstallerWindow(Gtk.Window):
     def __init__(self):
-        super().__init__(title="Installer QuickOS AI 6.0 sur ce PC")
+        super().__init__(title="Installer VeloceOS 6.0 — AETHER")
         self.set_default_size(800, 590)
         self.set_position(Gtk.WindowPosition.CENTER)
 
         hb = Gtk.HeaderBar()
         hb.set_show_close_button(True)
-        hb.set_title("Installer QuickOS AI 6.0")
+        hb.set_title("Installer VeloceOS 6.0 — AETHER")
         hb.set_subtitle("Arch Linux · Btrfs + Snapper · Hors-ligne")
         self.set_titlebar(hb)
 
@@ -317,7 +318,7 @@ class InstallerWindow(Gtk.Window):
         self.ent_pass2.set_visibility(False)
         self.ent_pass2.set_placeholder_text("Confirmer le mot de passe")
         self.ent_host = Gtk.Entry()
-        self.ent_host.set_text("quickos")
+        self.ent_host.set_text("veloceos")
         self.ent_tz = Gtk.Entry()
         self.ent_tz.set_text("Europe/Paris")
 
@@ -453,7 +454,7 @@ class InstallerWindow(Gtk.Window):
             "luks_password": self.ent_luks.get_text(),
             "username": self.ent_user.get_text().strip(),
             "password": self.ent_pass.get_text(),
-            "hostname": self.ent_host.get_text().strip() or "quickos",
+            "hostname": self.ent_host.get_text().strip() or "veloceos",
             "kb_layout": kb_layout,
             "kb_variant": kb_variant,
             "timezone": self.ent_tz.get_text().strip() or "Europe/Paris",

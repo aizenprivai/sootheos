@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=À propos de VeloceOS
+Comment=Informations système VeloceOS 6.0 — AETHER
+Exec=/usr/local/bin/veloce-about
+Icon=veloceos
+Terminal=false
+Categories=System;Settings;

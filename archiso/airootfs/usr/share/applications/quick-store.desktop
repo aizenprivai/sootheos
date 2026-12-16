@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Boutique QuickOS AI
-Comment=Applications Pacman, AUR (paru), Flathub & Outils IA
+Name=Boutique VeloceOS
+Comment=Installer des applications Pacman, AUR, Flathub et outils IA
 Exec=/usr/local/bin/quick-store
-Icon=system-software-install
+Icon=veloceos
 Terminal=false
 Categories=System;PackageManager;

@@ -8,7 +8,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk  # noqa: E402
 
-SHARED_CSS = "/usr/share/quickos/gtk-apps.css"
+SHARED_CSS = "/usr/share/veloceos/gtk-apps.css"
 
 KEYBOARDS = [
     ("fr", "", "Français (AZERTY)"),
@@ -55,7 +55,7 @@ def detect_power_profile():
 
 class SettingsWindow(Gtk.Window):
     def __init__(self):
-        super().__init__(title="Paramètres QuickOS AI 6.0")
+        super().__init__(title="Paramètres VeloceOS 6.0 — AETHER")
         self.set_default_size(780, 600)
         self.set_position(Gtk.WindowPosition.CENTER)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QuickOS AI 6.0 — 2x2 Visual Wallpaper Gallery (Super+W)
+"""VeloceOS 6.0 — AETHER Visual Wallpaper Gallery (Super+Shift+B)
 Uses `rofi -format i` (index-based selection) to eliminate duplicate filename collisions,
 and supports `--from-menu` so launching from Rofi drun never self-exits.
 """
@@ -9,11 +9,11 @@ import sys
 import time
 
 WALL_DIRS = [
-    "/usr/share/backgrounds/quickos",
+    "/usr/share/backgrounds/veloceos",
     os.path.expanduser("~/Pictures/Wallpapers"),
 ]
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
-PERSIST = os.path.expanduser("~/.config/quick/wallpaper")
+PERSIST = os.path.expanduser("~/.config/veloce/wallpaper")
 
 
 def close_existing_rofi(from_menu: bool) -> bool:
@@ -74,7 +74,7 @@ def main():
     rofi_in = "\n".join(f"{label}\0icon\x1f{path}" for label, path in items)
     theme = os.path.expanduser("~/.config/rofi/wallpapers.rasi")
     proc = subprocess.run(
-        ["rofi", "-dmenu", "-i", "-show-icons", "-format", "i", "-p", "Fonds d'écran QuickOS", "-theme", theme],
+        ["rofi", "-dmenu", "-i", "-show-icons", "-format", "i", "-p", "AETHER // WALLPAPERS", "-theme", theme],
         input=rofi_in,
         text=True,
         capture_output=True,

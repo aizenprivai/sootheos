@@ -1,0 +1,250 @@
+#!/usr/bin/env bash
+# =============================================================================
+# VeloceOS 6.0 — AETHER Unified Master CLI (`veloce`, aliased as `quick` & `soothe`)
+# Supports built-in OS, Hardware, Network, Disk, Package, AI & Desktop commands
+# + user plugins in ~/.config/veloce/commands/<name> (and ~/.config/quick/commands/)
+# =============================================================================
+set -euo pipefail
+
+USER_CMDS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/veloce/commands"
+LEGACY_CMDS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quick/commands"
+
+# Load centralized AETHER 3-color shell tokens
+if [ -f /usr/share/veloceos/aether-tokens.sh ]; then
+    # shellcheck disable=SC1091
+    . /usr/share/veloceos/aether-tokens.sh
+else
+    AETHER_RESET='\033[0m'
+    AETHER_BOLD='\033[1m'
+    AETHER_EGYPTIAN='\033[38;2;16;52;166m'
+    AETHER_EGYPTIAN_HI='\033[38;2;27;69;196m'
+    AETHER_STONE_LIGHT='\033[38;2;94;122;153m'
+    AETHER_SCARLET='\033[38;2;230;46;45m'
+    AETHER_TEXT='\033[38;2;238;242;248m'
+fi
+
+print_help() {
+    printf "%b%bVELOCEOS 6.0 — AETHER%b %b· Arch Linux Command Suite%b\n\n" "$AETHER_BOLD" "$AETHER_TEXT" "$AETHER_RESET" "$AETHER_STONE_LIGHT" "$AETHER_RESET"
+    printf "%bUsage:%b veloce <command> [args...]\n\n" "$AETHER_BOLD" "$AETHER_RESET"
+
+    printf "%bSystem, Hardware & Diagnostics:%b\n" "$AETHER_EGYPTIAN_HI" "$AETHER_RESET"
+    printf "  %-18s %s\n" "info"              "Show VeloceOS Orbital Wing ASCII & system telemetry"
+    printf "  %-18s %s\n" "about"             "Open About VeloceOS — AETHER window (Super+Shift+I)"
+    printf "  %-18s %s\n" "hw"                "CPU, GPU/Vulkan/VA-API, RAM, battery & thermals"
+    printf "  %-18s %s\n" "disk"              "Disks, partitions, Btrfs usage & SSD TRIM status"
+    printf "  %-18s %s\n" "net"               "Network interfaces, Wi-Fi, DNS & Arch mirror ping"
+    printf "  %-18s %s\n" "ps / top"          "Top processes snapshot (ps) or interactive btop (top)"
+    printf "  %-18s %s\n" "doctor"            "Full system, GPU, AI, network & firewall diagnostics"
+    printf "\n"
+
+    printf "%bPackages, Updates & Safety:%b\n" "$AETHER_EGYPTIAN_HI" "$AETHER_RESET"
+    printf "  %-18s %s\n" "update"            "Safe Arch upgrade (Snapper snapshot + pacman + paru + Flatpak)"
+    printf "  %-18s %s\n" "pkg <act> [pkg]"   "Package helper (search, install, remove, list, orphans)"
+    printf "  %-18s %s\n" "snapshot [cmd]"    "Manage Btrfs Snapper snapshots (list, create, diff, rollback)"
+    printf "  %-18s %s\n" "rollback [id]"     "Roll back system to a previous Btrfs snapshot"
+    printf "  %-18s %s\n" "clean"             "Clean pacman cache, orphans, journals & unused Flatpaks"
+    printf "  %-18s %s\n" "boot-preview"      "Preview the VeloceOS AETHER Plymouth boot animation"
+    printf "  %-18s %s\n" "install [--cli]"   "Launch the offline VeloceOS PC Installer"
+    printf "\n"
+
+    printf "%bAI & Desktop Workflow:%b\n" "$AETHER_EGYPTIAN_HI" "$AETHER_RESET"
+    printf "  %-18s %s\n" "ai [subcmd]"       "Open VeloceOS AI Hub (Antigravity, Claude Code, Ollama, VS Code)"
+    printf "  %-18s %s\n" "ask <prompt>"      "Instant streaming AI answer via local Ollama"
+    printf "  %-18s %s\n" "llm <action>"      "Manage local LLMs (status, start, stop, pull, models, webui)"
+    printf "  %-18s %s\n" "agent <name>"      "Launch AI/dev agent (agy, claude, code, gemini, codex)"
+    printf "  %-18s %s\n" "game [toggle]"     "Toggle AETHER Performance / Eco mode (Super+G)"
+    printf "  %-18s %s\n" "keymap <l> [v]"    "Switch keyboard layout live + persistently (fr, us, ch fr...)"
+    printf "  %-18s %s\n" "wifi / wallpaper"  "Wi-Fi picker (Super+Shift+W) · Wallpapers (Super+Shift+B)"
+    printf "  %-18s %s\n" "settings / store"  "Open VeloceOS Settings (Super+I) or App Store"
+    printf "  %-18s %s\n" "keys"              "Open keyboard shortcut cheatsheet (Super+H)"
+    printf "\n"
+
+    printf "%bCustom User Commands:%b\n" "$AETHER_SCARLET" "$AETHER_RESET"
+    printf "  %-18s %s\n" "new-cmd <name>"    "Scaffold your own custom 'veloce <name>' command"
+    printf "  %-18s %s\n" "list-cmds"         "List your personal commands in ~/.config/veloce/commands/"
+
+    for dir in "$USER_CMDS_DIR" "$LEGACY_CMDS_DIR"; do
+        if [ -d "$dir" ]; then
+            local found=0 f base desc
+            for f in "$dir"/*; do
+                if [ ! -f "$f" ] || [ ! -x "$f" ]; then continue; fi
+                if [ "$found" -eq 0 ]; then
+                    printf "\n%bPersonal Commands (%s):%b\n" "$AETHER_STONE_LIGHT" "$dir" "$AETHER_RESET"
+                    found=1
+                fi
+                base="$(basename "$f")"
+                desc="$(grep -m1 -E '^# (VELOCE|QUICK)_DESC:' "$f" 2>/dev/null | sed 's/^# [A-Z]*_DESC:[[:space:]]*//' || true)"
+                printf "  %-18s %s\n" "$base" "${desc:-Custom user command}"
+            done
+        fi
+    done
+    printf "\n%bBuilt with intention. Designed to move.%b\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET"
+}
+
+cmd_hw() {
+    printf "%b%bVELOCEOS // HARDWARE%b\n" "$AETHER_BOLD" "$AETHER_TEXT" "$AETHER_RESET"
+    printf "%bCPU:%b %s\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET" "$(lscpu | awk -F: '/Model name/ {gsub(/^[ \t]+/,"",$2); print $2; exit}')"
+    printf "%bRAM:%b %s\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET" "$(LC_ALL=C free -h | awk '/^Mem:/ {print $3 " used / " $2 " total (" $7 " avail)"}')"
+    printf "%bGPU:%b\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET"
+    lspci 2>/dev/null | grep -iE 'vga|3d|display' | sed 's/^/  /' || echo "  (lspci unavailable)"
+    if [ -d /sys/class/power_supply ]; then
+        for bat in /sys/class/power_supply/BAT*; do
+            [ -d "$bat" ] || continue
+            printf "%bBattery (%s):%b %s%% (%s)\n" "$AETHER_STONE_LIGHT" "$(basename "$bat")" "$AETHER_RESET" \
+                "$(cat "$bat/capacity" 2>/dev/null || echo '?')" "$(cat "$bat/status" 2>/dev/null || echo '?')"
+        done
+    fi
+}
+
+cmd_disk() {
+    printf "%b%bVELOCEOS // STORAGE & BTRFS%b\n" "$AETHER_BOLD" "$AETHER_TEXT" "$AETHER_RESET"
+    lsblk -o NAME,SIZE,FSTYPE,FSUSE%,MOUNTPOINTS 2>/dev/null || true
+    printf "\n%bMounted Filesystems:%b\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET"
+    df -h -x tmpfs -x devtmpfs 2>/dev/null || df -h /
+}
+
+cmd_net() {
+    printf "%b%bVELOCEOS // NETWORK%b\n" "$AETHER_BOLD" "$AETHER_TEXT" "$AETHER_RESET"
+    if command -v nmcli >/dev/null 2>&1; then
+        nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device status | awk -F: '{printf "  %-12s %-10s %-14s %s\n", $1, $2, $3, $4}'
+    else
+        ip -br addr
+    fi
+    printf "\n%bConnectivity:%b " "$AETHER_STONE_LIGHT" "$AETHER_RESET"
+    if curl -fsSI --max-time 4 https://geo.mirror.pkgbuild.com >/dev/null 2>&1; then
+        printf "%bONLINE (Arch mirror reachable)%b\n" "$AETHER_TEXT" "$AETHER_RESET"
+    else
+        printf "%bOFFLINE (check Wi-Fi: Super+Shift+W)%b\n" "$AETHER_SCARLET" "$AETHER_RESET"
+    fi
+}
+
+cmd_ps() {
+    printf "%b%bVELOCEOS // TOP PROCESSES (CPU & RAM)%b\n" "$AETHER_BOLD" "$AETHER_TEXT" "$AETHER_RESET"
+    ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 11
+}
+
+cmd_pkg() {
+    local act="${1:-help}"
+    shift || true
+    case "$act" in
+        search|s)
+            [ $# -gt 0 ] || { echo "Usage: veloce pkg search <query>" >&2; exit 1; }
+            if command -v paru >/dev/null 2>&1; then paru -Ss "$@"; else pacman -Ss "$@"; fi
+            ;;
+        install|i)
+            [ $# -gt 0 ] || { echo "Usage: veloce pkg install <package...>" >&2; exit 1; }
+            if command -v paru >/dev/null 2>&1; then paru -S --needed "$@"; else sudo pacman -S --needed "$@"; fi
+            ;;
+        remove|r)
+            [ $# -gt 0 ] || { echo "Usage: veloce pkg remove <package...>" >&2; exit 1; }
+            sudo pacman -Rns "$@"
+            ;;
+        list|ls)
+            pacman -Qe
+            ;;
+        orphans)
+            pacman -Qdtq || echo "Aucun paquet orphelin."
+            ;;
+        *)
+            echo "Usage: veloce pkg <search|install|remove|list|orphans> [args...]"
+            ;;
+    esac
+}
+
+preview_boot() {
+    if ! command -v plymouthd >/dev/null 2>&1; then
+        echo "Plymouth n'est pas installe." >&2
+        exit 1
+    fi
+    echo "==> Apercu de l'animation VeloceOS AETHER (6 secondes, sudo requis)..."
+    trap 'sudo plymouth quit 2>/dev/null || true' EXIT INT TERM
+    sudo plymouthd --debug --debug-file=/tmp/veloceos-plymouth-preview.log 2>/dev/null || true
+    sudo plymouth --show-splash || true
+    for pct in 15 35 60 85 100; do
+        sudo plymouth system-update --progress="$pct" 2>/dev/null || true
+        sudo plymouth display-message --text="VeloceOS AETHER (${pct}%)" 2>/dev/null || true
+        sleep 1
+    done
+    sudo plymouth quit 2>/dev/null || true
+    trap - EXIT INT TERM
+    echo "==> Apercu termine."
+}
+
+run_agent() {
+    local target="${1:-}"
+    shift || true
+    case "$target" in
+        agy|antigravity) exec /usr/local/bin/quick-ai launch-agy-full "$@" ;;
+        claude)          exec /usr/local/bin/quick-ai launch-claude-full "$@" ;;
+        code|vscode)     exec code "$@" ;;
+        gemini)
+            command -v gemini >/dev/null 2>&1 && exec gemini "$@"
+            echo "Gemini CLI non installe. Lance 'veloce ai' pour l'installer." >&2; exit 1 ;;
+        codex)
+            command -v codex >/dev/null 2>&1 && exec codex "$@"
+            echo "Codex CLI non installe. Lance 'veloce ai' pour l'installer." >&2; exit 1 ;;
+        ""|-h|--help) echo "Usage: veloce agent <agy|claude|code|gemini|codex> [args...]" ;;
+        *) echo "Agent inconnu : $target (disponibles : agy, claude, code, gemini, codex)" >&2; exit 1 ;;
+    esac
+}
+
+CMD="${1:-help}"
+if [ $# -gt 0 ]; then
+    shift
+fi
+
+case "$CMD" in
+    help|-h|--help)       print_help ;;
+    version|-v|--version) echo "VeloceOS 6.0 — AETHER (Arch Linux)" ;;
+    info|fetch)           exec /usr/local/bin/quick-info "$@" ;;
+    about)                exec /usr/local/bin/veloce-about "$@" ;;
+    hw|hardware)          cmd_hw ;;
+    disk|storage|df)      cmd_disk ;;
+    net|network)          cmd_net ;;
+    ps)                   cmd_ps ;;
+    top)                  if command -v btop >/dev/null 2>&1; then exec btop; else exec htop; fi ;;
+    pkg|pacman)           cmd_pkg "$@" ;;
+    ai)                   exec /usr/local/bin/quick-ai "$@" ;;
+    ask)                  exec /usr/local/bin/quick-ask "$@" ;;
+    llm)                  exec /usr/local/bin/quick-llm "$@" ;;
+    agent)                run_agent "$@" ;;
+    scratchpad)           exec /usr/local/bin/quick-ai-scratchpad "$@" ;;
+    update|upgrade)       exec /usr/local/bin/quick-update "$@" ;;
+    snapshot|snap)        exec /usr/local/bin/quick-snapshot "$@" ;;
+    rollback)             exec /usr/local/bin/quick-snapshot rollback "$@" ;;
+    doctor|health)        exec /usr/local/bin/quick-doctor "$@" ;;
+    clean|gc)             exec /usr/local/bin/quick-clean "$@" ;;
+    game|boost)           exec /usr/local/bin/quick-gamemode "${1:-toggle}" ;;
+    keymap|kb)            exec /usr/local/bin/quick-keymap "$@" ;;
+    wifi)                 exec /usr/local/bin/quick-wifi "$@" ;;
+    wallpaper|wall)       exec /usr/local/bin/quick-wallpaper "$@" ;;
+    nightlight|night)     exec /usr/local/bin/quick-nightlight "${1:-toggle}" ;;
+    cheatsheet|keys)      exec /usr/local/bin/quick-cheatsheet "$@" ;;
+    settings)             exec /usr/local/bin/quick-settings "$@" ;;
+    store)                exec /usr/local/bin/quick-store "$@" ;;
+    install)              exec /usr/local/bin/quick-install "$@" ;;
+    terminal|term)        exec /usr/local/bin/veloce-terminal "$@" ;;
+    boot-preview)         preview_boot ;;
+    new-cmd)              exec /usr/local/bin/quick-new-cmd "$@" ;;
+    list-cmds)
+        found=0
+        for d in "$USER_CMDS_DIR" "$LEGACY_CMDS_DIR"; do
+            if [ -d "$d" ] && [ -n "$(ls -A "$d" 2>/dev/null)" ]; then
+                ls -1 "$d"
+                found=1
+            fi
+        done
+        if [ "$found" -eq 0 ]; then
+            echo "Aucune commande personnalisee (lance 'veloce new-cmd <nom>')."
+        fi
+        ;;
+    *)
+        if [[ "$CMD" =~ ^[a-zA-Z0-9._-]+$ ]]; then
+            if [ -x "${USER_CMDS_DIR}/${CMD}" ]; then exec "${USER_CMDS_DIR}/${CMD}" "$@"; fi
+            if [ -x "${LEGACY_CMDS_DIR}/${CMD}" ]; then exec "${LEGACY_CMDS_DIR}/${CMD}" "$@"; fi
+        fi
+        printf "%bveloce:%b commande inconnue '%s'. Lance 'veloce help' ou 'veloce new-cmd %s'.\n" \
+            "$AETHER_SCARLET" "$AETHER_RESET" "$CMD" "$CMD" >&2
+        exit 1
+        ;;
+esac

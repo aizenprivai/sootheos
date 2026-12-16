@@ -1,6 +1,7 @@
 -- ============================================================================
--- QuickOS AI 6.0 (Arch Linux · Hyprland 0.57+ Native Lua Configuration)
--- Neural Obsidian Architecture — 1px Glacier Hairline + Neural Violet AI Glow
+-- VeloceOS 6.0 — AETHER (Arch Linux · Hyprland 0.57+ Native Lua Configuration)
+-- Strict 3-Color Palette: Egyptian Blue (#1034A6) · Stone Blue · Scarlet Red (#E62E2D)
+-- Kinetic Motion System: fast, sharp, snappy spring physics + architectural 4px corners
 -- ============================================================================
 
 -- 1. Monitor
@@ -21,7 +22,7 @@ hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
--- 3. Neural Obsidian Visuals & Input
+-- 3. AETHER Architectural Visuals & Input
 hl.config({
     ecosystem = {
         no_update_news  = true,
@@ -29,34 +30,36 @@ hl.config({
     },
     general = {
         layout                  = "dwindle",
-        gaps_in                 = 5,
-        gaps_out                = 10,
+        gaps_in                 = 6,
+        gaps_out                = 12,
         border_size             = 1,
         resize_on_border        = true,
         extend_border_grab_area = 18,
         hover_icon_on_border    = true,
         allow_tearing           = false,
         col = {
-            active_border   = "rgba(9ec0e66b)",
-            inactive_border = "rgba(e2eaf417)",
+            -- Crisp Egyptian Blue active focus + quiet Stone Blue inactive hairline
+            active_border   = "rgba(1034a6e6)",
+            inactive_border = "rgba(2d436366)",
         },
     },
     decoration = {
-        rounding         = 12,
-        rounding_power   = 2.4,
+        rounding         = 4,
+        rounding_power   = 2.0,
         active_opacity   = 1.0,
         inactive_opacity = 0.96,
         shadow = {
             enabled      = true,
-            range        = 24,
+            range        = 20,
             render_power = 3,
-            color        = 0x7a05070c,
+            color        = 0x9904060c,
         },
         blur = {
+            -- Lightweight blur: crisp depth without GPU lag
             enabled  = true,
-            size     = 8,
-            passes   = 3,
-            vibrancy = 0.16,
+            size     = 5,
+            passes   = 2,
+            vibrancy = 0.08,
         },
     },
     animations = {
@@ -70,8 +73,8 @@ hl.config({
         kb_variant   = "",
         follow_mouse = 1,
         sensitivity  = 0,
-        repeat_delay = 280,
-        repeat_rate  = 38,
+        repeat_delay = 260,
+        repeat_rate  = 40,
         touchpad = {
             natural_scroll       = true,
             tap_to_click         = true,
@@ -103,66 +106,71 @@ hl.gesture({
     action    = "workspace",
 })
 
--- 5. Damped Spring Physics & Smooth Reveal Animations
-hl.curve("easeOutQuint", { type = "bezier", points = { {0.22, 1}, {0.36, 1} } })
-hl.curve("quick",        { type = "bezier", points = { {0.15, 0}, {0.1, 1} } })
-hl.curve("neuralSpring", { type = "spring", mass = 1, stiffness = 320, damping = 29 })
+-- 5. AETHER Kinetic Motion Design (Smooth, Fast, Sharp & Snappy)
+hl.curve("aetherSlide",  { type = "bezier", points = { {0.16, 1.0}, {0.30, 1.0} } })
+hl.curve("aetherExit",   { type = "bezier", points = { {0.40, 0.0}, {1.00, 1.0} } })
+hl.curve("aetherSpring", { type = "bezier", points = { {0.18, 1.04}, {0.32, 1.0} } })
 
-hl.animation({ leaf = "global",        enabled = true, speed = 7,   bezier = "default" })
-hl.animation({ leaf = "border",        enabled = true, speed = 4,   bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows",       enabled = true, speed = 3.8, spring = "neuralSpring" })
-hl.animation({ leaf = "windowsIn",     enabled = true, speed = 3.4, spring = "neuralSpring", style = "popin 92%" })
-hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.8, bezier = "quick",        style = "popin 94%" })
-hl.animation({ leaf = "fade",          enabled = true, speed = 2.8, bezier = "quick" })
-hl.animation({ leaf = "layers",        enabled = true, speed = 3.0, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layersIn",      enabled = true, speed = 3.0, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.6, bezier = "quick",        style = "fade" })
-hl.animation({ leaf = "workspaces",    enabled = true, speed = 3.4, spring = "neuralSpring", style = "slide" })
-hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 3.2, spring = "neuralSpring", style = "slide" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 3.2, spring = "neuralSpring", style = "slide" })
+hl.animation({ leaf = "global",        enabled = true, speed = 6,   bezier = "aetherSlide" })
+hl.animation({ leaf = "border",        enabled = true, speed = 3.5, bezier = "aetherSlide" })
+hl.animation({ leaf = "windows",       enabled = true, speed = 3.2, bezier = "aetherSpring" })
+hl.animation({ leaf = "windowsIn",     enabled = true, speed = 2.8, bezier = "aetherSpring", style = "popin 90%" })
+hl.animation({ leaf = "windowsOut",    enabled = true, speed = 1.8, bezier = "aetherExit",   style = "popin 94%" })
+hl.animation({ leaf = "fade",          enabled = true, speed = 2.4, bezier = "aetherSlide" })
+hl.animation({ leaf = "layers",        enabled = true, speed = 2.6, bezier = "aetherSlide" })
+hl.animation({ leaf = "layersIn",      enabled = true, speed = 2.4, bezier = "aetherSlide",  style = "slide top" })
+hl.animation({ leaf = "layersOut",     enabled = true, speed = 1.5, bezier = "aetherExit",   style = "fade" })
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 3.0, bezier = "aetherSpring", style = "slide" })
+hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 2.8, bezier = "aetherSpring", style = "slide" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.8, bezier = "aetherSpring", style = "slide" })
 
 -- 6. Layer & Floating Window Rules
 hl.layer_rule({ name = "blur-waybar",    match = { namespace = "waybar" },                     blur = true, ignore_alpha = 0.25 })
-hl.layer_rule({ name = "blur-rofi",      match = { namespace = "rofi" },                       blur = true, ignore_alpha = 0.20 })
-hl.layer_rule({ name = "blur-swaync-cc", match = { namespace = "swaync-control-center" },      blur = true, ignore_alpha = 0.25 })
-hl.layer_rule({ name = "blur-swaync-nt", match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.25 })
-hl.layer_rule({ name = "blur-wlogout",   match = { namespace = "logout_dialog" },              blur = true })
+hl.layer_rule({ name = "blur-rofi",      match = { namespace = "rofi" },                       blur = true, ignore_alpha = 0.15 })
+hl.layer_rule({ name = "blur-swaync-cc", match = { namespace = "swaync-control-center" },      blur = true, ignore_alpha = 0.20 })
+hl.layer_rule({ name = "blur-swaync-nt", match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.20 })
 
-hl.window_rule({ name = "float-pavucontrol", match = { class = "pavucontrol" },           float = true, center = true, size = "760 520" })
-hl.window_rule({ name = "float-blueman",     match = { class = "blueman-manager" },       float = true, center = true, size = "700 480" })
-hl.window_rule({ name = "float-nm",          match = { class = "nm-connection-editor" },  float = true, center = true, size = "680 480" })
-hl.window_rule({ name = "float-galculator",  match = { class = "galculator" },            float = true, center = true })
-hl.window_rule({ name = "float-wdisplays",   match = { class = "wdisplays" },             float = true, center = true, size = "820 520" })
-hl.window_rule({ name = "float-nwglook",     match = { class = "nwg-look" },              float = true, center = true, size = "760 540" })
-hl.window_rule({ name = "float-settings",    match = { title = "Param[eè]tres QuickOS.*" }, float = true, center = true, size = "780 600" })
-hl.window_rule({ name = "float-store",       match = { title = "Boutique QuickOS.*" },      float = true, center = true, size = "780 600" })
-hl.window_rule({ name = "float-installer",   match = { title = "Installer QuickOS.*" },     float = true, center = true, size = "800 580" })
-hl.window_rule({ name = "float-ai-pad",      match = { class = "quick-ai-scratchpad" },     float = true, center = true, size = "76% 74%" })
+hl.window_rule({ name = "float-pavucontrol", match = { class = "pavucontrol" },                     float = true, center = true, size = "760 520" })
+hl.window_rule({ name = "float-blueman",     match = { class = "blueman-manager" },                 float = true, center = true, size = "700 480" })
+hl.window_rule({ name = "float-nm",          match = { class = "nm-connection-editor" },            float = true, center = true, size = "680 480" })
+hl.window_rule({ name = "float-galculator",  match = { class = "galculator" },                      float = true, center = true })
+hl.window_rule({ name = "float-wdisplays",   match = { class = "wdisplays" },                       float = true, center = true, size = "820 520" })
+hl.window_rule({ name = "float-nwglook",     match = { class = "nwg-look" },                        float = true, center = true, size = "760 540" })
+hl.window_rule({ name = "float-settings",    match = { title = "Param[eè]tres (VeloceOS|QuickOS).*" }, float = true, center = true, size = "780 600" })
+hl.window_rule({ name = "float-store",       match = { title = "Boutique (VeloceOS|QuickOS).*" },      float = true, center = true, size = "780 600" })
+hl.window_rule({ name = "float-installer",   match = { title = "Installer (VeloceOS|QuickOS).*" },     float = true, center = true, size = "800 580" })
+hl.window_rule({ name = "float-about",       match = { title = "[ÀA] propos de VeloceOS.*" },          float = true, center = true, size = "620 460" })
+hl.window_rule({ name = "float-ai-pad",      match = { class = "quick-ai-scratchpad" },             float = true, center = true, size = "76% 74%" })
 
 -- 7. Autostart
 hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/local/bin/quick-autostart")
 end)
 
--- 8. Keybindings (Pure Hyprland 0.57+ Lua Dispatchers)
+-- 8. Keybindings (Pure Hyprland 0.57+ Lua — Audited & Verified)
 local mod = "SUPER"
 
--- Launcher
+-- Application Launcher (Super Left & Super Right tap release + Alt+Space + Super+D)
 hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("/usr/local/bin/quick-launcher"), { release = true })
+hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd("/usr/local/bin/quick-launcher"), { release = true })
 hl.bind("ALT + space",     hl.dsp.exec_cmd("/usr/local/bin/quick-launcher"))
 hl.bind(mod .. " + D",     hl.dsp.exec_cmd("/usr/local/bin/quick-launcher"))
 
--- Core Apps & QuickOS AI Tools
-hl.bind(mod .. " + Return",    hl.dsp.exec_cmd("kitty"))
+-- Terminal (Super+W AND Super+Return -> bulletproof Kitty launcher)
+hl.bind(mod .. " + W",         hl.dsp.exec_cmd("/usr/local/bin/veloce-terminal"))
+hl.bind(mod .. " + Return",    hl.dsp.exec_cmd("/usr/local/bin/veloce-terminal"))
+
+-- Core Apps & VeloceOS AETHER Tools
 hl.bind(mod .. " + B",         hl.dsp.exec_cmd("firefox"))
 hl.bind(mod .. " + E",         hl.dsp.exec_cmd("thunar"))
-hl.bind(mod .. " + A",         hl.dsp.exec_cmd("kitty -e /usr/local/bin/quick-ai"))
+hl.bind(mod .. " + A",         hl.dsp.exec_cmd("/usr/local/bin/veloce-terminal -e /usr/local/bin/quick-ai"))
 hl.bind(mod .. " + SHIFT + A", hl.dsp.exec_cmd("/usr/local/bin/quick-ai-scratchpad"))
-hl.bind(mod .. " + W",         hl.dsp.exec_cmd("/usr/local/bin/quick-wallpaper"))
+hl.bind(mod .. " + SHIFT + B", hl.dsp.exec_cmd("/usr/local/bin/quick-wallpaper"))
 hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("/usr/local/bin/quick-wifi"))
 hl.bind(mod .. " + H",         hl.dsp.exec_cmd("/usr/local/bin/quick-cheatsheet"))
 hl.bind(mod .. " + G",         hl.dsp.exec_cmd("/usr/local/bin/quick-gamemode toggle"))
 hl.bind(mod .. " + I",         hl.dsp.exec_cmd("/usr/local/bin/quick-settings"))
+hl.bind(mod .. " + SHIFT + I", hl.dsp.exec_cmd("/usr/local/bin/veloce-about"))
 hl.bind(mod .. " + V",         hl.dsp.exec_cmd("/usr/local/bin/quick-clipboard"))
 hl.bind(mod .. " + N",         hl.dsp.exec_cmd("/usr/local/bin/quick-nightlight toggle"))
 hl.bind(mod .. " + C",         hl.dsp.exec_cmd("galculator"))
@@ -175,7 +183,7 @@ hl.bind(mod .. " + Escape",    hl.dsp.exec_cmd("/usr/local/bin/quick-powermenu")
 hl.bind("Print",               hl.dsp.exec_cmd("/usr/local/bin/quick-screenshot full"))
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("/usr/local/bin/quick-screenshot area"))
 
--- Window Management (Native Lua — zero legacy hyprctl dispatch strings!)
+-- Window Management (Native Lua — zero legacy hyprctl dispatch strings)
 hl.bind(mod .. " + Q", hl.dsp.window.close())
 hl.bind("ALT + F4",    hl.dsp.window.close())
 hl.bind(mod .. " + F", hl.dsp.window.float({ action = "toggle" }))

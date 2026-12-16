@@ -10,12 +10,12 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk  # noqa: E402
 
-SHARED_CSS = "/usr/share/quickos/gtk-apps.css"
+SHARED_CSS = "/usr/share/veloceos/gtk-apps.css"
 PKG_RE = re.compile(r"^[a-z0-9@._+-]{1,80}$")
 
 CATALOG = [
     ("Google Antigravity", "Plateforme multi-agents IA officielle Google (AUR binaire)", "cmd", "/usr/local/bin/quick-ai install-agy"),
-    ("QuickOS AI Hub", "Antigravity, Claude Code, Gemini CLI, Codex & Ollama", "cmd", "/usr/local/bin/quick-ai"),
+    ("VeloceOS AI Hub", "Antigravity, Claude Code, Gemini CLI, Codex & Ollama", "cmd", "/usr/local/bin/quick-ai"),
     ("Microsoft VS Code", "Édition officielle Microsoft via paru (visual-studio-code-bin)", "aur", "visual-studio-code-bin"),
     ("Open WebUI", "Interface web locale pour Ollama sur http://127.0.0.1:8080", "cmd", "/usr/local/bin/quick-llm webui start"),
     ("Steam", "Plateforme gaming & Proton (multilib prêt)", "pacman", "steam"),
@@ -59,13 +59,13 @@ def get_installed_sets():
 
 class StoreWindow(Gtk.Window):
     def __init__(self):
-        super().__init__(title="Boutique QuickOS AI 6.0")
+        super().__init__(title="Boutique VeloceOS 6.0 — AETHER")
         self.set_default_size(780, 600)
         self.set_position(Gtk.WindowPosition.CENTER)
 
         hb = Gtk.HeaderBar()
         hb.set_show_close_button(True)
-        hb.set_title("Boutique QuickOS AI")
+        hb.set_title("Boutique VeloceOS")
         hb.set_subtitle("Pacman · AUR (paru) · Flathub · Outils IA")
         self.set_titlebar(hb)
 

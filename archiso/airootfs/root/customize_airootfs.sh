@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — archiso airootfs customization script
+# VeloceOS 6.0 — AETHER archiso airootfs customization script
 # Executed inside the ISO rootfs chroot by mkarchiso.
 set -euo pipefail
 
-BUILD_LOG="/var/log/quickos-build.log"
+BUILD_LOG="/var/log/veloceos-build.log"
 : > "$BUILD_LOG"
 
 run_logged() {
@@ -14,17 +14,17 @@ run_logged() {
     fi
 }
 
-# 0. Write QuickOS AI os-release (done post-pacstrap so it never conflicts with Arch 'filesystem')
+# 0. Write VeloceOS os-release (done post-pacstrap so it never conflicts with Arch 'filesystem')
 cat > /usr/lib/os-release <<'EOF'
-NAME="QuickOS AI"
-PRETTY_NAME="QuickOS AI 6.0 (Arch Linux · Nordic Obsidian)"
-ID=quickos
+NAME="VeloceOS"
+PRETTY_NAME="VeloceOS 6.0 — AETHER (Arch Linux)"
+ID=veloceos
 ID_LIKE=arch
-BUILD_ID=6.0
-ANSI_COLOR="38;2;158;192;230"
+BUILD_ID=6.0-aether
+ANSI_COLOR="38;2;16;52;166"
 HOME_URL="https://aizenprivai.github.io/sootheos/"
 DOCUMENTATION_URL="https://github.com/aizenprivai/sootheos"
-LOGO=quickos
+LOGO=veloceos
 EOF
 
 # 1. Locales & Timezone (FR AZERTY + EN US)
@@ -70,8 +70,11 @@ cat > /etc/sudoers.d/10-wheel <<'EOF'
 EOF
 chmod 0440 /etc/sudoers.d/10-wheel
 
-# 4. Compatibility symlink: 'soothe' -> 'quick'
-ln -sf /usr/local/bin/quick /usr/local/bin/soothe
+# 4. Backwards-compatible CLI symlinks: 'quick' & 'soothe' -> 'veloce'
+if [ -x /usr/local/bin/veloce ]; then
+    ln -sf /usr/local/bin/veloce /usr/local/bin/quick
+    ln -sf /usr/local/bin/veloce /usr/local/bin/soothe
+fi
 
 # 5. Theme fallback detection (prefers Orchis-Dark / Bibata-Modern-Ice if present, else adw-gtk3-dark)
 GTK_PICK="adw-gtk3-dark"
@@ -133,9 +136,9 @@ done
 run_logged "disable NetworkManager-wait-online" systemctl disable NetworkManager-wait-online.service
 systemctl set-default graphical.target >>"$BUILD_LOG" 2>&1 || true
 
-# 9. Set QuickOS Neural Plymouth theme cleanly
-if command -v plymouth-set-default-theme >/dev/null 2>&1; then
-    run_logged "plymouth theme" plymouth-set-default-theme quickos-neural
+# 9. Set VeloceOS AETHER Plymouth theme cleanly
+if command -v plymouth-set-default-theme >/dev/null 2>&1 && [ -d /usr/share/plymouth/themes/veloce-aether ]; then
+    run_logged "plymouth theme" plymouth-set-default-theme veloce-aether
 fi
 
 # 10. Never leak host /etc/resolv.conf symlink (arch-chroot bind-mounts it during chroot and unmounts on exit)

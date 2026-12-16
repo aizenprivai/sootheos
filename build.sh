@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
-# QuickOS AI 6.0 — Arch Linux ISO Builder (Native Arch OR Docker/Podman)
+# VeloceOS 6.0 — AETHER · Arch Linux ISO Builder (Native Arch OR Docker/Podman)
 # Produces a bootable hybrid UEFI + Legacy BIOS ISO with:
-#   - QuickOS Neural Plymouth 60 FPS boot animation
+#   - VeloceOS AETHER Plymouth boot animation (Orbital Wing)
 #   - Hyprland 0.57+ (Lua) + Labwc fallback + Zsh + AI-first stack
 #   - Live USB LUKS encrypted persistence + Offline Btrfs/Snapper PC installer
 #
@@ -44,7 +44,7 @@ if [ -n "$USE_CONTAINER" ]; then
         echo "ERROR: ${USE_CONTAINER} not found in PATH." >&2
         exit 1
     fi
-    echo "==> Launching QuickOS AI Arch ISO build inside ${USE_CONTAINER} (archlinux:latest)..."
+    echo "==> Launching VeloceOS 6.0 — AETHER Arch ISO build inside ${USE_CONTAINER} (archlinux:latest)..."
     mkdir -p "$OUT_DIR"
     EXTRA_FLAGS=()
     if [ "$WITH_AUR" -eq 1 ]; then
@@ -139,11 +139,11 @@ fi
 rm -rf "$WORK_DIR"
 mkdir -p "$OUT_DIR" "$WORK_DIR"
 
-echo "==> Building QuickOS AI 6.0 ISO with mkarchiso..."
+echo "==> Building VeloceOS 6.0 — AETHER ISO with mkarchiso..."
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$STAGED_PROFILE"
 
 # Locate newest ISO & write SHA-256 checksum
-LATEST_ISO="$(find "$OUT_DIR" -maxdepth 1 -name 'quickos-ai-*.iso' -printf '%T@ %p\n' | sort -n | tail -n1 | cut -d' ' -f2-)"
+LATEST_ISO="$(find "$OUT_DIR" -maxdepth 1 \( -name 'veloceos-*.iso' -o -name 'quickos-ai-*.iso' \) -printf '%T@ %p\n' | sort -n | tail -n1 | cut -d' ' -f2-)"
 if [ -z "$LATEST_ISO" ] || [ ! -f "$LATEST_ISO" ]; then
     echo "ERROR: mkarchiso completed but no ISO found in ${OUT_DIR}" >&2
     exit 1
@@ -157,6 +157,6 @@ fi
 rm -rf "$WORK_DIR"
 
 echo ""
-echo "==> QuickOS AI 6.0 ISO ready:"
+echo "==> VeloceOS 6.0 — AETHER ISO ready:"
 echo "    ISO:    ${LATEST_ISO}"
 echo "    SHA256: ${LATEST_ISO}.sha256"

@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""VeloceOS 6.0 — AETHER · About System Window (GTK3)
+Displays the official 3-color Orbital Wing emblem, live OS/kernel/WM/storage telemetry,
+and quick access to Diagnostics (`veloce doctor`) and Keyboard Shortcuts.
+"""
+import os
+import platform
+import subprocess
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GdkPixbuf, Pango  # noqa: E402
+
+SHARED_CSS = "/usr/share/veloceos/gtk-apps.css"
+LOGO_PNG = "/usr/share/veloceos/logo-128.png"
+
+
+def load_theme():
+    p = Gtk.CssProvider()
+    if os.path.isfile(SHARED_CSS):
+        p.load_from_path(SHARED_CSS)
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+
+
+def cmd_out(cmd, fallback="—"):
+    try:
+        p = subprocess.run(cmd, text=True, capture_output=True, timeout=3)
+        if p.returncode == 0 and p.stdout.strip():
+            return p.stdout.strip().splitlines()[0]
+    except Exception:
+        pass
+    return fallback
+
+
+class AboutWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="À propos de VeloceOS — AETHER")
+        self.set_default_size(600, 440)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+
+        hb = Gtk.HeaderBar()
+        hb.set_show_close_button(True)
+        hb.set_title("VeloceOS 6.0")
+        hb.set_subtitle("AETHER · Arch Linux")
+        self.set_titlebar(hb)
+
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        outer.set_margin_top(22)
+        outer.set_margin_bottom(20)
+        outer.set_margin_start(24)
+        outer.set_margin_end(24)
+        self.add(outer)
+
+        # Header Brand Row (Orbital Wing + Title)
+        hero = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=20)
+        if os.path.isfile(LOGO_PNG):
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_scale(LOGO_PNG, 88, 88, True)
+            img = Gtk.Image.new_from_pixbuf(pb)
+            hero.pack_start(img, False, False, 0)
+
+        brand_col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        brand_col.set_valign(Gtk.Align.CENTER)
+        t1 = Gtk.Label(label="VeloceOS 6.0 — AETHER", xalign=0)
+        t1.get_style_context().add_class("app-title")
+        t2 = Gtk.Label(label="Built with intention. Designed to move.", xalign=0)
+        t2.get_style_context().add_class("muted")
+        t3 = Gtk.Label(label="Palette AETHER : Bleu Égyptien · Bleu Pierre · Scarlet Red", xalign=0)
+        t3.get_style_context().add_class("source-badge")
+        brand_col.pack_start(t1, False, False, 0)
+        brand_col.pack_start(t2, False, False, 0)
+        brand_col.pack_start(t3, False, False, 4)
+        hero.pack_start(brand_col, True, True, 0)
+        outer.pack_start(hero, False, False, 0)
+
+        # System Telemetry Card
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        card.get_style_context().add_class("card")
+        sec = Gtk.Label(label="SYSTÈME & MATÉRIEL", xalign=0)
+        sec.get_style_context().add_class("section-title")
+        card.pack_start(sec, False, False, 0)
+
+        grid = Gtk.Grid(column_spacing=18, row_spacing=7)
+        wm = os.environ.get("XDG_CURRENT_DESKTOP", "Hyprland")
+        rows = [
+            ("Système", "VeloceOS 6.0 — AETHER (Arch Linux Rolling)"),
+            ("Noyau", platform.release()),
+            ("Compositeur", f"{wm} · Wayland"),
+            ("Processeur", cmd_out(["bash", "-c", "lscpu | awk -F: '/Model name/ {gsub(/^[ \\t]+/,\"\",$2); print $2; exit}'"])),
+            ("Mémoire", cmd_out(["bash", "-c", "LC_ALL=C free -h | awk '/^Mem:/ {print $3 \" / \" $2}'"])),
+            ("Nom d'hôte", platform.node()),
+        ]
+        for idx, (k, v) in enumerate(rows):
+            lk = Gtk.Label(label=k, xalign=0)
+            lk.get_style_context().add_class("summary-key")
+            lk.set_size_request(120, -1)
+            lv = Gtk.Label(label=v, xalign=0)
+            lv.get_style_context().add_class("summary-val")
+            lv.set_ellipsize(Pango.EllipsizeMode.END)
+            grid.attach(lk, 0, idx, 1, 1)
+            grid.attach(lv, 1, idx, 1, 1)
+        card.pack_start(grid, False, False, 2)
+        outer.pack_start(card, True, True, 0)
+
+        # Action Row
+        actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        btn_doc = Gtk.Button(label="Lancer veloce doctor")
+        btn_doc.get_style_context().add_class("accent")
+        btn_doc.connect(
+            "clicked",
+            lambda _b: subprocess.Popen(
+                ["/usr/local/bin/veloce-terminal", "-e", "bash", "-c", '/usr/local/bin/veloce doctor; printf "\\nAppuyez sur Entrée pour fermer…"; read -r _'],
+                start_new_session=True,
+            ),
+        )
+        btn_keys = Gtk.Button(label="Raccourcis clavier (Super+H)")
+        btn_keys.connect(
+            "clicked",
+            lambda _b: subprocess.Popen(["/usr/local/bin/quick-cheatsheet"], start_new_session=True),
+        )
+        btn_close = Gtk.Button(label="Fermer")
+        btn_close.connect("clicked", lambda _b: Gtk.main_quit())
+        actions.pack_start(btn_doc, False, False, 0)
+        actions.pack_start(btn_keys, False, False, 0)
+        actions.pack_end(btn_close, False, False, 0)
+        outer.pack_end(actions, False, False, 0)
+
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+
+
+if __name__ == "__main__":
+    load_theme()
+    AboutWindow()
+    Gtk.main()

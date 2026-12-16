@@ -3,37 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QuickOS AI 6.0 — AI-First Arch Linux</title>
-  <meta name="description" content="QuickOS AI 6.0 — AI-First Arch Linux + Hyprland 0.57+ (Lua). Neural Plymouth boot animation, Btrfs + Snapper rollbacks, unified quick CLI, Antigravity, VS Code, Claude Code & Ollama.">
+  <title>VeloceOS 6.0 — AETHER · Arch Linux</title>
+  <meta name="description" content="VeloceOS 6.0 — AETHER. Built with intention. Designed to move. Kinetic Arch Linux + Hyprland 0.57+ Lua, Orbital Wing Plymouth boot splash, Btrfs + Snapper rollbacks, and the unified veloce CLI.">
   <link rel="canonical" href="https://aizenprivai.github.io/sootheos/">
-  <meta name="theme-color" content="#000000">
-  <link rel="icon" href="assets/favicon.svg?v=7" type="image/svg+xml">
+  <meta name="theme-color" content="#080B12">
+  <link rel="icon" href="assets/favicon.svg?v=8" type="image/svg+xml">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="QuickOS AI">
-  <meta property="og:title" content="QuickOS AI 6.0 — AI-First Arch Linux + Hyprland 0.57+">
-  <meta property="og:description" content="Crash-proof Arch Linux daily driver with Btrfs Snapper rollbacks, custom Neural Plymouth boot animation, unified quick CLI, and an AI-first Hyprland desktop.">
+  <meta property="og:site_name" content="VeloceOS — AETHER">
+  <meta property="og:title" content="VeloceOS 6.0 — AETHER · Arch Linux + Hyprland 0.57+">
+  <meta property="og:description" content="Kinetic Arch Linux daily driver with the AETHER visual identity, Orbital Wing Plymouth boot splash, Btrfs + Snapper rollbacks, and the unified veloce CLI.">
   <meta property="og:url" content="https://aizenprivai.github.io/sootheos/">
   <meta property="og:image" content="https://aizenprivai.github.io/sootheos/assets/desktop.png">
-  <meta property="og:image:alt" content="QuickOS AI 6.0 desktop running Hyprland 0.57+ over the Nordic Mist fjord wallpaper">
+  <meta property="og:image:alt" content="VeloceOS 6.0 — AETHER desktop running Hyprland 0.57+ with Orbital Wing branding">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="QuickOS AI 6.0 — AI-First Arch Linux + Hyprland 0.57+">
-  <meta name="twitter:description" content="AI-first Arch Linux daily driver with Btrfs Snapper rollbacks, custom Neural boot splash, unified quick CLI, and LUKS USB persistence.">
+  <meta name="twitter:title" content="VeloceOS 6.0 — AETHER · Arch Linux + Hyprland 0.57+">
+  <meta name="twitter:description" content="Built with intention. Designed to move. Arch Linux + Hyprland 0.57+ Lua + AETHER kinetic motion system.">
   <meta name="twitter:image" content="https://aizenprivai.github.io/sootheos/assets/desktop.png">
 
   <link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <header class="topbar">
     <a class="wordmark" href="#">
-      <img class="brand-icon" src="assets/logo.svg?v=7" alt="" width="24" height="24">
-      <span>QuickOS</span>
-      <span class="ai-badge">AI</span>
+      <img class="brand-icon" src="assets/logo.svg?v=8" alt="" width="24" height="24">
+      <span>VeloceOS</span>
+      <span class="aether-badge">AETHER</span>
     </a>
     <nav class="topbar-nav" aria-label="Primary">
-      <a href="#tour">Tour</a>
-      <a href="#shortcuts">CLI</a>
+      <a href="#tour">AETHER</a>
+      <a href="#shortcuts">CLI &amp; Keys</a>
       <a href="#install">Install</a>
       <a href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">GitHub</a>
     </nav>
@@ -43,16 +43,11 @@
     <section class="hero">
       <div class="hero-copy">
         <div class="hero-emblem" aria-hidden="true">
-          <svg class="emblem-svg" viewBox="0 0 128 128" width="76" height="76">
-            <circle cx="64" cy="64" r="56" fill="none" stroke="rgba(226, 234, 244, 0.14)" stroke-width="1.5"/>
-            <circle class="orbit-outer" cx="64" cy="64" r="56" fill="none" stroke="#9ec0e6" stroke-opacity="0.72" stroke-width="2" stroke-dasharray="88 264" stroke-linecap="round"/>
-            <path d="M 80.7 91.2 A 32 32 0 1 1 91.2 80.7" fill="none" stroke="#edf2f7" stroke-width="9.5" stroke-linecap="round"/>
-            <line x1="72" y1="72" x2="95" y2="95" stroke="#9ec0e6" stroke-width="9.5" stroke-linecap="round"/>
-          </svg>
+          <img src="assets/logo.svg?v=8" alt="" width="84" height="84">
         </div>
-        <h1>QuickOS <span class="title-ai">AI</span></h1>
+        <h1>VeloceOS <span class="title-aether">AETHER</span></h1>
         <p class="hero-sub">
-          An AI-first Arch Linux daily driver with Hyprland 0.57+ Lua, a custom Plymouth boot splash, Btrfs + Snapper rollbacks, and the unified <code>quick</code> command suite.
+          Built with intention. Designed to move. An Arch Linux daily driver powered by Hyprland 0.57+ Lua, the strict 3-color AETHER visual system (Egyptian Blue, Stone Blue &amp; Scarlet Red), Orbital Wing boot splash, Btrfs + Snapper rollbacks, and the unified <code>veloce</code> CLI.
         </p>
         <div class="hero-links">
           <a class="cta-solid" href="#install">Build from source</a>
@@ -61,138 +56,93 @@
       </div>
 
       <div class="hero-screen">
-        <img src="assets/desktop.png?v=7" alt="QuickOS AI 6.0 desktop running Hyprland 0.57+ over the Nordic Mist fjord wallpaper">
+        <img src="assets/desktop.png?v=8" alt="VeloceOS 6.0 — AETHER desktop running Hyprland 0.57+">
       </div>
     </section>
 
     <section class="chapter" id="tour">
       <div class="chapter-inner">
         <div class="chapter-intro">
-          <h2>Nordic Obsidian from power-on to terminal.</h2>
+          <h2>AETHER from power-on to terminal.</h2>
           <p>
-            Boots through a custom Plymouth orbital sweep splash into Hyprland 0.57+ (pure Lua), with a live Ollama AI status pill in Waybar, single-column Rofi launcher, 2x2 wallpaper gallery, and SwayNC Control Center.
-          </p>
-        </div>
-
-        <figure class="shot-wide" style="margin-bottom: 24px;">
-          <img src="assets/boot-splash.png?v=7" alt="QuickOS AI 6.0 Plymouth boot animation with canonical Q monolith and Glacier Ice orbital sweep">
-          <figcaption><strong>Custom Plymouth Boot Splash</strong> — Minimal geometric Q monolith, smooth Glacier orbital sweep, and integrated LUKS unlock dialog.</figcaption>
-        </figure>
-
-        <div class="shot-pair">
-          <figure>
-            <img src="assets/wallpapers.png?v=7" alt="QuickOS AI 2x2 live wallpaper gallery">
-            <figcaption><strong>Super + W</strong> — Live wallpaper switcher with index-safe previews.</figcaption>
-          </figure>
-          <figure>
-            <img src="assets/launcher.png?v=7" alt="QuickOS AI single-column Rofi application launcher">
-            <figcaption><strong>Super</strong> — Tap alone to launch apps, AI Hub, or commands.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter" style="padding-top: 0;">
-      <div class="chapter-inner">
-        <div class="chapter-intro">
-          <h2>Zsh + unified <code>quick</code> CLI out of the box.</h2>
-          <p>
-            Kitty with Zsh, Starship, autosuggestions, syntax highlighting, Neovim, VS Code, Firefox, Docker, <code>uv</code>, Ollama, and your own extensible <code>quick</code> commands (<code>quick new-cmd</code>).
+            Boots through the Orbital Wing Plymouth animation into Hyprland 0.57+ Lua with sculptural floating top islands, Scarlet Red active workspace momentum, kinetic spring transitions, and an architectural Super launcher.
           </p>
         </div>
 
         <figure class="shot-wide">
-          <img src="assets/tiled.png?v=7" alt="Tiled Kitty terminals showing QuickOS AI Fastfetch, quick help, quick ask, and quick update">
-          <figcaption><strong>Super + Return</strong> — Tiled Kitty with Hyprland 0.57+ Lua spring physics, Zsh, and <code>quick</code> CLI.</figcaption>
+          <img src="assets/boot-splash.png?v=8" alt="VeloceOS 6.0 — AETHER Plymouth boot animation with Orbital Wing emblem">
+          <figcaption><strong>Orbital Wing Plymouth Splash</strong> — Strict 3-color kinetic boot animation with Scarlet Red shimmer bar and LUKS unlock dialog on both Live USB and installed PCs.</figcaption>
         </figure>
+
+        <div class="shot-pair">
+          <figure>
+            <img src="assets/launcher.png?v=8" alt="VeloceOS AETHER application launcher">
+            <figcaption><strong>Super (tap)</strong> — Instant AETHER launcher with Scarlet Red selection blade.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/tiled.png?v=8" alt="VeloceOS Kitty terminal with Orbital Wing ASCII art and veloce CLI">
+            <figcaption><strong>Super + W</strong> — Bulletproof Kitty GPU terminal with Orbital Wing ASCII art &amp; <code>veloce</code> CLI.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section class="photo-band">
       <div class="pillars">
-        <h2>Crash-proof Arch daily driver. AI-first by design.</h2>
+        <h2>Crash-proof Arch daily driver. Kinetic by design.</h2>
         <div class="pillar-columns">
           <div class="pillar">
             <h3>Btrfs + Snapper Rollbacks</h3>
             <p>
-              Full-disk install sets up Btrfs subvolumes (<code>@</code>, <code>@home</code>, <code>@snapshots</code>), <code>snap-pac</code>, <code>grub-btrfs</code>, and dual <code>linux</code> + <code>linux-lts</code> kernels — every <code>quick update</code> creates a bootable snapshot.
+              Full-disk install configures Btrfs subvolumes (<code>@</code>, <code>@home</code>, <code>@snapshots</code>), <code>snap-pac</code>, <code>grub-btrfs</code>, and dual <code>linux</code> + <code>linux-lts</code> kernels — every <code>veloce update</code> creates a bootable snapshot.
             </p>
           </div>
           <div class="pillar">
-            <h3>AI Hub &amp; Scratchpad</h3>
+            <h3>Unified <code>veloce</code> CLI &amp; AI Hub</h3>
             <p>
-              Press <strong>Super + Shift + A</strong> anywhere for a floating AI workspace (Antigravity, Claude Code, Gemini CLI, Codex CLI, Ollama + Open WebUI), or run <code>quick ask "..."</code> straight in your terminal.
+              Run <code>veloce hw</code>, <code>veloce disk</code>, <code>veloce net</code>, <code>veloce pkg</code>, <code>veloce doctor</code>, or press <strong>Super + A</strong> for Google Antigravity (AUR), Claude Code, Gemini CLI, Codex &amp; Ollama.
             </p>
           </div>
           <div class="pillar">
-            <h3>LUKS USB &amp; Offline Installer</h3>
+            <h3>LUKS USB &amp; Dual-Boot Installer</h3>
             <p>
-              Boots UEFI or BIOS with encrypted LUKS2 USB persistence unlocked inside the Neural Plymouth splash, or installs permanently offline with optional full-disk LUKS2 and Windows Dual-Boot detection.
+              Boots UEFI or BIOS with 50% RAM Live overlay, preconfigured Arch mirrors + keyring, Intel VMD/NVMe support, and an offline Btrfs/Dual-Boot Windows installer.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="chapter">
-      <div class="chapter-inner">
-        <div class="chapter-intro">
-          <h2>Quick controls, zero hunting.</h2>
-          <p>
-            AI Scratchpad, Wi-Fi, Bluetooth, Boost Mode, Night Light, and Settings sit one tap away in SwayNC, while Super + H opens the full searchable cheatsheet.
-          </p>
-        </div>
-
-        <div class="shot-pair">
-          <figure>
-            <img src="assets/control-center.png?v=7" alt="QuickOS AI SwayNC Control Center">
-            <figcaption><strong>Super + Space</strong> — Matte obsidian Control Center and notifications.</figcaption>
-          </figure>
-          <figure>
-            <img src="assets/cheatsheet.png?v=7" alt="QuickOS AI searchable keyboard shortcut cheatsheet">
-            <figcaption><strong>Super + H</strong> — Searchable monospace shortcut &amp; CLI cheatsheet.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter" id="shortcuts" style="padding-top: 0;">
+    <section class="chapter" id="shortcuts">
       <div class="split-section">
         <div>
-          <h2>AZERTY, QWERTY &amp; <code>quick</code> CLI native.</h2>
+          <h2>Audited Shortcuts &amp; <code>veloce</code> CLI.</h2>
           <p>
-            Workspaces bind directly to physical hardware scancodes, and every OS, AI, and snapshot task is one short <code>quick</code> command away.
+            Every shortcut is verified in Hyprland 0.57+ Lua and Labwc fallback. Backwards-compatible <code>quick</code> and <code>soothe</code> aliases remain intact.
           </p>
         </div>
 
         <ul class="key-list">
-          <li><span class="k">quick update</span><span class="v">Pre-snapshot + pacman + paru + Flatpak safe upgrade</span></li>
-          <li><span class="k">quick ask &quot;...&quot;</span><span class="v">Instant streaming local Ollama answer in terminal</span></li>
-          <li><span class="k">quick llm webui</span><span class="v">Start Ollama + Docker Open WebUI on port 8080</span></li>
-          <li><span class="k">quick doctor</span><span class="v">Full systemd, GPU, Ollama, DNS &amp; firewall check</span></li>
-          <li><span class="k">quick rollback</span><span class="v">Restore a previous Btrfs Snapper snapshot</span></li>
-          <li><span class="k">quick new-cmd</span><span class="v">Scaffold your own custom <code>quick</code> subcommand</span></li>
-          <li><span class="k">Super + A / Shift+A</span><span class="v">QuickOS AI Hub / Floating AI Scratchpad</span></li>
-          <li><span class="k">Super + G</span><span class="v">Boost / Eco mode (native Hyprland 0.57+ Lua IPC)</span></li>
-          <li><span class="k">Super + W / Shift+W</span><span class="v">Wallpaper Gallery / 1-click Wi-Fi picker</span></li>
-          <li><span class="k">Super + 1..9</span><span class="v">Switch workspace (Shift to move window)</span></li>
+          <li><span class="k">Super (tap) / Super+D</span><span class="v">AETHER Application Launcher</span></li>
+          <li><span class="k">Super + W / Super+Return</span><span class="v">Kitty GPU Terminal (<code>veloce-terminal</code>)</span></li>
+          <li><span class="k">Super + A / Shift+A</span><span class="v">VeloceOS AI Hub / Floating AI Scratchpad</span></li>
+          <li><span class="k">Super + Shift + B</span><span class="v">AETHER Sculptural Wallpaper Gallery</span></li>
+          <li><span class="k">Super + I / Shift+I</span><span class="v">VeloceOS Settings / About VeloceOS — AETHER</span></li>
+          <li><span class="k">Super + H</span><span class="v">Searchable Keyboard Shortcut Cheatsheet</span></li>
+          <li><span class="k">veloce info / hw / disk</span><span class="v">Orbital Wing ASCII, hardware &amp; Btrfs telemetry</span></li>
+          <li><span class="k">veloce net / ps / top</span><span class="v">Network diagnostics &amp; process monitoring</span></li>
+          <li><span class="k">veloce pkg / update</span><span class="v">Package helper &amp; Snapper-guarded Arch upgrade</span></li>
+          <li><span class="k">veloce doctor / rollback</span><span class="v">System health check &amp; Btrfs snapshot rollback</span></li>
         </ul>
       </div>
     </section>
 
     <section class="install-section" id="install">
       <div class="install-inner">
-        <h2>Build it yourself.</h2>
+        <h2>Build VeloceOS yourself.</h2>
         <p class="install-lead">
-          Build the hybrid UEFI + BIOS Arch ISO natively on Arch Linux (<code>mkarchiso</code>) or from any Linux/WSL2 host using Docker or Podman. A <code>.sha256</code> checksum is generated automatically next to the ISO.
+          Build the hybrid UEFI + BIOS Arch ISO natively on Arch Linux (<code>mkarchiso</code>) or from any Linux/WSL2 host using Docker or Podman.
         </p>
-
-        <h3 class="install-step">Host requirements</h3>
-        <ul class="req-list">
-          <li><strong>Option A (Arch Linux):</strong> <code>archiso</code>, <code>grub</code>, <code>libisoburn</code>, <code>dosfstools</code>, <code>squashfs-tools</code>, <code>git</code></li>
-          <li><strong>Option B (Any Linux / WSL2):</strong> Docker or Podman (runs an isolated <code>archlinux:latest</code> build container)</li>
-          <li>For encrypted USB persistence: <code>gptfdisk</code> (sgdisk), <code>parted</code> (partprobe), and <code>cryptsetup</code></li>
-        </ul>
 
         <div class="cmd-group">
           <div class="cmd-head">
@@ -207,49 +157,29 @@ sudo ./build.sh</pre>
 
         <div class="cmd-group">
           <div class="cmd-head">
-            <span>Or build from any Linux / WSL2 host via Docker</span>
-            <button type="button" class="copy-link" data-copy="git clone https://github.com/aizenprivai/sootheos.git&#10;cd sootheos&#10;./build.sh --docker">Copy</button>
+            <span>Or build from any Linux / WSL2 host via Podman / Docker</span>
+            <button type="button" class="copy-link" data-copy="git clone https://github.com/aizenprivai/sootheos.git&#10;cd sootheos&#10;./build.sh --podman">Copy</button>
           </div>
 <pre>git clone https://github.com/aizenprivai/sootheos.git
 cd sootheos
-./build.sh --docker</pre>
+./build.sh --podman</pre>
         </div>
 
         <h3 class="install-step">Flash to USB with LUKS encrypted persistence</h3>
-        <p class="install-warn">
-          <strong>This erases the target disk.</strong> First identify your USB stick with <code>lsblk</code>, then replace <code>&lt;YOUR_USB&gt;</code> (e.g. <code>sdb</code>) and the new partition number (e.g. <code>sdb3</code>) below.
-        </p>
-
         <div class="cmd-group">
           <div class="cmd-head">
-            <span>1. Identify the USB stick</span>
-            <button type="button" class="copy-link" data-copy="lsblk -d -o NAME,SIZE,MODEL,TRAN">Copy</button>
+            <span>Flash ISO &amp; create VELOCEOS_PERSIST LUKS2 partition</span>
+            <button type="button" class="copy-link" data-copy="sudo dd if=out/veloceos-aether-6.0-x86_64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync&#10;sudo sgdisk -e /dev/&lt;YOUR_USB&gt;&#10;sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:VELOCEOS_PERSIST /dev/&lt;YOUR_USB&gt;&#10;sudo partprobe /dev/&lt;YOUR_USB&gt;&#10;sudo cryptsetup luksFormat --type luks2 --label VELOCEOS_PERSIST /dev/&lt;YOUR_USB_PART&gt;&#10;sudo cryptsetup open /dev/&lt;YOUR_USB_PART&gt; veloceos_persist&#10;sudo mkfs.ext4 -F -L VELOCEOS_PERSIST /dev/mapper/veloceos_persist&#10;sudo cryptsetup close veloceos_persist">Copy</button>
           </div>
-<pre>lsblk -d -o NAME,SIZE,MODEL,TRAN</pre>
-        </div>
-
-        <div class="cmd-group">
-          <div class="cmd-head">
-            <span>2. Flash ISO &amp; create LUKS2 encrypted persistence partition (QUICKOS_PERSIST)</span>
-            <button type="button" class="copy-link" data-copy="sudo dd if=out/quickos-ai-6.0-x86_64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync&#10;sudo sgdisk -e /dev/&lt;YOUR_USB&gt;&#10;sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:QUICKOS_PERSIST /dev/&lt;YOUR_USB&gt;&#10;sudo partprobe /dev/&lt;YOUR_USB&gt;&#10;sudo cryptsetup luksFormat --type luks2 --label QUICKOS_PERSIST /dev/&lt;YOUR_USB_PART&gt;&#10;sudo cryptsetup open /dev/&lt;YOUR_USB_PART&gt; quickos_persist&#10;sudo mkfs.ext4 -F -L QUICKOS_PERSIST /dev/mapper/quickos_persist&#10;sudo cryptsetup close quickos_persist">Copy</button>
-          </div>
-<pre>sudo dd if=out/quickos-ai-6.0-x86_64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync
+<pre>sudo dd if=out/veloceos-aether-6.0-x86_64.iso of=/dev/&lt;YOUR_USB&gt; bs=4M status=progress conv=fsync
 sudo sgdisk -e /dev/&lt;YOUR_USB&gt;
-sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:QUICKOS_PERSIST /dev/&lt;YOUR_USB&gt;
+sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:VELOCEOS_PERSIST /dev/&lt;YOUR_USB&gt;
 sudo partprobe /dev/&lt;YOUR_USB&gt;
-sudo cryptsetup luksFormat --type luks2 --label QUICKOS_PERSIST /dev/&lt;YOUR_USB_PART&gt;
-sudo cryptsetup open /dev/&lt;YOUR_USB_PART&gt; quickos_persist
-sudo mkfs.ext4 -F -L QUICKOS_PERSIST /dev/mapper/quickos_persist
-sudo cryptsetup close quickos_persist</pre>
+sudo cryptsetup luksFormat --type luks2 --label VELOCEOS_PERSIST /dev/&lt;YOUR_USB_PART&gt;
+sudo cryptsetup open /dev/&lt;YOUR_USB_PART&gt; veloceos_persist
+sudo mkfs.ext4 -F -L VELOCEOS_PERSIST /dev/mapper/veloceos_persist
+sudo cryptsetup close veloceos_persist</pre>
         </div>
-        <p class="install-note">
-          Boot from USB and select <strong>Mode Persistant Chiffré (LUKS)</strong> in GRUB — the custom Plymouth lock screen prompts for your passphrase before mounting your persistent overlay.
-        </p>
-
-        <h3 class="install-step">Dual-Boot with Windows &amp; Permanent PC Install</h3>
-        <p class="install-note">
-          To dual-boot alongside Windows: disable Windows Fast Startup, shrink <code>C:</code> by at least 30&nbsp;GB in Disk Management (<code>diskmgmt.msc</code>), then boot the USB and launch <strong>Installer QuickOS AI 6.0 sur ce PC</strong> (<code>quick install</code>). Pick <strong>Dual-Boot avec Windows</strong>, select your new partition and keep the existing Windows FAT32 EFI partition — the installer automatically adds <strong>Windows Boot Manager</strong> to GRUB (via <code>os-prober</code> plus a guaranteed UEFI chainloader fallback), sets up <strong>Btrfs + Snapper + grub-btrfs</strong>, and removes the live user.
-        </p>
         <p class="copy-status" role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -257,7 +187,7 @@ sudo cryptsetup close quickos_persist</pre>
 
   <footer>
     <div class="footer-inner">
-      <span>QuickOS AI 6.0 · Arch Linux + Hyprland 0.57+</span>
+      <span>VeloceOS 6.0 — AETHER · Arch Linux + Hyprland 0.57+</span>
       <a href="https://github.com/aizenprivai/sootheos" target="_blank" rel="noopener">github.com/aizenprivai/sootheos</a>
     </div>
   </footer>

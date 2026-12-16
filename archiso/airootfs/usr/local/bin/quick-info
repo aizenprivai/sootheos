@@ -1,26 +1,38 @@
-#!/bin/sh
-# QuickOS AI 6.0 — Branded System Summary (`quick info`)
-# Uses LC_ALL=C free -h (fixes fr_FR.UTF-8 'Mem :' spacing) and safe Hyprland version fallback.
+#!/usr/bin/env bash
+# VeloceOS 6.0 — AETHER Branded System Summary (`veloce info`)
+set -u
+
+if [ -f /usr/share/veloceos/aether-tokens.sh ]; then
+    # shellcheck disable=SC1091
+    . /usr/share/veloceos/aether-tokens.sh
+else
+    AETHER_RESET='\033[0m'
+    AETHER_BOLD='\033[1m'
+    AETHER_STONE_LIGHT='\033[38;2;94;122;153m'
+    AETHER_SCARLET='\033[38;2;230;46;45m'
+    AETHER_TEXT='\033[38;2;238;242;248m'
+fi
 
 if command -v fastfetch >/dev/null 2>&1 && [ -f "$HOME/.config/fastfetch/config.jsonc" ]; then
     fastfetch
     exit 0
 fi
 
+if [ -f /usr/share/veloceos/veloce-ascii.txt ]; then
+    printf "\n"
+    cat /usr/share/veloceos/veloce-ascii.txt
+    printf "\n"
+fi
+
 KERNEL="$(uname -r)"
 MEM="$(LC_ALL=C free -h | awk '/^Mem:/ {print $3 " / " $2}')"
 CPU="$(awk -F: '/model name/ {gsub(/^[ \t]+/, "", $2); print $2; exit}' /proc/cpuinfo 2>/dev/null)"
 HYPRV="$(Hyprland --version 2>/dev/null | head -n1 || true)"
-HYPRV="${HYPRV:-Hyprland 0.57+}"
-if systemctl is-active --quiet ollama.service 2>/dev/null; then
-    OLLAMA_ST="Actif"
-else
-    OLLAMA_ST="En veille"
-fi
+HYPRV="${HYPRV:-Hyprland 0.57+ · AETHER}"
 
-printf "\n  \033[1;36mQuickOS AI 6.0\033[0m — \033[38;2;167;139;250mNeural Arch Engine\033[0m\n"
-printf "  Kernel   : %s\n" "$KERNEL"
-printf "  CPU      : %s\n" "${CPU:-x86_64}"
-printf "  RAM      : %s\n" "${MEM:-N/A}"
-printf "  Desktop  : %s\n" "$HYPRV"
-printf "  Ollama   : %s\n\n" "$OLLAMA_ST"
+printf "  %b%bVELOCEOS 6.0 — AETHER%b %b(Arch Linux)%b\n" "$AETHER_BOLD" "$AETHER_TEXT" "$AETHER_RESET" "$AETHER_STONE_LIGHT" "$AETHER_RESET"
+printf "  %bKernel%b   : %s\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET" "$KERNEL"
+printf "  %bCPU%b      : %s\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET" "${CPU:-x86_64}"
+printf "  %bRAM%b      : %s\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET" "${MEM:-N/A}"
+printf "  %bDesktop%b  : %s\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET" "$HYPRV"
+printf "  %bStatus%b   : %b◆%b Built with intention. Designed to move.\n\n" "$AETHER_STONE_LIGHT" "$AETHER_RESET" "$AETHER_SCARLET" "$AETHER_RESET"

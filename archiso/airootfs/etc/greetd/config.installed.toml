@@ -1,7 +1,7 @@
-# QuickOS AI 6.0 — Installed PC greetd configuration
+# VeloceOS 6.0 — AETHER · Installed PC greetd configuration
 [terminal]
 vt = 1
 
 [default_session]
-command = "tuigreet --time --remember --asterisks --greeting 'QuickOS AI 6.0 — Neural Arch' --cmd /usr/local/bin/quick-session"
+command = "tuigreet --time --remember --asterisks --greeting 'VeloceOS 6.0 — AETHER' --cmd /usr/local/bin/quick-session"
 user = "greeter"

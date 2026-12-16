@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=QuickOS AI Hub
+Name=VeloceOS AI Hub
 Comment=Antigravity, Claude Code, Gemini CLI, Codex & Ollama
-Exec=kitty -e /usr/local/bin/quick-ai
-Icon=utilities-terminal
+Exec=/usr/local/bin/veloce-terminal -e /usr/local/bin/quick-ai
+Icon=veloceos
 Terminal=false
-Categories=Development;System;
+Categories=Development;Utility;
