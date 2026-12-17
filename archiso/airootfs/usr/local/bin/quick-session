@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Wayland Session Launcher (called by greetd / tuigreet)
+# VeloceOS 6.0 — Wayland Session Launcher (called by greetd / tuigreet)
 # Launches Hyprland 0.57+ normally, or Labwc automatically under `nomodeset` / no DRM.
 
 export LANG="${LANG:-fr_FR.UTF-8}"

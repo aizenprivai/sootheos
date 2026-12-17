@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Waybar AI Status Pill (unified Nerd Font glyph, proper French accents)
+# VeloceOS 6.0 — Waybar AI Status Pill (unified Nerd Font glyph, proper French accents)
 
 if systemctl is-active --quiet ollama.service 2>/dev/null; then
     ACTIVE="$(ollama ps 2>/dev/null | awk 'NR==2 {print $1; exit}' || true)"
@@ -10,5 +10,5 @@ if systemctl is-active --quiet ollama.service 2>/dev/null; then
         printf '{"text": "󰚩 AI", "tooltip": "Ollama prêt\\nClic gauche : AI Hub | Clic droit : Arrêter Ollama", "class": "ready"}\n'
     fi
 else
-    printf '{"text": "󰚩 AI", "tooltip": "QuickOS AI Hub (Ollama en veille)\\nClic gauche : AI Hub | Clic droit : Démarrer Ollama", "class": "idle"}\n'
+    printf '{"text": "󰚩 AI", "tooltip": "VeloceOS AI Hub (Ollama en veille)\\nClic gauche : AI Hub | Clic droit : Démarrer Ollama", "class": "idle"}\n'
 fi

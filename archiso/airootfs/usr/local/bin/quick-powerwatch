@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Auto Battery Eco Watcher
+# VeloceOS 6.0 — Auto Battery Eco Watcher
 # Handles numeric validation and AC charge-limit states ('Not charging').
 
 while true; do

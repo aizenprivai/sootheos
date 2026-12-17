@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_menu>
-  <menu id="root-menu" label="QuickOS AI 6.0">
+  <menu id="root-menu" label="VeloceOS 6.0">
     <item label="Launcher (Rofi)">
       <action name="Execute" command="/usr/local/bin/quick-launcher"/>
     </item>
-    <item label="QuickOS AI Hub">
+    <item label="VeloceOS AI Hub">
       <action name="Execute" command="kitty -e /usr/local/bin/quick-ai"/>
     </item>
     <item label="Terminal (Kitty)">
@@ -20,10 +20,10 @@
       <action name="Execute" command="thunar"/>
     </item>
     <separator/>
-    <item label="Parametres QuickOS AI">
+    <item label="Parametres VeloceOS">
       <action name="Execute" command="/usr/local/bin/quick-settings"/>
     </item>
-    <item label="Boutique QuickOS AI">
+    <item label="Boutique VeloceOS">
       <action name="Execute" command="/usr/local/bin/quick-store"/>
     </item>
     <item label="Wi-Fi">

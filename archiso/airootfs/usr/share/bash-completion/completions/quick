@@ -1,4 +1,4 @@
-# QuickOS AI 6.0 — Bash completion for `quick` and `soothe`
+# VeloceOS 6.0 — Bash completion for `quick` and `soothe`
 _quick_complete() {
     local cur prev builtins user_cmds
     cur="${COMP_WORDS[COMP_CWORD]}"

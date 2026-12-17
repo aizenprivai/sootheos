@@ -1,4 +1,4 @@
-# QuickOS AI 6.0 — Default Zsh Configuration
+# VeloceOS 6.0 — Default Zsh Configuration
 export PATH="$HOME/.local/bin:$HOME/.local/opt/antigravity:$HOME/.npm-global/bin:$HOME/.cargo/bin:$PATH"
 export EDITOR="nvim"
 export VISUAL="nvim"
@@ -29,6 +29,7 @@ alias qa='quick ask'
 alias qu='quick update'
 alias qd='quick doctor'
 alias qs='quick snapshot'
+alias install-veloceos='/usr/local/bin/quick-install'
 alias install-quickos='/usr/local/bin/quick-install'
 
 # zoxide, fzf & Starship prompt

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — Personal Command Scaffolder (`quick new-cmd <name>`)
+# VeloceOS 6.0 — Personal Command Scaffolder (`quick new-cmd <name>`)
 set -euo pipefail
 
 NAME="${1:-}"
@@ -14,7 +14,7 @@ if ! [[ "$NAME" =~ ^[a-z0-9][a-z0-9_-]{0,31}$ ]]; then
 fi
 
 shift || true
-DESC="${*:-Ma commande personnalisee QuickOS}"
+DESC="${*:-Ma commande personnalisee VeloceOS}"
 
 DIR="${XDG_CONFIG_HOME:-$HOME/.config}/quick/commands"
 mkdir -p "$DIR"
@@ -30,7 +30,7 @@ cat > "$TARGET" <<EOF
 # QUICK_DESC: ${DESC}
 set -euo pipefail
 
-echo "QuickOS custom command '${NAME}' executed with args: \$*"
+echo "VeloceOS custom command '${NAME}' executed with args: \$*"
 EOF
 chmod 0755 "$TARGET"
 

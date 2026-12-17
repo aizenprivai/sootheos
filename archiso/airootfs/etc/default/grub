@@ -1,7 +1,7 @@
-# QuickOS AI 6.0 — Installed PC GRUB Defaults
+# VeloceOS 6.0 — Installed PC GRUB Defaults
 GRUB_DEFAULT=0
 GRUB_TIMEOUT=5
-GRUB_DISTRIBUTOR="QuickOS AI"
+GRUB_DISTRIBUTOR="VeloceOS"
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash loglevel=3 vt.global_cursor_default=0"
 GRUB_CMDLINE_LINUX=""
 GRUB_GFXMODE=auto

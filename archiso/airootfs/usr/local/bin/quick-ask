@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — Instant Terminal AI Prompt (`quick ask [-m model] <prompt>`)
+# VeloceOS 6.0 — Instant Terminal AI Prompt (`quick ask [-m model] <prompt>`)
 set -euo pipefail
 
 MODEL="${QUICKOS_LLM_MODEL:-}"

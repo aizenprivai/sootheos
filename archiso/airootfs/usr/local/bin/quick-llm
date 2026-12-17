@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — Local LLM & Open WebUI Manager (`quick llm`)
+# VeloceOS 6.0 — Local LLM & Open WebUI Manager (`quick llm`)
 set -euo pipefail
 
 ACTION="${1:-status}"
@@ -21,7 +21,7 @@ detect_gpu() {
 
 case "$ACTION" in
     status)
-        echo "==> QuickOS Neural LLM Status"
+        echo "==> VeloceOS AETHER LLM Status"
         echo "  Acceleration : $(detect_gpu)"
         if systemctl is-active --quiet ollama.service 2>/dev/null; then
             echo "  Daemon       : ACTIF (ollama.service)"
@@ -46,10 +46,10 @@ case "$ACTION" in
     toggle)
         if systemctl is-active --quiet ollama.service 2>/dev/null; then
             sudo systemctl stop ollama.service
-            notify-send -t 2200 "QuickOS Neural" "Ollama arrete (VRAM liberee)" 2>/dev/null || true
+            notify-send -t 2200 "VeloceOS AETHER" "Ollama arrete (VRAM liberee)" 2>/dev/null || true
         else
             sudo systemctl start ollama.service
-            notify-send -t 2200 "QuickOS Neural" "Ollama actif — Pret pour les modeles locaux" 2>/dev/null || true
+            notify-send -t 2200 "VeloceOS AETHER" "Ollama actif — Pret pour les modeles locaux" 2>/dev/null || true
         fi
         pkill -u "$(id -u)" -RTMIN+11 waybar 2>/dev/null || true
         ;;

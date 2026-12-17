@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Drop-down Frosted AI Scratchpad (Super+Shift+A)
+# VeloceOS 6.0 — Drop-down Frosted AI Scratchpad (Super+Shift+A)
 # Uses Hyprland 0.57+ native Lua IPC, `silent` spawn, and proportional 76%x74% sizing.
 
 if ! hyprctl clients 2>/dev/null | grep -q "class: quick-ai-scratchpad"; then

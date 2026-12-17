@@ -16,8 +16,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE_DIR="${SCRIPT_DIR}/archiso"
-OUT_DIR="${QUICKOS_OUT_DIR:-${SCRIPT_DIR}/out}"
-WORK_DIR="${QUICKOS_WORK_DIR:-${SCRIPT_DIR}/work}"
+OUT_DIR="${VELOCEOS_OUT_DIR:-${QUICKOS_OUT_DIR:-${SCRIPT_DIR}/out}}"
+WORK_DIR="${VELOCEOS_WORK_DIR:-${QUICKOS_WORK_DIR:-${SCRIPT_DIR}/work}}"
 
 USE_CONTAINER=""
 WITH_AUR=0
@@ -51,14 +51,15 @@ if [ -n "$USE_CONTAINER" ]; then
         EXTRA_FLAGS+=(--with-aur)
     fi
     CACHE_ARGS=()
-    if [ -n "${QUICKOS_PACMAN_CACHE:-}" ]; then
-        mkdir -p "$QUICKOS_PACMAN_CACHE"
-        CACHE_ARGS+=(-v "${QUICKOS_PACMAN_CACHE}:/var/cache/pacman/pkg")
+    PACMAN_CACHE="${VELOCEOS_PACMAN_CACHE:-${QUICKOS_PACMAN_CACHE:-}}"
+    if [ -n "$PACMAN_CACHE" ]; then
+        mkdir -p "$PACMAN_CACHE"
+        CACHE_ARGS+=(-v "${PACMAN_CACHE}:/var/cache/pacman/pkg")
     fi
     exec "$USE_CONTAINER" run --rm --privileged \
         -v "${SCRIPT_DIR}:/build" \
         "${CACHE_ARGS[@]}" \
-        -e "QUICKOS_WORK_DIR=/var/tmp/quickos-work" \
+        -e "VELOCEOS_WORK_DIR=/var/tmp/veloceos-work" \
         -w /build \
         archlinux:latest \
         bash -euo pipefail -c '

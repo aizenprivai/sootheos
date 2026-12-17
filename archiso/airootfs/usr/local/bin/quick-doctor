@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — System, AI, GPU & Security Diagnostics (`quick doctor`)
+# VeloceOS 6.0 — System, AI, GPU & Security Diagnostics (`quick doctor`)
 set -u
 
 C_RESET='\033[0m'
@@ -13,7 +13,7 @@ ok()   { printf "  %b✓%b %s\n" "$C_GREEN" "$C_RESET" "$1"; }
 warn() { printf "  %b⚠%b %s\n" "$C_YELLOW" "$C_RESET" "$1"; }
 fail() { printf "  %b✗%b %s\n" "$C_RED" "$C_RESET" "$1"; }
 
-echo -e "${C_BOLD}${C_ICE}QuickOS AI 6.0 — System & Neural Diagnostics${C_RESET}\n"
+echo -e "${C_BOLD}${C_ICE}VeloceOS 6.0 — System & Neural Diagnostics${C_RESET}\n"
 
 # 1. Systemd units
 echo -e "${C_BOLD}[Systemd & Noyau]${C_RESET}"

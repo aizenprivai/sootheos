@@ -1,4 +1,4 @@
-name: QuickOS AI 6.0 CI
+name: VeloceOS 6.0 AETHER CI
 
 on:
   push:
@@ -88,10 +88,10 @@ jobs:
                       if "hyprctl dispatch" in s and "hl.dsp." not in s:
                           raise AssertionError(f"Legacy non-Lua hyprctl dispatch in {fp}: {line}")
 
-          # Verify Plymouth Neural sprites exist
-          pdir = "archiso/airootfs/usr/share/plymouth/themes/quickos-neural"
-          for asset in ("quickos-neural.plymouth", "quickos-neural.script", "bg-glow.png", "ring-outer.png", "ring-inner.png", "core-logo.png", "bar-track.png", "bar-fill.png", "lock-box.png", "bullet.png"):
+          # Verify Plymouth AETHER sprites exist
+          pdir = "archiso/airootfs/usr/share/plymouth/themes/veloce-aether"
+          for asset in ("veloce-aether.plymouth", "veloce-aether.script", "bg-glow.png", "ring-outer.png", "ring-inner.png", "core-logo.png", "bar-track.png", "bar-fill.png", "lock-box.png", "bullet.png"):
               assert os.path.isfile(os.path.join(pdir, asset)), f"Missing Plymouth asset: {asset}"
 
-          print("All QuickOS AI 6.0 config, archiso, Plymouth, and Hyprland 0.57 checks passed!")
+          print("All VeloceOS 6.0 AETHER config, archiso, Plymouth, and Hyprland 0.57 checks passed!")
           PY

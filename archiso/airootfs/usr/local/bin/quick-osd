@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Volume & Backlight OSD (Super/Media keys)
+# VeloceOS 6.0 — Volume & Backlight OSD (Super/Media keys)
 # Uses brightnessctl -c backlight so desktops never toggle keyboard LEDs.
 
 case "${1:-}" in

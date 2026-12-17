@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Power Profile Switcher
+# VeloceOS 6.0 — Power Profile Switcher
 MY_UID="$(id -u)"
 CURRENT="$(powerprofilesctl get 2>/dev/null || echo balanced)"
 

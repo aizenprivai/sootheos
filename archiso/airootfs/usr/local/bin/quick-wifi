@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QuickOS AI 6.0 — 1-Click Rofi Wi-Fi Picker (Super+Shift+W)
+"""VeloceOS 6.0 — 1-Click Rofi Wi-Fi Picker (Super+Shift+W)
 100% unified Nerd Font glyphs, proper French diacritics, nmcli -e no -g, and --from-menu support.
 """
 import os
@@ -169,7 +169,7 @@ def main():
         entries.append("󰒓  Gestionnaire avancé (nm-connection-editor)")
         actions.append(("editor", None))
 
-        choice = rofi_menu("Wi-Fi QuickOS", entries, "wifi.rasi")
+        choice = rofi_menu("Wi-Fi VeloceOS", entries, "wifi.rasi")
         if choice is None or not choice.isdigit():
             return
         idx = int(choice)

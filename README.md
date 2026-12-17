@@ -1,110 +1,108 @@
-# QuickOS AI 6.0 — AI-First Arch Linux Daily Driver
+# VeloceOS 6.0 — AETHER
 
-```text
-   ▄▄██████▄▄
- ▄██▀      ▀██▄   QuickOS AI 6.0 (Neural Obsidian · Arch Linux)
-███   ✦      ███  linux + linux-lts · Hyprland 0.57+ (Lua) · Zsh
-███      ▄   ███  Btrfs + Snapper + grub-btrfs · Neural Plymouth Splash
- ▀██▄   ▀██▄██▀   Antigravity · VS Code · Claude Code · Ollama · Docker
-   ▀▀██████▀▀▀██▄
-     ──────────▀
-```
+> **Built with intention. Designed to move.**
 
-An **AI-first, crash-proof Arch Linux daily driver** built around the **Neural Obsidian** aesthetic — combining a custom **60 FPS Plymouth orbital boot animation**, native **Hyprland 0.57+ Lua**, **Btrfs + Snapper + `grub-btrfs`** automatic rollback snapshots, a custom extensible **`quick` CLI**, universal GPU support (**Intel + AMD + NVIDIA-open**), LUKS encrypted USB persistence, and a 5-step offline PC installer.
+![VeloceOS desktop](docs/assets/desktop.png)
+
+**VeloceOS** is an AI-first, crash-proof **Arch Linux** daily driver with its own visual identity, **AETHER**: a strict three-colour system (**Egyptian Blue**, **Stone Blue**, **Scarlet Red**), the **Orbital Wing** emblem, a kinetic Hyprland 0.57+ (Lua) desktop, and a unified `veloce` command suite.
 
 Website: **https://aizenprivai.github.io/sootheos/**
 
-![QuickOS AI Desktop](docs/assets/desktop.png)
+> VeloceOS was previously called QuickOS (and, before that, SootheOS). The `quick` and `soothe` commands remain as aliases of `veloce`, and existing `~/.config/quick/` data is still read.
 
 ## Highlights
 
-- **Custom Neural Boot Animation (`quickos-neural`):** 60 FPS Plymouth boot splash with dual counter-rotating Glacier Ice & Neural Violet orbital rings, breathing geometric `Q` core, smooth progress sweep, and a frosted LUKS unlock dialog (preview anytime with `quick boot-preview`).
-- **AI-First Out of the Box:** Preinstalled **Firefox**, **VS Code (`code`)**, **Neovim**, **Kitty**, **Zsh** (`starship`, `zsh-autosuggestions`, `zsh-syntax-highlighting`), **Ollama**, **Docker + Compose**, `uv`, Python, Node.js, `gh`, `tmux`, `lazygit` — plus **QuickOS AI Hub** (`Super+A`) and frosted drop-down **AI Scratchpad** (`Super+Shift+A`) for **Google Antigravity**, **Claude Code**, **Gemini CLI**, **Codex CLI**, and **Open WebUI**.
-- **Unified Extensible `quick` CLI** *(also aliased as `soothe`)* with Zsh & Bash tab completion:
-  - `quick ai` / `quick ask "<prompt>"` / `quick llm [status|start|stop|pull|webui|gpu]` / `quick agent <agy|claude|code|gemini|codex>`
-  - `quick update` — pre-update Snapper snapshot + Arch news check + `pacman -Syu` + `paru -Sua` + `flatpak update` + `.pacnew` / reboot detection
-  - `quick snapshot [list|create|diff|rollback]` & `quick rollback` — instant Btrfs rollbacks
-  - `quick doctor` — system, GPU, Ollama, DNS, firewall, Wayland portal, and battery diagnostics
-  - `quick clean` — safe `paccache`, orphan preview, journal vacuum, and Flatpak cleanup
-  - `quick new-cmd <name>` — scaffolds your own personal `quick <name>` command inside `~/.config/quick/commands/`
-- **Crash-Proof Arch Daily Driver:** Full-disk install creates Btrfs subvolumes (`@`, `@home`, `@log`, `@pkg`, `@snapshots`) with **Snapper + `snap-pac` + `grub-btrfs`** bootable GRUB snapshots, dual kernels (`linux` + `linux-lts`), optional **LUKS2 full-disk encryption**, and Dual-Boot support (`os-prober` + GParted).
-- **Hyprland 0.57+ Pure Lua IPC & Safe-Graphics Fallback:** Zero legacy `hyprctl keyword`/`dispatch` calls; automatic `labwc` fallback under `nomodeset` with matching shortcuts and dedicated Labwc Waybar.
+- **AETHER identity** — Egyptian Blue (`#1034A6`) carries identity, Stone Blue (`#080B12`…`#5E7A99`) carries surfaces, Scarlet Red (`#E62E2D`) is reserved for what deserves attention (active workspace, focused selection, alerts). Design tokens live in `archiso/airootfs/usr/share/veloceos/aether-tokens.{css,sh}`.
+- **Desktop** — Hyprland 0.57+ native Lua config, three floating Waybar blades with the Orbital Wing at top-left, an `AETHER // LAUNCH` Rofi launcher, SwayNC control centre, Kitty, GTK3 apps sharing one stylesheet, and a `labwc` safe-graphics fallback.
+- **Boot animation** — Plymouth theme `veloce-aether` (Orbital Wing, orbital sweep, Scarlet Red progress bar, LUKS unlock dialog). Preview with `veloce boot-preview`.
+- **`veloce` CLI** — `info`, `about`, `hw`, `disk`, `net`, `ps`, `top`, `pkg`, `update`, `snapshot`, `rollback`, `doctor`, `clean`, `ai`, `ask`, `llm`, `agent`, `game`, `keymap`, `wifi`, `wallpaper`, `settings`, `store`, `install`, `new-cmd`. Personal commands go in `~/.config/veloce/commands/`.
+- **AI hub** — `Super+A` opens the VeloceOS AI Hub (Google Antigravity via AUR, Claude Code, Gemini CLI, Codex CLI, Ollama + Open WebUI); `Super+Shift+A` opens a floating scratchpad.
+- **Crash-proof Arch** — Btrfs subvolumes (`@`, `@home`, `@log`, `@pkg`, `@snapshots`), Snapper + `snap-pac` + `grub-btrfs` bootable snapshots, `linux` + `linux-lts`, optional LUKS2, Windows Dual-Boot via `os-prober`.
+- **Live USB that works out of the box** — 50 % RAM writable overlay (`cow_spacesize=50%`), preconfigured Arch mirrors, automatic pacman keyring init, Intel VMD/NVMe support.
 
-## Project Structure
+## Keyboard shortcuts
 
-- `build.sh` — Builds the hybrid UEFI + Legacy BIOS ISO natively on Arch (`sudo ./build.sh`), via Docker/Podman (`./build.sh --docker`) from any Linux/WSL2 host, and with optional prebuilt AUR packages (`--with-aur`).
-- `archiso/` — Complete `archiso` profile (`profiledef.sh`, `packages.x86_64`, `pacman.conf`, `grub/`, `syslinux/`, `airootfs/`).
-- `archiso/airootfs/usr/share/plymouth/themes/quickos-neural/` — Custom 60 FPS QuickOS Neural Plymouth boot animation.
-- `archiso/airootfs/usr/local/bin/quick*` — Master `quick` CLI, AI tools, desktop scripts, and offline Btrfs/Snapper/LUKS installer.
-- `.github/workflows/ci.yml` — Automated ShellCheck, Python compile, Lua 5.4 syntax, `.desktop`, JSON/JSONC/XML, Plymouth, and Hyprland 0.57 IPC verification.
+| Keys | Action |
+| --- | --- |
+| `Super` (tap) / `Super+D` / `Alt+Space` | Launcher |
+| `Super+W` / `Super+Return` | Terminal (Kitty) |
+| `Super+B` / `Super+E` | Firefox / Files |
+| `Super+A` / `Super+Shift+A` | AI Hub / AI scratchpad |
+| `Super+Shift+B` | Wallpaper gallery |
+| `Super+Shift+W` | Wi-Fi picker |
+| `Super+I` / `Super+Shift+I` | Settings / About VeloceOS |
+| `Super+H` | Shortcut cheatsheet |
+| `Super+Space` | Control centre |
+| `Super+G` | Performance / Eco mode |
+| `Super+L` / `Super+Escape` | Lock / Power menu |
+| `Super+Q`, `Super+F`, `Super+M` | Close / Float / Fullscreen |
+| `Super+1…9` (+`Shift`) | Switch workspace (move window) |
+
+## Project structure
+
+- `build.sh` — builds the hybrid UEFI + BIOS ISO natively on Arch (`sudo ./build.sh`) or from any Linux/WSL2 host (`./build.sh --podman` / `--docker`).
+- `archiso/` — the archiso profile (`profiledef.sh`, `packages.x86_64`, `pacman.conf`, `grub/`, `syslinux/`, `airootfs/`).
+- `archiso/airootfs/usr/share/veloceos/` — logo, ASCII art, AETHER tokens, shared GTK stylesheet.
+- `archiso/airootfs/usr/share/plymouth/themes/veloce-aether/` — boot animation.
+- `archiso/airootfs/usr/local/bin/` — `veloce` CLI, desktop tools, and the offline installer (`quick-install*` binaries keep their legacy names for compatibility).
+- `flash-veloceos-usb.ps1` / `test-veloceos-qemu.ps1` — Windows helpers to flash a USB stick and test in QEMU.
+- `.github/workflows/` — CI (ShellCheck, Python, Lua, `.desktop`, JSON/XML, Plymouth, Hyprland IPC) and GitHub Pages deployment.
 
 ## Build the ISO
 
-### Option A — Native Arch Linux Host
 ```bash
+# Native Arch Linux
 sudo pacman -S --needed archiso grub libisoburn dosfstools squashfs-tools git
 git clone https://github.com/aizenprivai/sootheos.git
 cd sootheos
-sudo ./build.sh            # Standard ISO
-# sudo ./build.sh --with-aur  # Also prebuilds paru-bin + Bibata cursor into the ISO
+sudo ./build.sh
+
+# Any Linux / WSL2 host
+./build.sh --podman      # or --docker
 ```
 
-### Option B — Any Linux / WSL2 Host via Docker or Podman
-```bash
-git clone https://github.com/aizenprivai/sootheos.git
-cd sootheos
-./build.sh --docker
+Output: `out/veloceos-aether-6.0-x86_64.iso` and its `.sha256`.
+
+Optional environment variables: `VELOCEOS_PACMAN_CACHE` (persistent package cache), `VELOCEOS_WORK_DIR`, `VELOCEOS_OUT_DIR`. The older `QUICKOS_*` names are still honoured.
+
+## Flash to USB
+
+On Windows, from an **Administrator** terminal:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\flash-veloceos-usb.ps1 -AutoConfirm
 ```
 
-Output:
-- `out/quickos-ai-6.0-x86_64.iso`
-- `out/quickos-ai-6.0-x86_64.iso.sha256`
-
-## Dual-Boot avec Windows (UEFI)
-
-QuickOS AI 6.0 s'installe en **Dual-Boot à côté de Windows** sans effacer Windows :
-
-1. **Dans Windows (avant de redémarrer) :**
-   - Désactivez le **Démarrage rapide** (*Panneau de configuration → Options d'alimentation*).
-   - Si BitLocker est actif, mettez-le en pause ou sauvegardez votre clé de récupération.
-   - Ouvrez **Gestion des disques** (`diskmgmt.msc`), faites un clic droit sur `C:` → **Réduire le volume** pour libérer au moins **30 Go** (50+ Go recommandé pour l'IA/Docker).
-2. **Démarrez sur la clé USB QuickOS AI 6.0**, appuyez sur `Super` et lancez **Installer QuickOS AI 6.0 sur ce PC** (`quick install`).
-3. Choisissez **Dual-Boot avec Windows**, ouvrez **GParted** si nécessaire pour créer une partition Linux dans l'espace non alloué, puis sélectionnez :
-   - **Partition racine :** la nouvelle partition libre (Btrfs + Snapper ou ext4)
-   - **Partition EFI existante :** la partition FAT32 EFI Windows (non formatée)
-4. L'installateur configure automatiquement **GRUB** avec **Windows Boot Manager** (via `os-prober` + entrée UEFI chainloader de secours si besoin). Au redémarrage, vous choisissez **QuickOS AI** ou **Windows** dans GRUB.
-
-## Flash to USB with LUKS Encrypted Persistence (Recommended)
+On Linux, with optional LUKS2 persistence (replace `/dev/sdX`, check with `lsblk`):
 
 ```bash
-# 1. Verify your USB device with lsblk, then replace /dev/sdX
-sudo dd if=out/quickos-ai-6.0-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+sudo dd if=out/veloceos-aether-6.0-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
 sudo sgdisk -e /dev/sdX
-sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:QUICKOS_PERSIST /dev/sdX
+sudo sgdisk -n 0:0:0 -t 0:8300 -c 0:VELOCEOS_PERSIST /dev/sdX
 sudo partprobe /dev/sdX
-
-# 2. Encrypt the new persistence partition (check its number with lsblk, e.g. /dev/sdX3)
-sudo cryptsetup luksFormat --type luks2 --label QUICKOS_PERSIST /dev/sdX3
-sudo cryptsetup open /dev/sdX3 quickos_persist
-sudo mkfs.ext4 -F -L QUICKOS_PERSIST /dev/mapper/quickos_persist
-sudo cryptsetup close quickos_persist
+sudo cryptsetup luksFormat --type luks2 --label VELOCEOS_PERSIST /dev/sdX3
+sudo cryptsetup open /dev/sdX3 veloceos_persist
+sudo mkfs.ext4 -F -L VELOCEOS_PERSIST /dev/mapper/veloceos_persist
+sudo cryptsetup close veloceos_persist
 ```
 
-Boot from USB and select **Mode Persistant Chiffre (LUKS)** — Plymouth will prompt for your passphrase inside the Neural Obsidian lock screen.
+Then pick **Mode Persistant Chiffre (LUKS)** in GRUB.
 
-## Testing in QEMU (UEFI & Legacy BIOS)
+## Install on a PC (Dual-Boot with Windows)
+
+1. In Windows, disable Fast Startup and free at least 30 GB (or reuse an existing unallocated/Linux partition).
+2. Boot the VeloceOS USB, press `Super`, launch **Installer VeloceOS 6.0**.
+3. Choose **Full disk** (Btrfs + Snapper, optional LUKS2) or **Dual-Boot**: select the target partition and keep the existing Windows FAT32 EFI partition (it is not formatted).
+4. GRUB is configured with **Windows Boot Manager** (via `os-prober` plus a guaranteed UEFI chainloader fallback).
+
+## Test in QEMU
 
 ```bash
-# UEFI mode
-qemu-system-x86_64 -enable-kvm -cpu host -m 6G -smp 4 \
-  -bios /usr/share/edk2/x64/OVMF.4m.fd \
-  -device virtio-vga-gl -display gtk,gl=on \
-  -cdrom out/quickos-ai-6.0-x86_64.iso
-
-# Legacy BIOS mode
-qemu-system-x86_64 -enable-kvm -cpu host -m 6G -smp 4 \
-  -device virtio-vga-gl -display gtk,gl=on \
-  -cdrom out/quickos-ai-6.0-x86_64.iso
+qemu-system-x86_64 -enable-kvm -cpu host -m 4G -smp 4 \
+  -bios /usr/share/ovmf/OVMF.fd \
+  -device virtio-scsi-pci,id=scsi0 \
+  -drive file=out/veloceos-aether-6.0-x86_64.iso,media=cdrom,readonly=on,if=none,id=cd0 \
+  -device scsi-cd,drive=cd0,bus=scsi0.0 -vga virtio
 ```
 
 ## License

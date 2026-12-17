@@ -16,7 +16,6 @@ if [ -f /usr/share/veloceos/aether-tokens.sh ]; then
 else
     AETHER_RESET='\033[0m'
     AETHER_BOLD='\033[1m'
-    AETHER_EGYPTIAN='\033[38;2;16;52;166m'
     AETHER_EGYPTIAN_HI='\033[38;2;27;69;196m'
     AETHER_STONE_LIGHT='\033[38;2;94;122;153m'
     AETHER_SCARLET='\033[38;2;230;46;45m'

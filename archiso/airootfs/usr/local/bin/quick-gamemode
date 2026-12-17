@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Game & Battery Performance Mode (`quick game` / Super+G)
+# VeloceOS 6.0 — Game & Battery Performance Mode (`quick game` / Super+G)
 # Uses Hyprland 0.57+ Lua `hyprctl eval 'hl.config(...)'`, $XDG_RUNTIME_DIR state, & proper French accents.
 
 STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QuickOS AI 6.0 — 5-Step Offline Arch PC Installer GUI (GTK3)
+"""VeloceOS 6.0 — 5-Step Offline Arch PC Installer GUI (GTK3)
 Shared Nordic Obsidian CSS, 5-step header stepper, conditional Full-Disk/Dual-Boot/LUKS fields,
 2-column Gtk.Grid summary, pkexec fallback, and proper French diacritics.
 """
@@ -369,7 +369,7 @@ class InstallerWindow(Gtk.Window):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.get_style_context().add_class("card")
 
-        lbl = Gtk.Label(label="Installation de QuickOS AI 6.0", xalign=0)
+        lbl = Gtk.Label(label="Installation de VeloceOS 6.0", xalign=0)
         lbl.get_style_context().add_class("section-title")
         box.pack_start(lbl, False, False, 0)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — Crash-Proof Arch System Updater (`quick update`)
+# VeloceOS 6.0 — Crash-Proof Arch System Updater (`quick update`)
 set -euo pipefail
 
 C_RESET='\033[0m'
@@ -9,7 +9,7 @@ C_VIOLET='\033[38;2;167;139;250m'
 C_GREEN='\033[38;2;134;239;172m'
 C_YELLOW='\033[38;2;253;224;71m'
 
-echo -e "${C_BOLD}${C_ICE}==> QuickOS AI — Mise a jour securisee du systeme${C_RESET}"
+echo -e "${C_BOLD}${C_ICE}==> VeloceOS — Mise a jour securisee du systeme${C_RESET}"
 
 # 1. Pre-update Snapper Btrfs snapshot if configured
 if command -v snapper >/dev/null 2>&1 && sudo snapper list-configs 2>/dev/null | grep -q '^root '; then
@@ -69,4 +69,4 @@ if [ ! -d "/usr/lib/modules/${RUNNING_KVER}" ]; then
     echo -e "\n${C_YELLOW}⚠ Le noyau a ete mis a jour (${RUNNING_KVER} remplace) — redemarrage recommande.${C_RESET}"
 fi
 
-echo -e "\n${C_GREEN}✓ QuickOS AI est a jour.${C_RESET}"
+echo -e "\n${C_GREEN}✓ VeloceOS est a jour.${C_RESET}"

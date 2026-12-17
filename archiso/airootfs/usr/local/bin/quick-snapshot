@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — Btrfs Snapper Rollback Wrapper (`quick snapshot` / `quick rollback`)
+# VeloceOS 6.0 — Btrfs Snapper Rollback Wrapper (`quick snapshot` / `quick rollback`)
 set -euo pipefail
 
 if ! command -v snapper >/dev/null 2>&1; then

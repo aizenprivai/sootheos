@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# QuickOS AI 6.0 — Unified Master CLI (`quick`, aliased as `soothe`)
+# VeloceOS 6.0 — Unified Master CLI (`quick`, aliased as `soothe`)
 # Supports built-in OS, AI, and Desktop commands + user plugins in:
 #   ~/.config/quick/commands/<name>
 # =============================================================================
@@ -16,11 +16,11 @@ C_DIM='\033[38;2;154;167;184m'
 C_GREEN='\033[38;2;110;231;183m'
 
 print_help() {
-    printf "%b%bQuickOS AI 6.0%b %b— Arch Linux Command Suite%b\n\n" "$C_BOLD" "$C_ICE" "$C_RESET" "$C_DIM" "$C_RESET"
+    printf "%b%bVeloceOS 6.0%b %b— Arch Linux Command Suite%b\n\n" "$C_BOLD" "$C_ICE" "$C_RESET" "$C_DIM" "$C_RESET"
     printf "%bUsage:%b quick <command> [args...]\n\n" "$C_BOLD" "$C_RESET"
 
     printf "%bAI-First Commands:%b\n" "$C_VIOLET" "$C_RESET"
-    printf "  %-18s %s\n" "ai [subcmd]"       "Open QuickOS AI Hub (Antigravity, Claude Code, Ollama, VS Code)"
+    printf "  %-18s %s\n" "ai [subcmd]"       "Open VeloceOS AI Hub (Antigravity, Claude Code, Ollama, VS Code)"
     printf "  %-18s %s\n" "ask <prompt>"      "Instant streaming AI answer via local Ollama"
     printf "  %-18s %s\n" "llm <action>"      "Manage local LLMs (status, start, stop, pull, models, webui, gpu)"
     printf "  %-18s %s\n" "agent <name>"      "Launch AI/dev agent (agy, claude, code, gemini, codex)"
@@ -33,9 +33,9 @@ print_help() {
     printf "  %-18s %s\n" "rollback [id]"     "Roll back system to a previous Btrfs snapshot"
     printf "  %-18s %s\n" "doctor"            "Full system, GPU, AI, network & firewall diagnostics"
     printf "  %-18s %s\n" "clean"             "Clean pacman cache, orphans, journals & unused Flatpaks"
-    printf "  %-18s %s\n" "info"              "Show QuickOS AI hardware & system summary"
-    printf "  %-18s %s\n" "boot-preview"      "Preview the QuickOS Neural Plymouth boot animation"
-    printf "  %-18s %s\n" "install [--cli]"   "Launch the offline QuickOS AI PC Installer"
+    printf "  %-18s %s\n" "info"              "Show VeloceOS hardware & system summary"
+    printf "  %-18s %s\n" "boot-preview"      "Preview the VeloceOS AETHER Plymouth boot animation"
+    printf "  %-18s %s\n" "install [--cli]"   "Launch the offline VeloceOS PC Installer"
     printf "\n"
 
     printf "%bDesktop & Personalization:%b\n" "$C_ICE" "$C_RESET"
@@ -44,8 +44,8 @@ print_help() {
     printf "  %-18s %s\n" "wifi"              "1-click Rofi Wi-Fi manager (Super+Shift+W)"
     printf "  %-18s %s\n" "wallpaper"         "2x2 Wallpaper Gallery (Super+W)"
     printf "  %-18s %s\n" "nightlight"        "Toggle blue-light filter (Super+N)"
-    printf "  %-18s %s\n" "settings"          "Open QuickOS AI Settings GUI (Super+I)"
-    printf "  %-18s %s\n" "store"             "Open QuickOS AI App & AI Store"
+    printf "  %-18s %s\n" "settings"          "Open VeloceOS Settings GUI (Super+I)"
+    printf "  %-18s %s\n" "store"             "Open VeloceOS App & AI Store"
     printf "  %-18s %s\n" "cheatsheet"        "Open keyboard shortcut cheatsheet (Super+H)"
     printf "\n"
 
@@ -75,7 +75,7 @@ preview_boot() {
         echo "Plymouth n'est pas installe." >&2
         exit 1
     fi
-    echo "==> Apercu de l'animation QuickOS Neural (6 secondes, sudo requis)..."
+    echo "==> Apercu de l'animation VeloceOS AETHER (6 secondes, sudo requis)..."
     sudo plymouthd --debug --debug-file=/tmp/quickos-plymouth-preview.log 2>/dev/null || true
     sudo plymouth --show-splash
     for pct in 15 35 60 85 100; do
@@ -132,7 +132,7 @@ fi
 
 case "$CMD" in
     help|-h|--help)     print_help ;;
-    version|-v|--version) echo "QuickOS AI 6.0 (Arch Linux · Neural Obsidian)" ;;
+    version|-v|--version) echo "VeloceOS 6.0 (Arch Linux · Neural Obsidian)" ;;
     ai)                 exec /usr/local/bin/quick-ai "$@" ;;
     ask)                exec /usr/local/bin/quick-ask "$@" ;;
     llm)                exec /usr/local/bin/quick-llm "$@" ;;

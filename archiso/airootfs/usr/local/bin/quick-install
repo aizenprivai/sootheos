@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — Installer Entrypoint (launches GTK3 GUI when display active, else CLI)
+# VeloceOS 6.0 — Installer Entrypoint (launches GTK3 GUI when display active, else CLI)
 set -euo pipefail
 
 if [ "${1:-}" != "--cli" ] && { [ -n "${WAYLAND_DISPLAY:-}" ] || [ -n "${DISPLAY:-}" ]; }; then
@@ -10,7 +10,7 @@ if [ "$(id -u)" -ne 0 ]; then
     exec sudo /usr/local/bin/quick-install --cli
 fi
 
-echo "=== QuickOS AI 6.0 — Installateur CLI (Btrfs + Snapper + Arch) ==="
+echo "=== VeloceOS 6.0 — Installateur CLI (Btrfs + Snapper + Arch) ==="
 echo ""
 echo "Disques detectes :"
 lsblk -dno NAME,SIZE,MODEL,TRAN | grep -vE '^(loop|zram|sr)' || true

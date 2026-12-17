@@ -1,5 +1,5 @@
 [Unit]
-Description=Initialize Pacman Keyring (QuickOS AI)
+Description=Initialize Pacman Keyring (VeloceOS)
 Before=multi-user.target
 ConditionPathExists=!/etc/pacman.d/gnupg/pubring.gpg
 

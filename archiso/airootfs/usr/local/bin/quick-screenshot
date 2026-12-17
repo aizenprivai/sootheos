@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Screenshot Tool (Print / Super+Shift+S)
+# VeloceOS 6.0 — Screenshot Tool (Print / Super+Shift+S)
 DIR="$HOME/Pictures/Screenshots"
 mkdir -p "$DIR"
 FILE="${DIR}/quickos-$(date '+%Y%m%d-%H%M%S').png"

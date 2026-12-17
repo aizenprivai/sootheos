@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QuickOS AI 6.0 — Live & Persistent Keyboard Layout Switcher (`quick keymap <layout> [variant]`)
+# VeloceOS 6.0 — Live & Persistent Keyboard Layout Switcher (`quick keymap <layout> [variant]`)
 # Uses Hyprland 0.57+ Lua `hyprctl eval 'hl.config(...)'` (clears empty variant reliably)
 # and updates hyprland.lua, labwc/environment, and optionally /etc/vconsole.conf.
 set -euo pipefail

@@ -1,4 +1,4 @@
-# mkinitcpio preset for QuickOS AI Live ISO (linux-lts)
+# mkinitcpio preset for VeloceOS Live ISO (linux-lts)
 ALL_kver="/boot/vmlinuz-linux-lts"
 PRESETS=('archiso')
 archiso_config="/etc/mkinitcpio.conf.d/archiso.conf"

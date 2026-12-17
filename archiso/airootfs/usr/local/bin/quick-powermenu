@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Responsive Power Menu (Super+Escape)
+# VeloceOS 6.0 — Responsive Power Menu (Super+Escape)
 # Computes wlogout margins proportionally to monitor resolution (720p -> 4K safe).
 
 MY_UID="$(id -u)"

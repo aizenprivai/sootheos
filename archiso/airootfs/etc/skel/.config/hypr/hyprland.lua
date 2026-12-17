@@ -136,9 +136,9 @@ hl.window_rule({ name = "float-nm",          match = { class = "nm-connection-ed
 hl.window_rule({ name = "float-galculator",  match = { class = "galculator" },                      float = true, center = true })
 hl.window_rule({ name = "float-wdisplays",   match = { class = "wdisplays" },                       float = true, center = true, size = "820 520" })
 hl.window_rule({ name = "float-nwglook",     match = { class = "nwg-look" },                        float = true, center = true, size = "760 540" })
-hl.window_rule({ name = "float-settings",    match = { title = "Param[eè]tres (VeloceOS|QuickOS).*" }, float = true, center = true, size = "780 600" })
-hl.window_rule({ name = "float-store",       match = { title = "Boutique (VeloceOS|QuickOS).*" },      float = true, center = true, size = "780 600" })
-hl.window_rule({ name = "float-installer",   match = { title = "Installer (VeloceOS|QuickOS).*" },     float = true, center = true, size = "800 580" })
+hl.window_rule({ name = "float-settings",    match = { title = "Param[eè]tres VeloceOS.*" }, float = true, center = true, size = "780 600" })
+hl.window_rule({ name = "float-store",       match = { title = "Boutique VeloceOS.*" },      float = true, center = true, size = "780 600" })
+hl.window_rule({ name = "float-installer",   match = { title = "Installer VeloceOS.*" },     float = true, center = true, size = "800 580" })
 hl.window_rule({ name = "float-about",       match = { title = "[ÀA] propos de VeloceOS.*" },          float = true, center = true, size = "620 460" })
 hl.window_rule({ name = "float-ai-pad",      match = { class = "quick-ai-scratchpad" },             float = true, center = true, size = "76% 74%" })
 

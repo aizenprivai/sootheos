@@ -1,5 +1,5 @@
 #!/bin/sh
-# QuickOS AI 6.0 — Night Light / Blue-Light Filter (Super+N)
+# VeloceOS 6.0 — Night Light / Blue-Light Filter (Super+N)
 MY_UID="$(id -u)"
 
 case "${1:-toggle}" in

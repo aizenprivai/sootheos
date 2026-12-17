@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QuickOS AI 6.0 — Hardened App, AI & Gaming Store (`quick store`)
+"""VeloceOS 6.0 — Hardened App, AI & Gaming Store (`quick store`)
 Zero shell interpolation, shared Nordic Obsidian CSS, source badges & installed-state detection.
 """
 import os
@@ -31,7 +31,7 @@ CATALOG = [
 ]
 
 SOURCE_LABELS = {
-    "cmd": "QuickOS",
+    "cmd": "VeloceOS",
     "pacman": "pacman",
     "aur": "AUR",
     "flatpak": "Flathub",

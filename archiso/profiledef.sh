@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# QuickOS -> VeloceOS 6.0 — AETHER archiso profile definition
+# VeloceOS -> VeloceOS 6.0 — AETHER archiso profile definition
 
 iso_name="veloceos-aether"
 iso_label="VELOCEOS_60"

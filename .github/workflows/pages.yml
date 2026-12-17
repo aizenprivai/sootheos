@@ -1,4 +1,4 @@
-name: Deploy QuickOS AI GitHub Pages
+name: Deploy VeloceOS GitHub Pages
 
 on:
   push:

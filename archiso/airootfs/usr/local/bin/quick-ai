@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# QuickOS AI 6.0 — Neural AI Hub (`quick ai` / Super+A)
+# VeloceOS 6.0 — Neural AI Hub (`quick ai` / Super+A)
 # Manages Antigravity, Claude Code, Gemini CLI, Codex CLI, Ollama, VS Code & paru
 # =============================================================================
 set -u
@@ -179,7 +179,7 @@ case "${1:-}" in
         ;;
 esac
 
-# Interactive QuickOS AI Hub loop
+# Interactive VeloceOS AI Hub loop
 while true; do
     clear
     if find_agy >/dev/null 2>&1; then AGY_ST="${C_GREEN}INSTALLÉ${C_RESET}"; else AGY_ST="${C_YELLOW}À installer${C_RESET}"; fi
@@ -197,7 +197,7 @@ while true; do
         SUDO_ST="Normal"
     fi
 
-    echo -e "${C_BOLD}${C_ICE}QuickOS AI 6.0${C_RESET} ${C_MUTED}— AI Hub & Agents${C_RESET}"
+    echo -e "${C_BOLD}${C_ICE}VeloceOS 6.0${C_RESET} ${C_MUTED}— AI Hub & Agents${C_RESET}"
     echo -e "${C_MUTED}──────────────────────────────────────────────────────────────${C_RESET}"
     echo -e "  Antigravity : ${AGY_ST}   |   Claude Code : ${CLD_ST}"
     echo -e "  Gemini CLI  : ${GEM_ST}   |   Codex CLI   : ${CDX_ST}"

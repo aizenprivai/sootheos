@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QuickOS AI 6.0 — Offline Arch Linux PC Installer Engine
+"""VeloceOS 6.0 — Offline Arch Linux PC Installer Engine
 Supports:
   - Full Disk: GPT (UEFI) / BIOS, Btrfs (@, @home, @log, @pkg, @snapshots) + Snapper + grub-btrfs
                (or ext4), optional LUKS2 full-disk encryption
@@ -142,7 +142,7 @@ def find_squashfs() -> str:
     for c in candidates:
         if os.path.isfile(c):
             return c
-    raise RuntimeError("Source systeme Live introuvable (airootfs.sfs). Lance l'installateur depuis la cle USB Live QuickOS AI.")
+    raise RuntimeError("Source systeme Live introuvable (airootfs.sfs). Lance l'installateur depuis la cle USB Live VeloceOS.")
 
 
 def find_kernel_dir() -> str:
@@ -228,7 +228,7 @@ def install(cfg: dict):
                 run(["parted", "-s", disk, "mklabel", "gpt"])
                 run(["parted", "-s", disk, "mkpart", "EFI", "fat32", "1MiB", "513MiB"])
                 run(["parted", "-s", disk, "set", "1", "esp", "on"])
-                run(["parted", "-s", disk, "mkpart", "QuickOS", "513MiB", "100%"])
+                run(["parted", "-s", disk, "mkpart", "VeloceOS", "513MiB", "100%"])
                 run(["partprobe", disk], check=False)
                 run(["udevadm", "settle"])
                 efi_part = part_path(disk, 1)
@@ -238,7 +238,7 @@ def install(cfg: dict):
                 run(["parted", "-s", disk, "mklabel", "gpt"])
                 run(["parted", "-s", disk, "mkpart", "BIOSBOOT", "1MiB", "3MiB"])
                 run(["parted", "-s", disk, "set", "1", "bios_grub", "on"])
-                run(["parted", "-s", disk, "mkpart", "QuickOS", "3MiB", "100%"])
+                run(["parted", "-s", disk, "mkpart", "VeloceOS", "3MiB", "100%"])
                 run(["partprobe", disk], check=False)
                 run(["udevadm", "settle"])
                 raw_root = part_path(disk, 2)
@@ -278,7 +278,7 @@ def install(cfg: dict):
         os.makedirs(TARGET_MNT, exist_ok=True)
         if fs_type == "btrfs":
             emit(18, "[1/6] Formatage Btrfs + creation des sous-volumes (@, @home, @snapshots)...")
-            run(["mkfs.btrfs", "-f", "-L", "QuickOS", root_dev])
+            run(["mkfs.btrfs", "-f", "-L", "VeloceOS", root_dev])
             run(["mount", root_dev, TARGET_MNT])
             for sub in ("@", "@home", "@log", "@pkg", "@snapshots"):
                 run(["btrfs", "subvolume", "create", os.path.join(TARGET_MNT, sub)])
@@ -297,7 +297,7 @@ def install(cfg: dict):
                 run(["mount", "-o", f"{opts},subvol={sub}", root_dev, dst])
         else:
             emit(18, "[1/6] Formatage ext4...")
-            run(["mkfs.ext4", "-F", "-L", "QuickOS", root_dev])
+            run(["mkfs.ext4", "-F", "-L", "VeloceOS", root_dev])
             run(["mount", root_dev, TARGET_MNT])
 
         if is_efi and efi_part:
@@ -306,7 +306,7 @@ def install(cfg: dict):
             run(["mount", efi_part, efi_mnt])
 
         # [2/6] Offline SquashFS Copy
-        emit(25, "[2/6] Copie hors-ligne du systeme QuickOS AI (SquashFS -> disque)...")
+        emit(25, "[2/6] Copie hors-ligne du systeme VeloceOS (SquashFS -> disque)...")
         os.makedirs(SQUASH_MNT, exist_ok=True)
         run(["mount", "-o", "ro,loop", squash_path, SQUASH_MNT])
         run([
@@ -385,14 +385,14 @@ def install(cfg: dict):
 
         # Strict Hyprlock PAM (no nullok)
         with open(os.path.join(TARGET_MNT, "etc", "pam.d", "hyprlock"), "w", encoding="utf-8") as f:
-            f.write("# QuickOS AI 6.0 — Strict PAM authentication for Hyprlock\nauth include system-auth\n")
+            f.write("# VeloceOS 6.0 — Strict PAM authentication for Hyprlock\nauth include system-auth\n")
 
         # Hardened Polkit NetworkManager rule (enforces subject.active && subject.local)
         net_polkit = os.path.join(TARGET_MNT, "etc", "polkit-1", "rules.d", "50-quickos-network.rules")
         os.makedirs(os.path.dirname(net_polkit), exist_ok=True)
         with open(net_polkit, "w", encoding="utf-8") as f:
             f.write(
-                "// QuickOS AI 6.0 — Allow active local 'network' users to manage Wi-Fi\n"
+                "// VeloceOS 6.0 — Allow active local 'network' users to manage Wi-Fi\n"
                 "polkit.addRule(function(action, subject) {\n"
                 "    if (subject.active && subject.local && subject.isInGroup(\"network\") &&\n"
                 "        action.id.indexOf(\"org.freedesktop.NetworkManager.\") === 0) {\n"
@@ -418,7 +418,7 @@ def install(cfg: dict):
 
         with open(os.path.join(TARGET_MNT, "etc", "mkinitcpio.conf"), "w", encoding="utf-8") as f:
             f.write(
-                "# QuickOS AI 6.0 — Installed System mkinitcpio\n"
+                "# VeloceOS 6.0 — Installed System mkinitcpio\n"
                 f"MODULES=({' '.join(init_mods)})\n"
                 "BINARIES=()\n"
                 "FILES=()\n"
@@ -563,7 +563,7 @@ def install(cfg: dict):
                 custom_grub = os.path.join(TARGET_MNT, "etc", "grub.d", "40_custom")
                 with open(custom_grub, "a", encoding="utf-8") as f:
                     f.write(
-                        "\n# QuickOS AI — Windows Boot Manager UEFI Chainloader (Dual-Boot)\n"
+                        "\n# VeloceOS — Windows Boot Manager UEFI Chainloader (Dual-Boot)\n"
                         'menuentry "Windows Boot Manager" --class windows --class os {\n'
                         "    insmod part_gpt\n"
                         "    insmod fat\n"
@@ -574,7 +574,7 @@ def install(cfg: dict):
                     )
                 run(["chroot", TARGET_MNT, "grub-mkconfig", "-o", "/boot/grub/grub.cfg"])
 
-        emit(100, "Installation de QuickOS AI 6.0 terminee avec succes ! Tu peux redemarrer et retirer la cle USB.")
+        emit(100, "Installation de VeloceOS 6.0 terminee avec succes ! Tu peux redemarrer et retirer la cle USB.")
     finally:
         cleanup_mounts(luks_opened)
 
