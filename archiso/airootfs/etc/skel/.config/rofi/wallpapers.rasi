@@ -1,4 +1,4 @@
-@import "quick.rasi"
+@import "veloce.rasi"
 window { width: 820px; }
 listview { columns: 2; lines: 2; spacing: 12px; }
 element { orientation: vertical; padding: 10px; }

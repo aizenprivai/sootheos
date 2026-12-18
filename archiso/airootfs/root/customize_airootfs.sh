@@ -58,11 +58,11 @@ passwd -d live >>"$BUILD_LOG" 2>&1
 cp -a /etc/skel/. /home/live/
 chown -R live:live /home/live
 
-# Live-only passwordless sudo (strictly deleted on PC install by quick-install-engine)
-cat > /etc/sudoers.d/quick-live <<'EOF'
+# Live-only passwordless sudo (strictly deleted on PC install by veloce-install-engine)
+cat > /etc/sudoers.d/veloce-live <<'EOF'
 live ALL=(ALL:ALL) NOPASSWD: ALL
 EOF
-chmod 0440 /etc/sudoers.d/quick-live
+chmod 0440 /etc/sudoers.d/veloce-live
 
 # Standard wheel sudo for installed systems
 cat > /etc/sudoers.d/10-wheel <<'EOF'
@@ -70,22 +70,16 @@ cat > /etc/sudoers.d/10-wheel <<'EOF'
 EOF
 chmod 0440 /etc/sudoers.d/10-wheel
 
-# 4. Backwards-compatible CLI symlinks: 'quick' & 'soothe' -> 'veloce'
-if [ -x /usr/local/bin/veloce ]; then
-    ln -sf /usr/local/bin/veloce /usr/local/bin/quick
-    ln -sf /usr/local/bin/veloce /usr/local/bin/soothe
-fi
-
-# 5. Theme fallback detection (prefers Orchis-Dark / Bibata-Modern-Ice if present, else adw-gtk3-dark)
+# 4. Theme fallback detection (prefers Orchis-Dark / Bibata-Modern-Ice if present, else adw-gtk3-dark)
 GTK_PICK="adw-gtk3-dark"
 if [ -d /usr/share/themes/Orchis-Dark ]; then
     GTK_PICK="Orchis-Dark"
 fi
 for f in /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settings.ini \
          /home/live/.config/gtk-3.0/settings.ini /home/live/.config/gtk-4.0/settings.ini \
-         /usr/local/bin/quick-session; do
+         /usr/local/bin/veloce-session; do
     if [ -f "$f" ]; then
-        sed -i "s/__QUICKOS_GTK_THEME__/${GTK_PICK}/g" "$f"
+        sed -i "s/__VELOCEOS_GTK_THEME__/${GTK_PICK}/g" "$f"
     fi
 done
 
@@ -97,16 +91,16 @@ for f in /etc/skel/.config/gtk-3.0/settings.ini /etc/skel/.config/gtk-4.0/settin
          /home/live/.config/gtk-3.0/settings.ini /home/live/.config/gtk-4.0/settings.ini \
          /etc/skel/.config/hypr/hyprland.lua /home/live/.config/hypr/hyprland.lua \
          /etc/skel/.config/labwc/environment /home/live/.config/labwc/environment \
-         /usr/local/bin/quick-session; do
+         /usr/local/bin/veloce-session; do
     if [ -f "$f" ]; then
-        sed -i "s/__QUICKOS_CURSOR_THEME__/${CURSOR_PICK}/g" "$f"
+        sed -i "s/__VELOCEOS_CURSOR_THEME__/${CURSOR_PICK}/g" "$f"
     fi
 done
 
-# 6. Pre-configure Flathub remote
+# 5. Pre-configure Flathub remote
 run_logged "flathub remote" flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
-# 7. Enable UFW firewall offline (never mutate host netfilter)
+# 6. Enable UFW firewall offline (never mutate host netfilter)
 if [ -f /etc/ufw/ufw.conf ]; then
     sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 fi
@@ -115,7 +109,7 @@ if [ -f /etc/default/ufw ]; then
     sed -i 's/^DEFAULT_OUTPUT_POLICY=.*/DEFAULT_OUTPUT_POLICY="ACCEPT"/' /etc/default/ufw
 fi
 
-# 8. Enable core systemd services (and mask tty1 getty for greetd)
+# 7. Enable core systemd services (and mask tty1 getty for greetd)
 systemctl mask getty@tty1.service >>"$BUILD_LOG" 2>&1 || true
 for svc in \
     greetd.service \
@@ -129,24 +123,24 @@ for svc in \
     systemd-timesyncd.service \
     docker.socket \
     pacman-init.service \
-    quickos-live-record.service \
+    veloceos-live-record.service \
     paccache.timer; do
     run_logged "enable ${svc}" systemctl enable "$svc"
 done
 run_logged "disable NetworkManager-wait-online" systemctl disable NetworkManager-wait-online.service
 systemctl set-default graphical.target >>"$BUILD_LOG" 2>&1 || true
 
-# 9. Set VeloceOS AETHER Plymouth theme cleanly
+# 8. Set VeloceOS AETHER Plymouth theme cleanly
 if command -v plymouth-set-default-theme >/dev/null 2>&1 && [ -d /usr/share/plymouth/themes/veloce-aether ]; then
     run_logged "plymouth theme" plymouth-set-default-theme veloce-aether
 fi
 
-# 10. Never leak host /etc/resolv.conf symlink (arch-chroot bind-mounts it during chroot and unmounts on exit)
+# 9. Never leak host /etc/resolv.conf symlink (arch-chroot bind-mounts it during chroot and unmounts on exit)
 if ! mountpoint -q /etc/resolv.conf 2>/dev/null; then
     rm -f /etc/resolv.conf
     printf '# Managed dynamically at runtime by NetworkManager\n' > /etc/resolv.conf
 fi
 
-# 11. Clean machine-id & caches
+# 10. Clean machine-id & caches
 truncate -s 0 /etc/machine-id
 rm -f /var/lib/dbus/machine-id
